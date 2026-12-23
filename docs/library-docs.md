@@ -1,0 +1,32 @@
+# Pixora — Approved Libraries & APIs
+
+This is the exact list. Ask before adding anything else. "Ask" means write it in the chat first, get a yes, then install.
+
+## Already installed (keep using, do not remove)
+- `next` (Next.js 16) — the app framework.
+- `react` + `react-dom` (React 19) — the UI.
+- `typescript` — type safety.
+- `tailwindcss` (v4) — styling.
+- `eslint` + `eslint-config-next` — catches mistakes.
+
+## Added for the Neon backend
+- `@neon/config` + `@neon/env` — Neon config (`neon.ts`) and typed env helpers.
+- `pg` (`node-postgres`) — Postgres driver, chosen per the Neon skill for a Next.js app on Vercel (pooled `DATABASE_URL` for queries, direct `DATABASE_URL_UNPOOLED` for migrations).
+- `@neon/auth` — Managed Better Auth Next.js SDK (`lib/auth/server.ts`, `/api/auth/[...path]`).
+- `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` — Neon Object Storage access (S3-compatible, path-style).
+
+## To add (approved; ask before installing each one)
+- `resend` — sending the "here's your photo" email on a free tier. Install when we reach Phase 4.
+
+Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
+
+That is it. Everything else the booth needs is built into the browser:
+- `navigator.mediaDevices.getUserMedia` — the camera (no install).
+- Canvas API — stitching the 4 shots and drawing frames/stickers (no install).
+- The browser's built-in file download — saving the strip (no install).
+
+## Rules
+- Do not add a UI component library (keep it custom so it does not look generic).
+- Do not add an AI library — AI is a non-goal for Version 1.
+- Do not add state-management, animation, or form libraries until a task proves we need one.
+- If a task seems to need something new, stop and ask first.
