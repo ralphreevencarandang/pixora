@@ -75,5 +75,38 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 - [ ] First real friend completes the full flow.
   - Test: someone takes 4 shots, adds a sticker, and downloads — without help.
 
+## V2 — Fixes First, Then Features + Email Switch
+
+*(Order matters. Do Fix 1 and Fix 2 before any feature.)*
+
+### Fixes (build these first)
+- [ ] Fix 1: Saved photos match the live preview (mirror only the photo layer, not frames/stickers/text).
+  - Test: raise left hand on front camera — same side in preview AND downloaded file; text/stickers still read forward; rear-camera text stays readable.
+- [ ] Fix 2: Countdown timer has a transparent background and a dead-centered number.
+  - Test: live camera shows behind the number with no black box; number dead-center on phone portrait and laptop wide, no wobble between digits; readable on dark and bright backgrounds.
+
+### V2 Features (one at a time, after both fixes pass)
+- [ ] 2.1 Frame background + border color picker (Border Color = BOTH each slot AND outer edge; presets + custom color wheel).
+  - Test: background and border colors change independently; dark backgrounds keep text readable; saved/downloaded colors match exactly.
+- [ ] 2.2 Monochrome line-art vector stickers (shades, hats, props) with manual drag/resize/rotate.
+  - Test: stickers stay sharp in saved/downloaded files; move/resize/rotate/delete work on phone touch and desktop mouse.
+- [ ] 2.3 Photo filters (Grayscale, Muted, Warm, Cool, Vivid, Noir, Sepia, Soft Film).
+  - Test: filter applies only to the photo layer; preview = saved = downloaded; keeps the filter on mobile Safari.
+- [ ] 2.4 Manual shot trigger (Shutter button + Spacebar) — fires INSTANTLY, no countdown.
+  - Test: 1 click / 1 Spacebar = 1 shot; no page scroll; no hold-to-spam; no shot while typing or in a modal.
+- [ ] 2.5 Prevent duplicate saves (editing a saved photo = a NEW saveable version).
+  - Test: 5 rapid Save clicks = exactly 1 entry; a failed save re-enables Save honestly instead of trapping on "Saved".
+- [ ] 2.6 Download any saved photo from the gallery.
+  - Test: download works on PC and phone with a clean filename and includes all applied edits.
+- [ ] 2.7 Homepage header + footer.
+  - Menu: Booth (/booth), Saved Photos (/gallery), About/FAQ (/about).
+  - Socials: Facebook, Instagram, GitHub, TikTok (real links, aria-labels, `rel="noopener noreferrer"`).
+  - Footer: `Pixora © <dynamic year>. All rights reserved.`
+  - Test: menu works on laptop and phone; footer shows the 4 real social icons, auto-year, and credits; booth action stays visible without scrolling.
+
+### Backend / Email Switch
+- [ ] 3.1 Swap Resend → Nodemailer + Gmail SMTP (personal Gmail + App Password, Node.js runtime, env-only secrets).
+  - Test: test email reaches a DIFFERENT address; zero Resend references remain in code or docs; zero secrets in GitHub.
+
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.
