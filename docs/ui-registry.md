@@ -9,7 +9,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Camera booth | `/booth` | Live camera, countdown, capture button |
 | Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, retake |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen |
-| Gallery | `/gallery` | Grid of the user's saved photos, empty state, log out |
+| Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
+| About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
 
 ## Reusable components
@@ -33,11 +34,14 @@ One place to list every screen and reusable piece. Before you make a new button,
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
-| EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Resend |
+| EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Email + password, log in or sign up, redirects back to `?next=` |
 | EmptyState | Edit, Gallery | Friendly empty state + action |
 | ErrorNotice | Booth, login, edit | Friendly error + retry |
 | CameraBlockedNotice | Booth | Permission help |
 | Spinner | Buttons, loading | Loading indicator |
+| SiteHeader | All screens (layout) | Slim PIXORA brand + Booth / Saved Photos / About-FAQ links; mobile Menu toggle |
+| SiteFooter | All screens (layout) | Auto-year copyright, credit line, four social icons from `lib/site-config.ts` |
+| SocialIcon | Footer | Clean inline SVG marks for Facebook, Instagram, GitHub, TikTok |
 
 Rule: if a button appears on two screens, it is a shared component. Do not copy-paste it.

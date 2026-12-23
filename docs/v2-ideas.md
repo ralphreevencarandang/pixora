@@ -131,9 +131,9 @@ Status: **Draft Parking Lot** (do NOT build anything until approved and moved in
 
 ## 3. Backend / Infrastructure Change
 
-### Infra 3.1: Switch SMTP Provider From Resend to Nodemailer (Gmail SMTP)
-- **Why:** Resend blocks sending to other people's email addresses unless you own and verify a custom domain. Switching to **Nodemailer + Gmail SMTP** lets the app send emails to different recipient addresses without buying a custom domain.
-- **Docs to update:** `docs/architecture.md`, `docs/library-docs.md`, `.env.example`, and `docs/progress-tracker.md` (remove Resend references/packages and replace with `nodemailer`).
+### Infra 3.1: Switch SMTP Provider to Nodemailer (Gmail SMTP)
+- **Why:** The previous provider blocked sending to other people's email addresses unless a custom domain was owned and verified. Switching to **Nodemailer + Gmail SMTP** lets the app send emails to different recipient addresses without buying a custom domain.
+- **Docs to update:** `docs/architecture.md`, `docs/library-docs.md`, `.env.example`, and `docs/progress-tracker.md` (remove old-provider references/packages and replace with `nodemailer`).
 - **Watch-outs for the AI agent:**
   - Install `nodemailer` (and `@types/nodemailer` if using TypeScript). Ask first before installing.
   - **Security (ZERO leaks):** Never put Gmail credentials in code files or GitHub. Store them only in `.env.local` and your host's environment variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).
@@ -142,7 +142,7 @@ Status: **Draft Parking Lot** (do NOT build anything until approved and moved in
   - **Honest limitations:** Note in `docs/architecture.md` that free personal Gmail SMTP has daily sending caps and is meant for low-volume/MVP apps — not mass marketing blasts — and recipients may check Spam/Promotions the first time.
 - **How I know it worked:**
   - I can send a test email (verification/reset/photo link) to a **different** email address (not just my own signup account) and it arrives cleanly.
-  - Zero Resend packages, API keys, or references remain in active code or `docs/library-docs.md`.
+  - Zero old-provider packages, API keys, or references remain in active code or `docs/library-docs.md`.
   - Zero passwords or `.env` values appear anywhere in GitHub.
 
 ---

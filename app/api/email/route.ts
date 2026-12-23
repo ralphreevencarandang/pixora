@@ -1,6 +1,7 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { auth } from "@/lib/auth/server";
 
+// This route runs on the Node.js runtime by default (Nodemailer needs Node APIs).
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -27,9 +28,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Image must be between 1 byte and 5 MB." }, { status: 400 });
   }
 
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.error("RESEND_API_KEY is not set.");
+  const host = process.env.SMTP_HOST ?? "smtp.gmail.com";
+  const port = Number(process.env.SMTP_PORT ?? "465");
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+  if (!user || !pass || !Number.isFinite(port)) {
+    console.error("SMTP_USER, SMTP_PASS, or SMTP_PORT is not set.");
     return Response.json(
       { error: "Email is not available right now. Please try again later." },
       { status: 503 },
@@ -37,10 +41,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    const resend = new Resend(apiKey);
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user, pass },
+    });
+    const from = process.env.SMTP_FROM ?? `Pixora <${user}>`;
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const { error } = await resend.emails.send({
-      from: process.env.RESEND_FROM_EMAIL ?? "Pixora <onboarding@resend.dev>",
+
+    await transporter.sendMail({
+      from,
       to: recipient,
       subject: "Your Pixora photo strip",
       text: "Here is your Pixora photo strip. Save it to your laptop and share it with friends.",
@@ -54,20 +65,12 @@ export async function POST(request: Request) {
       ],
     });
 
-    if (error) {
-      console.error("Resend could not send the email.", error);
-      return Response.json(
-        { error: "We could not send your email. Please try again." },
-        { status: 502 },
-      );
-    }
-
     return Response.json({ ok: true });
   } catch (error) {
     console.error("Could not email the photo strip.", error);
     return Response.json(
       { error: "We could not send your email. Please try again." },
-      { status: 500 },
+      { status: 502 },
     );
   }
 }

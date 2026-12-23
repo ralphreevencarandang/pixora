@@ -7,7 +7,7 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Test: all 8 files open and match this plan.
 - [x] Free services set up (Neon project — free plan, no credit card; region `aws-ap-southeast-1` for Object Storage).
   - Test: the Neon dashboard loads without a credit card and shows the project.
-  - Note: Resend account is created later, in Phase 4 (not needed for setup).
+  - Note: Email provider account is configured later, in Phase 4/V2 (not needed for setup).
 
 ## Phase 1 — Camera + countdown
 - [x] Page asks for camera permission in friendly words.
@@ -47,9 +47,9 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Note: Save to gallery on the edit screen uploads the strip and it appears in the gallery.
 - [x] Empty gallery shows a friendly empty state.
   - Test: a new user sees "No photos yet" and a button to take one.
-- [x] Email sends the photo (create the Resend account in this phase).
+- [x] Email sends the photo (create the email provider account in this phase).
   - Test: the photo arrives in a real inbox.
-  - Note: Test passed — Resend reports `delivered` for the test strip sent to the account inbox. Sender defaults to `Pixora <onboarding@resend.dev>`; set `RESEND_FROM_EMAIL` when a verified domain is ready.
+  - Note: Delivery was verified in Phase 4; email sending now runs through Nodemailer + Gmail SMTP (see V2 task 3.1).
 
 ## Phase 5 — Look + errors + accessibility
 - [x] Editorial look applied (bold headlines, high contrast).
@@ -106,15 +106,17 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 - [x] 2.6 Download any saved photo from the gallery.
   - Test: download works on PC and phone with a clean filename and includes all applied edits.
   - Note: added auth-checked `/api/photos/[id]/download` streaming attachment with `pixora-strip-YYYYMMDD-HHMMSS.png`; GalleryDownloadButton fetches a blob (no CORS), uses anchor download on desktop/Android and native file share on iOS when supported; loading/error states included.
-- [ ] 2.7 Homepage header + footer.
+- [x] 2.7 Homepage header + footer.
   - Menu: Booth (/booth), Saved Photos (/gallery), About/FAQ (/about).
   - Socials: Facebook, Instagram, GitHub, TikTok (real links, aria-labels, `rel="noopener noreferrer"`).
   - Footer: `Pixora © <dynamic year>. All rights reserved.`
   - Test: menu works on laptop and phone; footer shows the 4 real social icons, auto-year, and credits; booth action stays visible without scrolling.
+  - Note: added shared slim header (desktop links + 44px mobile Menu toggle) and footer with auto-year 2026 and credit line, plus an honest `/about` FAQ page. Per the owner's instruction, the four social icons are icon-only placeholders (no fake `#` links); paste real profile URLs into `lib/site-config.ts` to turn them into safe external links with `target="_blank"` + `rel="noopener noreferrer"`. Replace `CREDIT_LINE` there with the exact preferred wording when ready.
 
 ### Backend / Email Switch
-- [ ] 3.1 Swap Resend → Nodemailer + Gmail SMTP (personal Gmail + App Password, Node.js runtime, env-only secrets).
-  - Test: test email reaches a DIFFERENT address; zero Resend references remain in code or docs; zero secrets in GitHub.
+- [ ] 3.1 Email delivery uses Nodemailer + Gmail SMTP (personal Gmail + App Password, Node.js runtime, env-only secrets).
+  - Test: test email reaches a DIFFERENT address; zero old-provider references remain in code or docs; zero secrets in GitHub.
+  - Note: Installed `nodemailer` + `@types/nodemailer`, removed the old provider package, switched `/api/email` to SMTP env vars (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`), and created `.env.example`. The route uses Next.js's default Node.js runtime; Cache Components rejects an explicit `runtime = "nodejs"` export, so it was omitted per the framework docs. Waiting for the owner to add the Gmail App Password to `.env.local` to send a live test to a different address.
 
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.

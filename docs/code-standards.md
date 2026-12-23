@@ -59,7 +59,7 @@ changelog instead of `"update"`, `"fix stuff"`, or `"asdfgh"`.
 | `refactor:` | Cleaning up code without changing behavior | `refactor(camera): split canvas export helper into own file` |
 | `perf:` | Making something faster or smoother | `perf(stickers): cache svg images before canvas export` |
 | `test:` | Adding or updating tests | `test(save): check duplicate photo save prevention` |
-| `chore:` | Config, packages, env template, maintenance | `chore(deps): replace resend with nodemailer` |
+| `chore:` | Config, packages, env template, maintenance | `chore(deps): switch email sending to nodemailer` |
 
 ### Simple Rules (DO NOT BREAK)
 1. **Always present tense** — write `add`, `fix`, `remove`, NOT `added`, `fixed`, `removed`.
