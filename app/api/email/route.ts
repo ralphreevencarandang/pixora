@@ -31,7 +31,7 @@ export async function POST(request: Request) {
   const host = process.env.SMTP_HOST ?? "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT ?? "465");
   const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
+  const pass = (process.env.SMTP_PASS ?? process.env.SMTP_PASSWORD)?.replace(/\s+/g, "");
   if (!user || !pass || !Number.isFinite(port)) {
     console.error("SMTP_USER, SMTP_PASS, or SMTP_PORT is not set.");
     return Response.json(

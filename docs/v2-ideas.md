@@ -136,7 +136,7 @@ Status: **Draft Parking Lot** (do NOT build anything until approved and moved in
 - **Docs to update:** `docs/architecture.md`, `docs/library-docs.md`, `.env.example`, and `docs/progress-tracker.md` (remove old-provider references/packages and replace with `nodemailer`).
 - **Watch-outs for the AI agent:**
   - Install `nodemailer` (and `@types/nodemailer` if using TypeScript). Ask first before installing.
-  - **Security (ZERO leaks):** Never put Gmail credentials in code files or GitHub. Store them only in `.env.local` and your host's environment variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`).
+  - **Security (ZERO leaks):** Never put Gmail credentials in code files or GitHub. Store them only in `.env.local` and your host's environment variables (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` or alias `SMTP_PASSWORD`, `SMTP_FROM`).
   - **Gmail App Password required:** Standard Gmail login passwords will fail. I must turn on Google **2-Step Verification** and create a 16-character **App Password** for `SMTP_PASS`.
   - **Serverless runtime trap:** Nodemailer requires a **Node.js runtime** (it will crash if the route is marked as an Edge runtime). Confirm the mail API route explicitly runs on Node.js.
   - **Honest limitations:** Note in `docs/architecture.md` that free personal Gmail SMTP has daily sending caps and is meant for low-volume/MVP apps — not mass marketing blasts — and recipients may check Spam/Promotions the first time.

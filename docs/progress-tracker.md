@@ -114,9 +114,9 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Note: added shared slim header (desktop links + 44px mobile Menu toggle) and footer with auto-year 2026 and credit line, plus an honest `/about` FAQ page. Per the owner's instruction, the four social icons are icon-only placeholders (no fake `#` links); paste real profile URLs into `lib/site-config.ts` to turn them into safe external links with `target="_blank"` + `rel="noopener noreferrer"`. Replace `CREDIT_LINE` there with the exact preferred wording when ready.
 
 ### Backend / Email Switch
-- [ ] 3.1 Email delivery uses Nodemailer + Gmail SMTP (personal Gmail + App Password, Node.js runtime, env-only secrets).
+- [x] 3.1 Email delivery uses Nodemailer + Gmail SMTP (personal Gmail + App Password, Node.js runtime, env-only secrets).
   - Test: test email reaches a DIFFERENT address; zero old-provider references remain in code or docs; zero secrets in GitHub.
-  - Note: Installed `nodemailer` + `@types/nodemailer`, removed the old provider package, switched `/api/email` to SMTP env vars (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`), and created `.env.example`. The route uses Next.js's default Node.js runtime; Cache Components rejects an explicit `runtime = "nodejs"` export, so it was omitted per the framework docs. Waiting for the owner to add the Gmail App Password to `.env.local` to send a live test to a different address.
+  - Note: Installed `nodemailer` + `@types/nodemailer`, removed the old provider package, switched `/api/email` to SMTP env vars (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` or alias `SMTP_PASSWORD`, `SMTP_FROM`), and created `.env.example`. The route uses Next.js's default Node.js runtime; Cache Components rejects an explicit `runtime = "nodejs"` export, so it was omitted per the framework docs. SMTP verification passed from the owner's `.env` settings (port 587) and a test email with a PNG attachment was accepted for delivery to a different recipient inbox. Old-provider grep is clean across code and docs; secrets stay only in ignored `.env` files.
 
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.
