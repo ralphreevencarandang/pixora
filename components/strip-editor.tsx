@@ -12,6 +12,7 @@ import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { RetakeButton } from "@/components/retake-button";
 import { Spinner } from "@/components/spinner";
 import { StickerPicker } from "@/components/sticker-picker";
+import { StripAccountActions } from "@/components/strip-account-actions";
 import type { FrameId } from "@/lib/frames";
 import {
   SHOTS_PER_STRIP,
@@ -26,7 +27,11 @@ import {
   type StickerId,
 } from "@/lib/stickers";
 
-export function StripEditor() {
+type StripEditorProps = {
+  isSignedIn: boolean;
+};
+
+export function StripEditor({ isSignedIn }: StripEditorProps) {
   const shots = useSyncExternalStore<string[] | null>(
     subscribeSessionShots,
     loadSessionShots,
@@ -128,6 +133,14 @@ export function StripEditor() {
         </div>
         <div className="max-w-[300px]">
           <DownloadButton shots={shots} frameId={frameId} stickers={stickers} />
+        </div>
+        <div className="max-w-[300px]">
+          <StripAccountActions
+            isSignedIn={isSignedIn}
+            shots={shots}
+            frameId={frameId}
+            stickers={stickers}
+          />
         </div>
         <p className="max-w-[300px] text-sm text-muted">
           Drag stickers on the strip to move them. Arrow keys nudge; Delete removes the selected

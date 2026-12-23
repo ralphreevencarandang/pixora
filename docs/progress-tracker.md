@@ -39,14 +39,17 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Test: a friend can download without any account.
 
 ## Phase 4 — Login + gallery + email
-- [ ] Login works.
+- [x] Login works.
   - Test: a user can log in and log out.
-- [ ] Saved photos show in the gallery.
+  - Note: sign-up, log out, wrong-password error, and session survival after reload verified in the browser.
+- [x] Saved photos show in the gallery.
   - Test: after saving, the strip appears in the gallery grid.
-- [ ] Empty gallery shows a friendly empty state.
+  - Note: Save to gallery on the edit screen uploads the strip and it appears in the gallery.
+- [x] Empty gallery shows a friendly empty state.
   - Test: a new user sees "No photos yet" and a button to take one.
-- [ ] Email sends the photo (create the Resend account in this phase).
+- [x] Email sends the photo (create the Resend account in this phase).
   - Test: the photo arrives in a real inbox.
+  - Note: Test passed — Resend reports `delivered` for the test strip sent to the account inbox. Sender defaults to `Pixora <onboarding@resend.dev>`; set `RESEND_FROM_EMAIL` when a verified domain is ready.
 
 ## Phase 5 — Look + errors + accessibility
 - [x] Editorial look applied (bold headlines, high contrast).

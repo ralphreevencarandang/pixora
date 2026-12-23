@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { PhotoUploadForm } from "@/components/photo-upload-form";
+import { EmptyState } from "@/components/empty-state";
+import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
@@ -13,16 +14,15 @@ async function GalleryContent() {
 
   if (!session?.user) {
     return (
-      <div className="flex flex-col gap-4 border border-line p-6">
-        <p className="text-lg font-semibold">No photos yet.</p>
-        <p className="text-muted">Log in to save photos to your gallery.</p>
-        <Link
-          href="/login"
-          className="flex h-11 w-fit items-center border border-accent bg-accent px-4 text-sm font-semibold text-accent-ink"
-        >
-          Log in
-        </Link>
-      </div>
+      <EmptyState
+        title="No photos yet."
+        message="Log in to save photos to your gallery."
+        action={
+          <Link href="/login?next=/gallery" className={PRIMARY_BUTTON_CLASSES}>
+            Log in
+          </Link>
+        }
+      />
     );
   }
 
@@ -47,19 +47,30 @@ async function GalleryContent() {
         </p>
         <SignOutButton />
       </div>
-      <PhotoUploadForm />
       {photos.length === 0 ? (
-        <p className="border border-line p-6 text-muted">
-          No photos yet. Upload one above to test your gallery.
-        </p>
+        <EmptyState
+          title="No photos yet."
+          message="Take four quick shots in the booth, then choose Save to gallery."
+          action={
+            <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
+              Open the booth
+            </Link>
+          }
+        />
       ) : (
-        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {photos.map((photo) => (
-            <li key={photo.id} className="flex flex-col gap-2 border border-line p-3">
+            <li key={photo.id} className="flex flex-col gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={photo.url} alt={photo.caption ?? "Saved photo"} className="aspect-square w-full object-cover" />
+              <img
+                src={photo.url}
+                alt={photo.caption ?? "Saved photo strip"}
+                className="w-full border border-line bg-paper-warm"
+              />
               {photo.caption && <p className="text-sm font-medium">{photo.caption}</p>}
-              <p className="font-mono text-xs text-muted">{new Date(photo.createdAt).toLocaleString()}</p>
+              <p className="font-mono text-xs text-muted">
+                {new Date(photo.createdAt).toLocaleString()}
+              </p>
             </li>
           ))}
         </ul>

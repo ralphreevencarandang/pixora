@@ -15,8 +15,8 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 - `@neon/auth` — Managed Better Auth Next.js SDK (`lib/auth/server.ts`, `/api/auth/[...path]`).
 - `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner` — Neon Object Storage access (S3-compatible, path-style).
 
-## To add (approved; ask before installing each one)
-- `resend` — sending the "here's your photo" email on a free tier. Install when we reach Phase 4.
+## Added for Phase 4
+- `resend` — sending the "here's your photo" email on a free tier.
 
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 

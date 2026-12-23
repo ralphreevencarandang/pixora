@@ -1,0 +1,108 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { GhostButton } from "@/components/ghost-button";
+import { SecondaryButton } from "@/components/secondary-button";
+import type { FrameId } from "@/lib/frames";
+import type { PlacedSticker } from "@/lib/stickers";
+import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
+
+type EmailStripFormProps = {
+  shots: string[];
+  frameId: FrameId;
+  stickers: PlacedSticker[];
+};
+
+export function EmailStripForm({ shots, frameId, stickers }: EmailStripFormProps) {
+  const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+
+    setIsSending(true);
+    setErrorMessage(null);
+    setSentTo(null);
+
+    try {
+      const blob = await renderStripBlob({ shots, frameId, stickers });
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append(
+        "file",
+        new File([blob], buildStripFilename(new Date()), { type: "image/png" }),
+      );
+
+      const response = await fetch("/api/email", { method: "POST", body: formData });
+      if (response.status === 401) {
+        router.push("/login?next=/edit");
+        return;
+      }
+
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        setErrorMessage(body?.error ?? "We could not send your email. Please try again.");
+        return;
+      }
+
+      setSentTo(email);
+      setIsOpen(false);
+    } catch (error) {
+      console.error("Could not email the photo strip.", error);
+      setErrorMessage("We could not send your email. Please try again.");
+    } finally {
+      setIsSending(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      {isOpen ? (
+        <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Email address
+            <input
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              className="h-11 border border-line bg-paper px-3 text-base outline-none focus:border-ink"
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <SecondaryButton
+              type="submit"
+              isLoading={isSending}
+              loadingLabel="Sending…"
+              className="flex-1"
+            >
+              Send strip
+            </SecondaryButton>
+            <GhostButton onClick={() => setIsOpen(false)} disabled={isSending}>
+              Cancel
+            </GhostButton>
+          </div>
+        </form>
+      ) : (
+        <SecondaryButton onClick={() => setIsOpen(true)} className="w-full">
+          Email strip
+        </SecondaryButton>
+      )}
+      {errorMessage && (
+        <p role="alert" className="text-sm text-muted">
+          {errorMessage}
+        </p>
+      )}
+      {sentTo && (
+        <p role="status" className="text-sm text-muted">
+          Sent to {sentTo}. Check that inbox for your strip.
+        </p>
+      )}
+    </div>
+  );
+}

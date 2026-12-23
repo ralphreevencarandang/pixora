@@ -45,10 +45,10 @@ Laptop browser
 ### Login path (gallery / email)
 ```
 Laptop browser
-  └─ upload strip ──▶ Server (Vercel / Next.js)
-                        ├─▶ Neon Object Storage (aws-ap-southeast-1) (the photo file)
-                        ├─▶ Neon Postgres (who saved it, when)
-                        └─▶ Resend        (send email) ──▶ friend's inbox
+  ├─ Save to gallery ──▶ POST /api/photos ──▶ Server (Vercel / Next.js)
+  │                                             ├─▶ Neon Object Storage (aws-ap-southeast-1) (the photo file)
+  │                                             └─▶ Neon Postgres (who saved it, when)
+  └─ Email strip ──────▶ POST /api/email ───▶ Resend (PNG attachment) ──▶ friend's inbox
 ```
 
 Rule: a photo is only uploaded when the user actively logs in and chooses to save or email it.
