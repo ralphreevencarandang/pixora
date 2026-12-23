@@ -17,6 +17,7 @@ export type PhotoRow = {
   id: string;
   user_id: string;
   storage_key: string;
+  content_hash: string | null;
   caption: string | null;
   created_at: string;
 };

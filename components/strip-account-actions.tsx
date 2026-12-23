@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EmailStripForm } from "@/components/email-strip-form";
 import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
+import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 
@@ -10,6 +11,9 @@ type StripAccountActionsProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
 };
 
 export function StripAccountActions({
@@ -17,6 +21,9 @@ export function StripAccountActions({
   shots,
   frameId,
   stickers,
+  backgroundColor = null,
+  borderColor = null,
+  filterId = "original",
 }: StripAccountActionsProps) {
   if (!isSignedIn) {
     return (
@@ -33,8 +40,22 @@ export function StripAccountActions({
 
   return (
     <div className="flex flex-col gap-3">
-      <SaveToGalleryButton shots={shots} frameId={frameId} stickers={stickers} />
-      <EmailStripForm shots={shots} frameId={frameId} stickers={stickers} />
+      <SaveToGalleryButton
+        shots={shots}
+        frameId={frameId}
+        stickers={stickers}
+        backgroundColor={backgroundColor}
+        borderColor={borderColor}
+        filterId={filterId}
+      />
+      <EmailStripForm
+        shots={shots}
+        frameId={frameId}
+        stickers={stickers}
+        backgroundColor={backgroundColor}
+        borderColor={borderColor}
+        filterId={filterId}
+      />
     </div>
   );
 }

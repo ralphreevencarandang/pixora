@@ -20,16 +20,19 @@ One place to list every screen and reusable piece. Before you make a new button,
 | GhostButton | Edit, gallery | Text-only |
 | Countdown | Booth | 3…2…1… snap |
 | CameraView | Booth | Live preview + countdown overlay |
-| CameraBooth | Booth | Camera permission, states, and 4-shot capture |
+| CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, and instant 1-shot shutter/Spacebar |
 | PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard sticker placement; PNG snapshot used for download, gallery, and email |
-| StickerPicker | Edit | Themed retro + cute sticker sheets |
+| StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | FramePicker | Edit | Themed frames with live detail previews |
 | FramePreview | Edit | Square zoomed preview of a frame's border and paper |
-| ThemeTabs | Edit | Shared underline tabs for frame and sticker collections |
+| FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset |
+| FilterPicker | Edit | Compact filter chips (Original through Soft Film) |
+| ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
 | RetakeButton | Edit | Restart the booth |
 | DownloadButton | Edit | Save strip to laptop |
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
-| SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos` |
+| SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
+| GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Resend |
 | LoginForm | Login | Email + password, log in or sign up, redirects back to `?next=` |
 | EmptyState | Edit, Gallery | Friendly empty state + action |

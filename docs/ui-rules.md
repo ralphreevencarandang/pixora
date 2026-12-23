@@ -20,7 +20,7 @@ Every button has at least these states:
 - Working: live preview + countdown + capture button.
 - Blocked (permission denied): "We need your camera to run the booth. Allow camera access in your browser, then tap Try again." plus a "Try again" button.
 - Unavailable (no camera): "No camera found on this laptop." plus a Back button. No demo capture in Version 1.
-- Mirroring: live preview is mirrored; the saved photo is un-mirrored so text and stickers read correctly.
+- Mirroring: front-camera live preview and photo layer are both mirrored so they match; frames, stickers, and text stay un-mirrored so they read forward. Rear-camera preview and photo stay un-mirrored.
 
 ## Accessibility basics
 - Every button and image has a clear label (text or accessible name).

@@ -8,10 +8,12 @@ import { CameraView } from "@/components/camera-view";
 import { ErrorNotice } from "@/components/error-notice";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PrimaryButton } from "@/components/primary-button";
+import { SecondaryButton } from "@/components/secondary-button";
 import { Spinner } from "@/components/spinner";
 import {
   captureVideoFrame,
   classifyCameraError,
+  isFrontFacingStream,
   requestCameraStream,
   stopCameraStream,
 } from "@/lib/camera";
@@ -45,10 +47,14 @@ export function CameraBooth() {
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
   const [isFlashing, setIsFlashing] = useState(false);
   const [isPreviewReady, setIsPreviewReady] = useState(false);
+  const [isPreviewMirrored, setIsPreviewMirrored] = useState(true);
+  const [isManualShotBusy, setIsManualShotBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const shotsRef = useRef<string[]>([]);
+  const isManualBusyRef = useRef(false);
   const runIdRef = useRef(0);
   const isUnmountedRef = useRef(false);
   const hasAutoStartedRef = useRef(false);
@@ -80,10 +86,14 @@ export function CameraBooth() {
     runIdRef.current += 1;
     stopCameraStream(streamRef.current);
     streamRef.current = null;
+    shotsRef.current = [];
+    isManualBusyRef.current = false;
     setShots([]);
+    setIsManualShotBusy(false);
     setCountdownValue(null);
     setIsFlashing(false);
     setIsPreviewReady(false);
+    setIsPreviewMirrored(true);
     setErrorMessage(null);
     setStatus("starting");
 
@@ -94,6 +104,7 @@ export function CameraBooth() {
         return;
       }
       streamRef.current = stream;
+      setIsPreviewMirrored(isFrontFacingStream(stream));
       setStatus("ready");
     } catch (error) {
       console.error("Could not start the camera.", error);
@@ -126,15 +137,17 @@ export function CameraBooth() {
 
   async function handleStartCapture() {
     const video = videoRef.current;
-    if (!video || status !== "ready") return;
+    if (!video || status !== "ready" || isManualBusyRef.current) return;
 
     const runId = runIdRef.current + 1;
     runIdRef.current = runId;
     setErrorMessage(null);
+    shotsRef.current = [];
     setShots([]);
     setStatus("counting");
 
     const captured: string[] = [];
+    const isMirrored = isFrontFacingStream(streamRef.current);
 
     try {
       for (let shotIndex = 0; shotIndex < SHOTS_PER_STRIP; shotIndex++) {
@@ -147,7 +160,8 @@ export function CameraBooth() {
 
         setCountdownValue(null);
         setIsFlashing(true);
-        captured.push(captureVideoFrame(video));
+        captured.push(captureVideoFrame(video, isMirrored));
+        shotsRef.current = [...captured];
         setShots([...captured]);
         await wait(SHUTTER_FLASH_MS);
         if (runIdRef.current !== runId) return;
@@ -176,6 +190,78 @@ export function CameraBooth() {
       setStatus("error");
     }
   }
+
+  const handleManualShot = useCallback(async () => {
+    if (status !== "ready" || !isPreviewReady || isManualBusyRef.current) return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!video || !stream) return;
+
+    isManualBusyRef.current = true;
+    setIsManualShotBusy(true);
+    setErrorMessage(null);
+    const runId = runIdRef.current;
+
+    try {
+      const shot = captureVideoFrame(video, isFrontFacingStream(stream));
+      if (isUnmountedRef.current || runIdRef.current !== runId) return;
+
+      const captured = [...shotsRef.current, shot];
+      shotsRef.current = captured;
+      setShots(captured);
+      setIsFlashing(true);
+      await wait(SHUTTER_FLASH_MS);
+      if (isUnmountedRef.current || runIdRef.current !== runId) return;
+
+      setIsFlashing(false);
+      if (captured.length >= SHOTS_PER_STRIP) {
+        stopCameraStream(streamRef.current);
+        streamRef.current = null;
+        saveSessionShots(captured);
+        setStatus("captured");
+      }
+    } catch (error) {
+      console.error("Could not take the photo.", error);
+      if (isUnmountedRef.current) return;
+      stopCameraStream(streamRef.current);
+      streamRef.current = null;
+      setIsFlashing(false);
+      setErrorMessage("We could not take your shot. Check the camera, then try again.");
+      setStatus("error");
+    } finally {
+      isManualBusyRef.current = false;
+      if (!isUnmountedRef.current) setIsManualShotBusy(false);
+    }
+  }, [status, isPreviewReady]);
+
+  useEffect(() => {
+    if (status !== "ready" || !isPreviewReady) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.code !== "Space" && event.key !== " ") return;
+      if (event.repeat || event.defaultPrevented) return;
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (target.isContentEditable) return;
+        if (
+          target.closest(
+            "input, textarea, select, button, a[href], dialog[open], [role='dialog'], [aria-modal='true']",
+          )
+        ) {
+          return;
+        }
+      }
+      if (document.querySelector("dialog[open], [role='dialog'], [aria-modal='true']")) return;
+
+      event.preventDefault();
+      void handleManualShot();
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [status, isPreviewReady, handleManualShot]);
 
   if (status === "idle") {
     return (
@@ -271,6 +357,7 @@ export function CameraBooth() {
         videoRef={videoRef}
         countdownValue={countdownValue}
         isFlashing={isFlashing}
+        isMirrored={isPreviewMirrored}
         shotNumber={currentShotNumber}
         totalShots={SHOTS_PER_STRIP}
         onPreviewReady={() => setIsPreviewReady(true)}
@@ -278,11 +365,25 @@ export function CameraBooth() {
       <div className="flex flex-wrap items-center gap-3">
         <PrimaryButton
           onClick={() => void handleStartCapture()}
-          isLoading={isCounting || !isPreviewReady}
-          loadingLabel={isCounting ? "Taking photos…" : "Starting preview…"}
+          isLoading={isCounting || !isPreviewReady || isManualShotBusy}
+          loadingLabel={
+            isManualShotBusy ? "Taking photo…" : isCounting ? "Taking photos…" : "Starting preview…"
+          }
         >
           Take 4 shots
         </PrimaryButton>
+        <SecondaryButton
+          onClick={() => void handleManualShot()}
+          disabled={isCounting || !isPreviewReady}
+          isLoading={isManualShotBusy}
+          loadingLabel="Taking photo…"
+          aria-keyshortcuts="Space"
+        >
+          Take 1 shot
+        </SecondaryButton>
+        <span className="keyboard-hint font-mono text-xs uppercase tracking-widest text-muted">
+          Press Space
+        </span>
         <Link
           href="/"
           className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
@@ -291,7 +392,8 @@ export function CameraBooth() {
         </Link>
       </div>
       <p className="text-sm text-muted">
-        Hold still through each countdown. We take four photos, one after another.
+        Take 4 shots for the countdown, or use Take 1 shot (or press Space) for an instant photo.
+        After four shots, your strip opens.
       </p>
     </div>
   );

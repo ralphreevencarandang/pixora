@@ -1,3 +1,5 @@
+import { applyFilterToImageData, type FilterId } from "@/lib/filters";
+import { getContrastTextColor } from "@/lib/frame-colors";
 import { drawFrame, getFrame, type FrameId } from "@/lib/frames";
 import { SHOTS_PER_STRIP } from "@/lib/photo-session";
 import { PALETTE } from "@/lib/palette";
@@ -36,10 +38,14 @@ export type StripOptions = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
   selectedStickerId?: number | null;
 };
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
+const photoLayerCache = new Map<string, Promise<HTMLCanvasElement>>();
 
 function loadImage(source: string): Promise<HTMLImageElement> {
   const cached = imageCache.get(source);
@@ -85,6 +91,37 @@ function drawImageCover(
   context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
 }
 
+function buildPhotoLayer(
+  shot: string,
+  image: HTMLImageElement,
+  filterId: FilterId,
+): Promise<HTMLCanvasElement> {
+  const cacheKey = `${filterId}|${shot}`;
+  const cached = photoLayerCache.get(cacheKey);
+  if (cached) return cached;
+
+  if (photoLayerCache.size > 48) photoLayerCache.clear();
+  const promise = Promise.resolve().then(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = PHOTO_WIDTH;
+    canvas.height = PHOTO_HEIGHT;
+    const context = canvas.getContext("2d");
+    if (!context) {
+      throw new Error("The browser could not create a canvas.");
+    }
+    drawImageCover(context, image, 0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
+    if (filterId !== "original") {
+      const imageData = context.getImageData(0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
+      applyFilterToImageData(imageData.data, filterId);
+      context.putImageData(imageData, 0, 0);
+    }
+    return canvas;
+  });
+  promise.catch(() => photoLayerCache.delete(cacheKey));
+  photoLayerCache.set(cacheKey, promise);
+  return promise;
+}
+
 function getCanvasFont(variableName: string, fallback: string) {
   if (typeof window === "undefined") return fallback;
   const value = getComputedStyle(document.documentElement)
@@ -107,15 +144,30 @@ function drawFooter(context: CanvasRenderingContext2D, footerTop: number, color:
   context.restore();
 }
 
+function drawOuterBorder(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  color: string,
+) {
+  const unit = width / 600;
+  context.save();
+  context.strokeStyle = color;
+  context.lineWidth = 7 * unit;
+  context.strokeRect(5 * unit, 5 * unit, width - 10 * unit, height - 10 * unit);
+  context.restore();
+}
+
 function drawSelectionRing(
   context: CanvasRenderingContext2D,
   centerX: number,
   centerY: number,
+  radius: number,
 ) {
   context.save();
   context.setLineDash([9, 7]);
   context.beginPath();
-  context.arc(centerX, centerY, STICKER_SIZE * 0.64, 0, Math.PI * 2);
+  context.arc(centerX, centerY, radius, 0, Math.PI * 2);
   context.strokeStyle = PALETTE.paper;
   context.lineWidth = 7;
   context.stroke();
@@ -135,38 +187,50 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
     throw new Error("The browser could not create a canvas.");
   }
 
-  const images = await Promise.all(
-    options.shots.slice(0, SHOTS_PER_STRIP).map((shot) => loadImage(shot)),
+  const stripShots = options.shots.slice(0, SHOTS_PER_STRIP);
+  const images = await Promise.all(stripShots.map((shot) => loadImage(shot)));
+  const filterId = options.filterId ?? "original";
+  const photoLayers = await Promise.all(
+    stripShots.map((shot, index) => buildPhotoLayer(shot, images[index], filterId)),
   );
   const frame = getFrame(options.frameId);
+  const backgroundColor = options.backgroundColor ?? frame.backgroundColor;
+  const footerColor = options.backgroundColor
+    ? getContrastTextColor(backgroundColor)
+    : frame.footerColor;
+  const slotBorderColor = options.borderColor ?? frame.photoBorderColor;
 
   canvas.width = STRIP_WIDTH;
   canvas.height = STRIP_HEIGHT;
   context.clearRect(0, 0, STRIP_WIDTH, STRIP_HEIGHT);
-  drawFrame(context, STRIP_WIDTH, STRIP_HEIGHT, frame);
+  drawFrame(context, STRIP_WIDTH, STRIP_HEIGHT, { ...frame, backgroundColor, footerColor });
+  if (options.borderColor) {
+    drawOuterBorder(context, STRIP_WIDTH, STRIP_HEIGHT, options.borderColor);
+  }
 
   const photoX = STRIP_LAYOUT.sideInset;
-  images.forEach((image, index) => {
+  photoLayers.forEach((photoLayer, index) => {
     const photoY = PADDING_TOP + index * (PHOTO_HEIGHT + PHOTO_GAP);
     context.fillStyle = PALETTE.paper;
     context.fillRect(photoX, photoY, PHOTO_WIDTH, PHOTO_HEIGHT);
-    drawImageCover(context, image, photoX, photoY, PHOTO_WIDTH, PHOTO_HEIGHT);
-    context.strokeStyle = frame.photoBorderColor;
+    context.drawImage(photoLayer, photoX, photoY);
+    context.strokeStyle = slotBorderColor;
     context.lineWidth = 3;
     context.strokeRect(photoX + 1.5, photoY + 1.5, PHOTO_WIDTH - 3, PHOTO_HEIGHT - 3);
   });
 
   const footerTop =
     PADDING_TOP + SHOTS_PER_STRIP * PHOTO_HEIGHT + (SHOTS_PER_STRIP - 1) * PHOTO_GAP;
-  drawFooter(context, footerTop, frame.footerColor);
+  drawFooter(context, footerTop, footerColor);
 
   options.stickers.slice(0, MAX_STICKERS).forEach((placed) => {
     const sticker = STICKER_BY_ID[placed.stickerId];
     const centerX = placed.x * STRIP_WIDTH;
     const centerY = placed.y * STRIP_HEIGHT;
-    drawSticker(context, sticker, centerX, centerY, STICKER_SIZE, placed.rotation);
+    const stickerSize = STICKER_SIZE * (placed.scale ?? 1);
+    drawSticker(context, sticker, centerX, centerY, stickerSize, placed.rotation);
     if (placed.instanceId === options.selectedStickerId) {
-      drawSelectionRing(context, centerX, centerY);
+      drawSelectionRing(context, centerX, centerY, stickerSize * 0.64);
     }
   });
 }

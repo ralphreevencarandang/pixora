@@ -1,6 +1,30 @@
 import { PALETTE } from "@/lib/palette";
 import type { Theme } from "@/lib/themes";
 
+export type StickerTheme = Theme | "shades" | "hats" | "props";
+
+export const STICKER_THEMES: StickerTheme[] = [
+  "retro",
+  "love",
+  "spooky",
+  "merry",
+  "arcade",
+  "shades",
+  "hats",
+  "props",
+];
+
+export const STICKER_THEME_LABELS: Record<StickerTheme, string> = {
+  retro: "Retro",
+  love: "Love",
+  spooky: "Spooky",
+  merry: "Merry",
+  arcade: "Arcade",
+  shades: "Shades",
+  hats: "Hats",
+  props: "Props",
+};
+
 export type StickerId =
   | "flower"
   | "smiley"
@@ -16,7 +40,20 @@ export type StickerId =
   | "gift"
   | "pixel-heart"
   | "joystick"
-  | "pixel-invader";
+  | "pixel-invader"
+  | "wayfarer-shades"
+  | "oval-shades"
+  | "round-wire-shades"
+  | "heart-shades"
+  | "cap"
+  | "bucket-hat"
+  | "beanie"
+  | "crown"
+  | "mustache"
+  | "headphones"
+  | "speech-bubble"
+  | "star-doodle"
+  | "heart-doodle";
 
 export type StickerPart = {
   d: string;
@@ -32,7 +69,7 @@ export type StickerPart = {
 export type StickerOption = {
   id: StickerId;
   name: string;
-  theme: Theme;
+  theme: StickerTheme;
   parts: StickerPart[];
 };
 
@@ -42,10 +79,13 @@ export type PlacedSticker = {
   x: number;
   y: number;
   rotation: number;
+  scale: number;
 };
 
 export const MAX_STICKERS = 10;
 export const STICKER_SIZE = 92;
+export const MIN_STICKER_SCALE = 0.6;
+export const MAX_STICKER_SCALE = 1.8;
 
 const STICKER_PLACEMENTS = [
   { x: 0.8, y: 0.1, rotation: -10 },
@@ -61,7 +101,10 @@ const STICKER_PLACEMENTS = [
 ];
 
 export function getStickerPlacement(index: number) {
-  return STICKER_PLACEMENTS[index % STICKER_PLACEMENTS.length];
+  return {
+    ...STICKER_PLACEMENTS[index % STICKER_PLACEMENTS.length],
+    scale: 1,
+  };
 }
 
 export function drawSticker(

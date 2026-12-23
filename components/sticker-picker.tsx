@@ -5,16 +5,31 @@ import { GhostButton } from "@/components/ghost-button";
 import { ThemeTabs } from "@/components/theme-tabs";
 import { PALETTE } from "@/lib/palette";
 import { STICKER_OPTIONS } from "@/lib/sticker-sets";
-import { MAX_STICKERS, type StickerId, type StickerOption } from "@/lib/stickers";
-import type { Theme } from "@/lib/themes";
+import {
+  MAX_STICKERS,
+  STICKER_THEMES,
+  STICKER_THEME_LABELS,
+  type StickerId,
+  type StickerOption,
+  type StickerTheme,
+} from "@/lib/stickers";
 
 type StickerPickerProps = {
   stickersCount: number;
   selectedStickerName: string | null;
+  selectedStickerScale: number | null;
+  selectedStickerRotation: number | null;
   onAdd: (stickerId: StickerId) => void;
   onUndo: () => void;
   onRemoveSelected: () => void;
+  onClearAll: () => void;
+  onChangeSelectedScale: (scale: number) => void;
+  onChangeSelectedRotation: (rotation: number) => void;
 };
+
+function clampRotation(rotation: number) {
+  return Math.max(-180, Math.min(180, rotation));
+}
 
 function StickerPreview({ sticker }: { sticker: StickerOption }) {
   const outerParts = sticker.parts.filter((part) => !part.detail);
@@ -51,23 +66,38 @@ function StickerPreview({ sticker }: { sticker: StickerOption }) {
 export function StickerPicker({
   stickersCount,
   selectedStickerName,
+  selectedStickerScale,
+  selectedStickerRotation,
   onAdd,
   onUndo,
   onRemoveSelected,
+  onClearAll,
+  onChangeSelectedScale,
+  onChangeSelectedRotation,
 }: StickerPickerProps) {
-  const [activeTheme, setActiveTheme] = useState<Theme>("retro");
+  const [activeTheme, setActiveTheme] = useState<StickerTheme>("retro");
   const isFull = stickersCount >= MAX_STICKERS;
   const stickers = STICKER_OPTIONS.filter((sticker) => sticker.theme === activeTheme);
+  const hasSelection =
+    selectedStickerName !== null &&
+    selectedStickerScale !== null &&
+    selectedStickerRotation !== null;
 
   const helperText = isFull
     ? "Your strip is full. Undo or remove a sticker to add another."
     : selectedStickerName
-      ? `${selectedStickerName} selected — drag it on the strip or remove it below. ${stickersCount} of ${MAX_STICKERS} placed.`
+      ? `${selectedStickerName} selected — drag it on the strip or resize and rotate it below. ${stickersCount} of ${MAX_STICKERS} placed.`
       : `Pick a sticker to add it, then drag it on the strip. ${stickersCount} of ${MAX_STICKERS} placed.`;
 
   return (
     <div className="flex flex-col gap-4">
-      <ThemeTabs selectedTheme={activeTheme} onSelect={setActiveTheme} label="Sticker collections" />
+      <ThemeTabs
+        themes={STICKER_THEMES}
+        labels={STICKER_THEME_LABELS}
+        selectedTheme={activeTheme}
+        onSelect={setActiveTheme}
+        label="Sticker collections"
+      />
       <div className="rounded-[2px] border border-line bg-paper-warm p-4">
         <ul className="grid grid-cols-3 gap-2">
           {stickers.map((sticker, index) => (
@@ -88,6 +118,58 @@ export function StickerPicker({
           ))}
         </ul>
       </div>
+      {hasSelection && (
+        <div className="flex flex-col gap-3 rounded-[2px] border border-line bg-paper-warm p-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-semibold">{selectedStickerName} controls</p>
+            <p className="font-mono text-xs text-muted">
+              {Math.round(selectedStickerScale * 100)}% / {Math.round(selectedStickerRotation)}°
+            </p>
+          </div>
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            Size
+            <input
+              type="range"
+              min={60}
+              max={180}
+              step={5}
+              value={Math.round(selectedStickerScale * 100)}
+              onChange={(event) => onChangeSelectedScale(Number(event.target.value) / 100)}
+              aria-label="Sticker size"
+              className="h-11 w-full accent-ink"
+            />
+          </label>
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="flex min-w-40 flex-1 flex-col gap-1 text-sm font-medium">
+              Rotate
+              <input
+                type="range"
+                min={-180}
+                max={180}
+                step={5}
+                value={Math.round(selectedStickerRotation)}
+                onChange={(event) => onChangeSelectedRotation(Number(event.target.value))}
+                aria-label="Sticker rotation in degrees"
+                className="h-11 w-full accent-ink"
+              />
+            </label>
+            <div className="flex items-center gap-1">
+              <GhostButton
+                onClick={() => onChangeSelectedRotation(clampRotation(selectedStickerRotation - 15))}
+                aria-label="Rotate sticker 15 degrees left"
+              >
+                -15°
+              </GhostButton>
+              <GhostButton
+                onClick={() => onChangeSelectedRotation(clampRotation(selectedStickerRotation + 15))}
+                aria-label="Rotate sticker 15 degrees right"
+              >
+                +15°
+              </GhostButton>
+            </div>
+          </div>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="max-w-xs text-sm text-muted" aria-live="polite">
           {helperText}
@@ -98,6 +180,9 @@ export function StickerPicker({
           </GhostButton>
           <GhostButton onClick={onRemoveSelected} disabled={selectedStickerName === null}>
             Remove selected
+          </GhostButton>
+          <GhostButton onClick={onClearAll} disabled={stickersCount === 0}>
+            Clear all
           </GhostButton>
         </div>
       </div>

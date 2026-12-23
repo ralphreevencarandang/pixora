@@ -34,7 +34,13 @@ export async function requestCameraStream(): Promise<MediaStream> {
   });
 }
 
-export function captureVideoFrame(video: HTMLVideoElement): string {
+export function isFrontFacingStream(stream: MediaStream | null): boolean {
+  const track = stream?.getVideoTracks()[0];
+  const facingMode = track?.getSettings().facingMode;
+  return facingMode !== "environment";
+}
+
+export function captureVideoFrame(video: HTMLVideoElement, isMirrored = true): string {
   if (video.videoWidth === 0 || video.videoHeight === 0) {
     throw new Error("The camera preview is not ready yet.");
   }
@@ -48,7 +54,12 @@ export function captureVideoFrame(video: HTMLVideoElement): string {
     throw new Error("The browser could not create a canvas.");
   }
 
-  // The live preview is mirrored with CSS; drawing the raw frame keeps the photo un-mirrored.
+  // Mirror only the camera photo layer so front-camera shots match the live preview.
+  // Frames, stickers, and footer text are drawn later on the strip and stay un-mirrored.
+  if (isMirrored) {
+    context.translate(canvas.width, 0);
+    context.scale(-1, 1);
+  }
   context.drawImage(video, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/jpeg", 0.92);
 }

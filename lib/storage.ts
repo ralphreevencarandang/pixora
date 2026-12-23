@@ -1,4 +1,5 @@
 import {
+  DeleteObjectCommand,
   GetObjectCommand,
   PutObjectCommand,
   S3Client,
@@ -28,10 +29,29 @@ export async function uploadToStorage(key: string, body: Uint8Array, contentType
   );
 }
 
+export async function deleteFromStorage(key: string) {
+  await s3.send(
+    new DeleteObjectCommand({
+      Bucket: UPLOADS_BUCKET,
+      Key: key,
+    }),
+  );
+}
+
 export async function getStorageSignedUrl(key: string) {
   return getSignedUrl(
     s3,
     new GetObjectCommand({ Bucket: UPLOADS_BUCKET, Key: key }),
     { expiresIn: 3600 },
   );
+}
+
+export async function getStorageBytes(key: string) {
+  const result = await s3.send(
+    new GetObjectCommand({ Bucket: UPLOADS_BUCKET, Key: key }),
+  );
+  if (!result.Body) {
+    throw new Error("The photo file could not be read.");
+  }
+  return result.Body.transformToByteArray();
 }

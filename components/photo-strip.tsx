@@ -6,6 +6,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip, STRIP_HEIGHT, STRIP_WIDTH } from "@/lib/stitch-strip";
 import { STICKER_SIZE, type PlacedSticker } from "@/lib/stickers";
@@ -19,6 +20,9 @@ type PhotoStripProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
   selectedStickerId?: number | null;
   renderAttempt?: number;
   onError?: (message: string | null) => void;
@@ -35,6 +39,9 @@ export function PhotoStrip({
   shots,
   frameId,
   stickers,
+  backgroundColor = null,
+  borderColor = null,
+  filterId = "original",
   selectedStickerId = null,
   renderAttempt = 0,
   onError,
@@ -50,9 +57,28 @@ export function PhotoStrip({
     if (!canvas) return;
 
     let isCancelled = false;
-    renderStrip(canvas, { shots, frameId, stickers, selectedStickerId })
+    const scratch = document.createElement("canvas");
+    renderStrip(scratch, {
+      shots,
+      frameId,
+      stickers,
+      backgroundColor,
+      borderColor,
+      filterId,
+      selectedStickerId,
+    })
       .then(() => {
-        if (!isCancelled) onError?.(null);
+        if (isCancelled) return;
+        const context = canvas.getContext("2d");
+        if (!context) {
+          onError?.("We could not build your strip. Please try again.");
+          return;
+        }
+        canvas.width = scratch.width;
+        canvas.height = scratch.height;
+        context.clearRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(scratch, 0, 0);
+        onError?.(null);
       })
       .catch((error: unknown) => {
         if (isCancelled) return;
@@ -63,7 +89,17 @@ export function PhotoStrip({
     return () => {
       isCancelled = true;
     };
-  }, [shots, frameId, stickers, selectedStickerId, renderAttempt, onError]);
+  }, [
+    shots,
+    frameId,
+    stickers,
+    backgroundColor,
+    borderColor,
+    filterId,
+    selectedStickerId,
+    renderAttempt,
+    onError,
+  ]);
 
   function getNormalizedPoint(clientX: number, clientY: number) {
     const canvas = canvasRef.current;
@@ -78,11 +114,11 @@ export function PhotoStrip({
   function findStickerAt(x: number, y: number) {
     const pixelX = x * STRIP_WIDTH;
     const pixelY = y * STRIP_HEIGHT;
-    const hitRadius = STICKER_SIZE * 0.62;
     for (let index = stickers.length - 1; index >= 0; index--) {
       const sticker = stickers[index];
       const dx = sticker.x * STRIP_WIDTH - pixelX;
       const dy = sticker.y * STRIP_HEIGHT - pixelY;
+      const hitRadius = STICKER_SIZE * (sticker.scale ?? 1) * 0.62;
       if (dx * dx + dy * dy <= hitRadius * hitRadius) return sticker;
     }
     return null;

@@ -1,3 +1,4 @@
+import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip } from "@/lib/stitch-strip";
 import type { PlacedSticker } from "@/lib/stickers";
@@ -6,6 +7,9 @@ export type StripImageOptions = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
 };
 
 function padNumber(value: number) {
@@ -40,6 +44,9 @@ export async function renderStripBlob(options: StripImageOptions) {
     shots: options.shots,
     frameId: options.frameId,
     stickers: options.stickers,
+    backgroundColor: options.backgroundColor,
+    borderColor: options.borderColor,
+    filterId: options.filterId,
     selectedStickerId: null,
   });
   return canvasToPngBlob(canvas);

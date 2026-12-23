@@ -68,8 +68,27 @@ a:focus-visible {
   animation: countdown-pop 220ms ease-out;
 }
 
+.countdown-number {
+  color: var(--paper);
+  -webkit-text-stroke: 2px rgb(26 26 26 / 0.45);
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px 14px rgb(26 26 26 / 0.65),
+    0 0 3px rgb(26 26 26 / 0.9);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .countdown-pop {
     animation: none;
+  }
+}
+
+.keyboard-hint {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keyboard-hint {
+    display: inline;
   }
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { GalleryDownloadButton } from "@/components/gallery-download-button";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { auth } from "@/lib/auth/server";
@@ -68,9 +69,12 @@ async function GalleryContent() {
                 className="w-full border border-line bg-paper-warm"
               />
               {photo.caption && <p className="text-sm font-medium">{photo.caption}</p>}
-              <p className="font-mono text-xs text-muted">
-                {new Date(photo.createdAt).toLocaleString()}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="font-mono text-xs text-muted">
+                  {new Date(photo.createdAt).toLocaleString()}
+                </p>
+                <GalleryDownloadButton photoId={photo.id} createdAt={photo.createdAt} />
+              </div>
             </li>
           ))}
         </ul>

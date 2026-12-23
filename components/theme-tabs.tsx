@@ -1,15 +1,21 @@
-import { THEME_LABELS, THEMES, type Theme } from "@/lib/themes";
-
-type ThemeTabsProps = {
-  selectedTheme: Theme;
-  onSelect: (theme: Theme) => void;
+type ThemeTabsProps<T extends string> = {
+  themes: readonly T[];
+  labels: Record<T, string>;
+  selectedTheme: T;
+  onSelect: (theme: T) => void;
   label: string;
 };
 
-export function ThemeTabs({ selectedTheme, onSelect, label }: ThemeTabsProps) {
+export function ThemeTabs<T extends string>({
+  themes,
+  labels,
+  selectedTheme,
+  onSelect,
+  label,
+}: ThemeTabsProps<T>) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-x-5 border-b border-line">
-      {THEMES.map((theme) => {
+      {themes.map((theme) => {
         const isSelected = theme === selectedTheme;
         return (
           <button
@@ -23,7 +29,7 @@ export function ThemeTabs({ selectedTheme, onSelect, label }: ThemeTabsProps) {
                 : "border-transparent text-muted hover:text-ink"
             }`}
           >
-            {THEME_LABELS[theme]}
+            {labels[theme]}
           </button>
         );
       })}

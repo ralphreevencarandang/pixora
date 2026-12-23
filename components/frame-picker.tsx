@@ -4,7 +4,7 @@ import { useState } from "react";
 import { FramePreview } from "@/components/frame-preview";
 import { ThemeTabs } from "@/components/theme-tabs";
 import { FRAME_OPTIONS, getFrame, type FrameId } from "@/lib/frames";
-import type { Theme } from "@/lib/themes";
+import { THEME_LABELS, THEMES, type Theme } from "@/lib/themes";
 
 type FramePickerProps = {
   selectedFrameId: FrameId;
@@ -19,7 +19,13 @@ export function FramePicker({ selectedFrameId, onSelect }: FramePickerProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ThemeTabs selectedTheme={activeTheme} onSelect={setActiveTheme} label="Frame collections" />
+      <ThemeTabs
+        themes={THEMES}
+        labels={THEME_LABELS}
+        selectedTheme={activeTheme}
+        onSelect={setActiveTheme}
+        label="Frame collections"
+      />
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {frames.map((frame) => {
           const isSelected = frame.id === selectedFrameId;

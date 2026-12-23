@@ -80,24 +80,32 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 *(Order matters. Do Fix 1 and Fix 2 before any feature.)*
 
 ### Fixes (build these first)
-- [ ] Fix 1: Saved photos match the live preview (mirror only the photo layer, not frames/stickers/text).
+- [x] Fix 1: Saved photos match the live preview (mirror only the photo layer, not frames/stickers/text).
   - Test: raise left hand on front camera — same side in preview AND downloaded file; text/stickers still read forward; rear-camera text stays readable.
-- [ ] Fix 2: Countdown timer has a transparent background and a dead-centered number.
+  - Note: front-camera shots are mirrored at capture time (preview and photo match); frames, footer text, and stickers draw un-mirrored; rear-facing streams disable preview mirroring. Verified with a fake split-color camera stream (stored shot left/right matched mirrored preview).
+- [x] Fix 2: Countdown timer has a transparent background and a dead-centered number.
   - Test: live camera shows behind the number with no black box; number dead-center on phone portrait and laptop wide, no wobble between digits; readable on dark and bright backgrounds.
+  - Note: removed black box; centered with full-size grid layer, `line-height: 1`, `tabular-nums`, pointer-events none, plus dark text stroke/shadow. Browser check confirmed transparent background and 0px center offset.
 
 ### V2 Features (one at a time, after both fixes pass)
-- [ ] 2.1 Frame background + border color picker (Border Color = BOTH each slot AND outer edge; presets + custom color wheel).
+- [x] 2.1 Frame background + border color picker (Border Color = BOTH each slot AND outer edge; presets + custom color wheel).
   - Test: background and border colors change independently; dark backgrounds keep text readable; saved/downloaded colors match exactly.
-- [ ] 2.2 Monochrome line-art vector stickers (shades, hats, props) with manual drag/resize/rotate.
+  - Note: added Background and Border rows with token presets, custom color wheel, and Reset colors; border paints slot outlines + outer edge; footer text auto-contrasts on custom backgrounds; colors flow through preview, download, gallery save, and email.
+- [x] 2.2 Monochrome line-art vector stickers (shades, hats, props) with manual drag/resize/rotate.
   - Test: stickers stay sharp in saved/downloaded files; move/resize/rotate/delete work on phone touch and desktop mouse.
-- [ ] 2.3 Photo filters (Grayscale, Muted, Warm, Cool, Vivid, Noir, Sepia, Soft Film).
+  - Note: added Shades, Hats, and Props line-art sticker tabs (13 vector stickers); added size (60–180%) and rotation controls with slider + ±15° buttons, plus Clear all; canvas drag/hit-testing uses each sticker's scale and export draws scaled vectors.
+- [x] 2.3 Photo filters (Grayscale, Muted, Warm, Cool, Vivid, Noir, Sepia, Soft Film).
   - Test: filter applies only to the photo layer; preview = saved = downloaded; keeps the filter on mobile Safari.
-- [ ] 2.4 Manual shot trigger (Shutter button + Spacebar) — fires INSTANTLY, no countdown.
+  - Note: pixel-level filters run on a cached offscreen photo canvas (no `ctx.filter`), so frames/borders/footer/stickers stay untouched and Safari exports keep the look; FilterPicker chips feed preview, download, gallery save, and email through the same renderer.
+- [x] 2.4 Manual shot trigger (Shutter button + Spacebar) — fires INSTANTLY, no countdown.
   - Test: 1 click / 1 Spacebar = 1 shot; no page scroll; no hold-to-spam; no shot while typing or in a modal.
-- [ ] 2.5 Prevent duplicate saves (editing a saved photo = a NEW saveable version).
+  - Note: added "Take 1 shot" shutter button + instant Spacebar trigger with preventDefault, repeat/typing/dialog/button-focus guards, busy lock during flash; desktop-only "Press Space" hint; verified click and Spacebar each add one shot with no countdown.
+- [x] 2.5 Prevent duplicate saves (editing a saved photo = a NEW saveable version).
   - Test: 5 rapid Save clicks = exactly 1 entry; a failed save re-enables Save honestly instead of trapping on "Saved".
-- [ ] 2.6 Download any saved photo from the gallery.
+  - Note: Save button locks via ref + state, shows Saved only for the exact saved snapshot, and becomes "Save new version" after edits; failures unlock with retry copy. API hashes PNG bytes (SHA-256), returns existing photo with `alreadySaved`, deletes duplicate uploads, and relies on unique `(user_id, content_hash)` index applied via `db/schema.sql`.
+- [x] 2.6 Download any saved photo from the gallery.
   - Test: download works on PC and phone with a clean filename and includes all applied edits.
+  - Note: added auth-checked `/api/photos/[id]/download` streaming attachment with `pixora-strip-YYYYMMDD-HHMMSS.png`; GalleryDownloadButton fetches a blob (no CORS), uses anchor download on desktop/Android and native file share on iOS when supported; loading/error states included.
 - [ ] 2.7 Homepage header + footer.
   - Menu: Booth (/booth), Saved Photos (/gallery), About/FAQ (/about).
   - Socials: Facebook, Instagram, GitHub, TikTok (real links, aria-labels, `rel="noopener noreferrer"`).

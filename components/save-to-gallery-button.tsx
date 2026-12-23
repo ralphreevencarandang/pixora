@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
+import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
@@ -12,20 +13,81 @@ type SaveToGalleryButtonProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
 };
 
-export function SaveToGalleryButton({ shots, frameId, stickers }: SaveToGalleryButtonProps) {
+type SaveSnapshot = {
+  shots: string[];
+  frameId: FrameId;
+  stickers: PlacedSticker[];
+  backgroundColor: string | null;
+  borderColor: string | null;
+  filterId: FilterId;
+};
+
+type SaveFeedback = {
+  snapshot: SaveSnapshot;
+  kind: "error" | "info";
+  message: string;
+};
+
+function isSameSnapshot(snapshot: SaveSnapshot | null, current: SaveSnapshot) {
+  if (!snapshot) return false;
+  return (
+    snapshot.shots === current.shots &&
+    snapshot.frameId === current.frameId &&
+    snapshot.stickers === current.stickers &&
+    snapshot.backgroundColor === current.backgroundColor &&
+    snapshot.borderColor === current.borderColor &&
+    snapshot.filterId === current.filterId
+  );
+}
+
+export function SaveToGalleryButton({
+  shots,
+  frameId,
+  stickers,
+  backgroundColor = null,
+  borderColor = null,
+  filterId = "original",
+}: SaveToGalleryButtonProps) {
   const router = useRouter();
+  const savingRef = useRef(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [result, setResult] = useState<"saved" | "failed" | null>(null);
+  const [savedSnapshot, setSavedSnapshot] = useState<SaveSnapshot | null>(null);
+  const [feedback, setFeedback] = useState<SaveFeedback | null>(null);
+
+  const currentSnapshot: SaveSnapshot = {
+    shots,
+    frameId,
+    stickers,
+    backgroundColor,
+    borderColor,
+    filterId,
+  };
+  const isCurrentSaved = isSameSnapshot(savedSnapshot, currentSnapshot);
+  const hasNewVersion = savedSnapshot !== null && !isCurrentSaved;
+  const currentFeedback =
+    feedback && isSameSnapshot(feedback.snapshot, currentSnapshot) ? feedback : null;
 
   async function handleSave() {
-    if (isSaving) return;
+    if (savingRef.current || isCurrentSaved) return;
+    savingRef.current = true;
+    const snapshot = currentSnapshot;
     setIsSaving(true);
-    setResult(null);
+    setFeedback(null);
 
     try {
-      const blob = await renderStripBlob({ shots, frameId, stickers });
+      const blob = await renderStripBlob({
+        shots: snapshot.shots,
+        frameId: snapshot.frameId,
+        stickers: snapshot.stickers,
+        backgroundColor: snapshot.backgroundColor,
+        borderColor: snapshot.borderColor,
+        filterId: snapshot.filterId,
+      });
       const formData = new FormData();
       formData.append(
         "file",
@@ -37,19 +99,37 @@ export function SaveToGalleryButton({ shots, frameId, stickers }: SaveToGalleryB
         router.push("/login?next=/edit");
         return;
       }
+      const body = await response.json().catch(() => null);
       if (!response.ok) {
-        const body = await response.json().catch(() => null);
         throw new Error(body?.error ?? "The server could not save the strip.");
       }
 
-      setResult("saved");
+      setSavedSnapshot(snapshot);
+      if (body?.alreadySaved) {
+        setFeedback({
+          snapshot,
+          kind: "info",
+          message: "This exact strip was already in your gallery.",
+        });
+      }
     } catch (error) {
       console.error("Could not save the strip to the gallery.", error);
-      setResult("failed");
+      setFeedback({
+        snapshot,
+        kind: "error",
+        message: "We could not save your strip. Please try again.",
+      });
     } finally {
+      savingRef.current = false;
       setIsSaving(false);
     }
   }
+
+  const buttonLabel = isCurrentSaved
+    ? "Saved"
+    : hasNewVersion
+      ? "Save new version"
+      : "Save to gallery";
 
   return (
     <div className="flex flex-col gap-2">
@@ -57,18 +137,21 @@ export function SaveToGalleryButton({ shots, frameId, stickers }: SaveToGalleryB
         onClick={() => void handleSave()}
         isLoading={isSaving}
         loadingLabel="Saving…"
+        disabled={isCurrentSaved}
         className="w-full"
       >
-        Save to gallery
+        {buttonLabel}
       </SecondaryButton>
-      {result === "failed" && (
+      {currentFeedback?.kind === "error" && (
         <p role="alert" className="text-sm text-muted">
-          We could not save your strip. Please try again.
+          {currentFeedback.message}
         </p>
       )}
-      {result === "saved" && (
+      {isCurrentSaved && (
         <p role="status" className="text-sm text-muted">
-          Saved to your gallery.{" "}
+          {currentFeedback?.kind === "info"
+            ? currentFeedback.message
+            : "Saved to your gallery."}{" "}
           <Link href="/gallery" className="underline underline-offset-4">
             Open gallery
           </Link>

@@ -1,9 +1,20 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
-import { getStorageSignedUrl, uploadToStorage } from "@/lib/storage";
+import { deleteFromStorage, getStorageSignedUrl, uploadToStorage } from "@/lib/storage";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const PHOTO_SELECT =
+  "id, user_id, storage_key, content_hash, caption, created_at";
+
+async function serializePhoto(row: PhotoRow) {
+  return {
+    id: row.id,
+    caption: row.caption,
+    createdAt: row.created_at,
+    url: await getStorageSignedUrl(row.storage_key),
+  };
+}
 
 export async function GET() {
   const { data: session } = await auth.getSession();
@@ -12,19 +23,11 @@ export async function GET() {
   }
 
   const result = await pool.query<PhotoRow>(
-    "SELECT id, user_id, storage_key, caption, created_at FROM photos WHERE user_id = $1 ORDER BY created_at DESC",
+    `SELECT ${PHOTO_SELECT} FROM photos WHERE user_id = $1 ORDER BY created_at DESC`,
     [session.user.id],
   );
 
-  const photos = await Promise.all(
-    result.rows.map(async (row) => ({
-      id: row.id,
-      caption: row.caption,
-      createdAt: row.created_at,
-      url: await getStorageSignedUrl(row.storage_key),
-    })),
-  );
-
+  const photos = await Promise.all(result.rows.map(serializePhoto));
   return Response.json({ photos });
 }
 
@@ -48,27 +51,54 @@ export async function POST(request: Request) {
     return Response.json({ error: "Image must be between 1 byte and 5 MB." }, { status: 400 });
   }
 
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const contentHash = createHash("sha256").update(bytes).digest("hex");
+
+  const existing = await pool.query<PhotoRow>(
+    `SELECT ${PHOTO_SELECT} FROM photos WHERE user_id = $1 AND content_hash = $2`,
+    [session.user.id, contentHash],
+  );
+  if (existing.rows[0]) {
+    return Response.json(
+      { photo: await serializePhoto(existing.rows[0]), alreadySaved: true },
+      { status: 200 },
+    );
+  }
+
   const extension = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "jpg";
   const storageKey = `photos/${session.user.id}/${randomUUID()}.${extension}`;
-  const bytes = new Uint8Array(await file.arrayBuffer());
 
   await uploadToStorage(storageKey, bytes, file.type);
 
-  const result = await pool.query<PhotoRow>(
-    "INSERT INTO photos (user_id, storage_key, caption) VALUES ($1, $2, $3) RETURNING id, user_id, storage_key, caption, created_at",
-    [session.user.id, storageKey, caption],
-  );
-  const row = result.rows[0];
+  try {
+    const result = await pool.query<PhotoRow>(
+      `INSERT INTO photos (user_id, storage_key, content_hash, caption)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id, content_hash) DO NOTHING
+       RETURNING ${PHOTO_SELECT}`,
+      [session.user.id, storageKey, contentHash, caption],
+    );
+    const row = result.rows[0];
+    if (row) {
+      return Response.json({ photo: await serializePhoto(row), alreadySaved: false }, { status: 201 });
+    }
 
-  return Response.json(
-    {
-      photo: {
-        id: row.id,
-        caption: row.caption,
-        createdAt: row.created_at,
-        url: await getStorageSignedUrl(row.storage_key),
-      },
-    },
-    { status: 201 },
-  );
+    await deleteFromStorage(storageKey).catch((error) => {
+      console.error("Could not remove a duplicate uploaded strip.", error);
+    });
+    const duplicate = await pool.query<PhotoRow>(
+      `SELECT ${PHOTO_SELECT} FROM photos WHERE user_id = $1 AND content_hash = $2`,
+      [session.user.id, contentHash],
+    );
+    if (!duplicate.rows[0]) {
+      throw new Error("A duplicate save conflicted but no matching photo was found.");
+    }
+    return Response.json(
+      { photo: await serializePhoto(duplicate.rows[0]), alreadySaved: true },
+      { status: 200 },
+    );
+  } catch (error) {
+    await deleteFromStorage(storageKey).catch(() => undefined);
+    throw error;
+  }
 }

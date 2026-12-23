@@ -5,6 +5,7 @@ type CameraViewProps = {
   videoRef: RefObject<HTMLVideoElement | null>;
   countdownValue: number | null;
   isFlashing: boolean;
+  isMirrored: boolean;
   shotNumber: number;
   totalShots: number;
   onPreviewReady: () => void;
@@ -14,6 +15,7 @@ export function CameraView({
   videoRef,
   countdownValue,
   isFlashing,
+  isMirrored,
   shotNumber,
   totalShots,
   onPreviewReady,
@@ -27,7 +29,9 @@ export function CameraView({
         muted
         aria-label="Live camera preview"
         onLoadedMetadata={onPreviewReady}
-        className="block max-h-[68vh] w-full scale-x-[-1] object-contain"
+        className={`block max-h-[68vh] w-full object-contain ${
+          isMirrored ? "scale-x-[-1]" : ""
+        }`}
       />
       <p className="absolute left-3 top-3 bg-ink px-2 py-1 font-mono text-xs uppercase tracking-widest text-paper">
         Shot {shotNumber} / {totalShots}

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { GhostButton } from "@/components/ghost-button";
 import { SecondaryButton } from "@/components/secondary-button";
+import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
@@ -12,9 +13,19 @@ type EmailStripFormProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  backgroundColor?: string | null;
+  borderColor?: string | null;
+  filterId?: FilterId;
 };
 
-export function EmailStripForm({ shots, frameId, stickers }: EmailStripFormProps) {
+export function EmailStripForm({
+  shots,
+  frameId,
+  stickers,
+  backgroundColor = null,
+  borderColor = null,
+  filterId = "original",
+}: EmailStripFormProps) {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [isSending, setIsSending] = useState(false);
@@ -30,7 +41,14 @@ export function EmailStripForm({ shots, frameId, stickers }: EmailStripFormProps
     setSentTo(null);
 
     try {
-      const blob = await renderStripBlob({ shots, frameId, stickers });
+      const blob = await renderStripBlob({
+        shots,
+        frameId,
+        stickers,
+        backgroundColor,
+        borderColor,
+        filterId,
+      });
       const formData = new FormData();
       formData.append("email", email);
       formData.append(
