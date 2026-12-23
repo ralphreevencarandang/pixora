@@ -69,8 +69,9 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Note: verified keyboard tab order with visible focus outlines, accessible button/link names, and canvas sticker move/delete with arrow/Delete keys.
 
 ## Phase 6 — Ship + share
-- [ ] Deployed to a free host with a shareable link.
+- [x] Deployed to a free host with a shareable link.
   - Test: the link opens on another laptop and runs the booth.
+  - Note: live at https://pixora-blush-nine.vercel.app on Vercel production; `/`, `/booth`, `/edit`, `/login`, `/gallery` return 200 and `/api/health` returns `{"database":"ok"}`.
 - [ ] First real friend completes the full flow.
   - Test: someone takes 4 shots, adds a sticker, and downloads — without help.
 
