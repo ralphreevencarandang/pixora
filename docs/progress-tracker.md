@@ -58,12 +58,15 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 - [x] No green and no gradients anywhere.
   - Test: a quick pass finds none.
   - Note: code/CSS grep confirms only the banned-list references in docs; no green or gradient values used.
-- [ ] Blocked-camera state is friendly.
+- [x] Blocked-camera state is friendly.
   - Test: denying the camera shows a helpful message and retry.
-- [ ] Buttons show loading, disabled, and error states.
+  - Note: denied permission shows the friendly message + Try again; no camera shows "No camera found on this laptop." + Back to home.
+- [x] Buttons show loading, disabled, and error states.
   - Test: each state is visible during the right moment.
-- [ ] Keyboard + screen-reader basics work.
+  - Note: loading spinners + disabled buttons verified for save/email, error messages verified for login/save/email/download, disabled states verified for sticker controls and forms.
+- [x] Keyboard + screen-reader basics work.
   - Test: tabbing works and buttons have readable labels.
+  - Note: verified keyboard tab order with visible focus outlines, accessible button/link names, and canvas sticker move/delete with arrow/Delete keys.
 
 ## Phase 6 — Ship + share
 - [ ] Deployed to a free host with a shareable link.

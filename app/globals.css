@@ -39,8 +39,14 @@ h3 {
 
 button,
 a,
-input {
+input,
+canvas {
   outline-color: var(--ink);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 @keyframes countdown-pop {

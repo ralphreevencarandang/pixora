@@ -60,13 +60,15 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4 border border-line bg-paper p-6">
-      <div className="flex gap-2" role="tablist" aria-label="Account mode">
+      <div className="flex gap-2" role="group" aria-label="Account mode">
         <button
           type="button"
-          role="tab"
-          aria-selected={!isSignUp}
-          onClick={() => setIsSignUp(false)}
-          className={`h-11 flex-1 border px-4 text-sm font-semibold transition-colors ${
+          aria-pressed={!isSignUp}
+          onClick={() => {
+            setIsSignUp(false);
+            setErrorMessage(null);
+          }}
+          className={`h-11 flex-1 rounded-[2px] border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
             !isSignUp ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:bg-paper-warm"
           }`}
         >
@@ -74,10 +76,12 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={isSignUp}
-          onClick={() => setIsSignUp(true)}
-          className={`h-11 flex-1 border px-4 text-sm font-semibold transition-colors ${
+          aria-pressed={isSignUp}
+          onClick={() => {
+            setIsSignUp(true);
+            setErrorMessage(null);
+          }}
+          className={`h-11 flex-1 rounded-[2px] border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
             isSignUp ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:bg-paper-warm"
           }`}
         >
@@ -93,7 +97,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             type="text"
             required
             autoComplete="name"
-            className="h-11 border border-line bg-paper px-3 text-base outline-none focus:border-ink"
+            className="h-11 rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
           />
         </label>
       )}
@@ -105,7 +109,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           type="email"
           required
           autoComplete="email"
-          className="h-11 border border-line bg-paper px-3 text-base outline-none focus:border-ink"
+          className="h-11 rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
       </label>
 
@@ -117,7 +121,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
           required
           minLength={8}
           autoComplete={isSignUp ? "new-password" : "current-password"}
-          className="h-11 border border-line bg-paper px-3 text-base outline-none focus:border-ink"
+          className="h-11 rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
       </label>
 
