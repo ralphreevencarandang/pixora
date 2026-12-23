@@ -32,9 +32,10 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Test: tapping retake clears the strip and returns to the camera.
 
 ## Phase 3 — Download
-- [ ] Download button saves the strip.
+- [x] Download button saves the strip.
   - Test: the strip saves to the laptop with a real filename.
-- [ ] Download works with no login.
+  - Note: exports a PNG named `pixora-strip-YYYYMMDD-HHMMSS.png` with stickers and without the selection ring.
+- [x] Download works with no login.
   - Test: a friend can download without any account.
 
 ## Phase 4 — Login + gallery + email

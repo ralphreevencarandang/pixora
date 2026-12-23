@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore } from "react";
+import { DownloadButton } from "@/components/download-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorNotice } from "@/components/error-notice";
 import { FramePicker } from "@/components/frame-picker";
@@ -124,6 +125,9 @@ export function StripEditor() {
             onMoveSticker={handleMoveSticker}
             onRemoveSelected={handleRemoveSelected}
           />
+        </div>
+        <div className="max-w-[300px]">
+          <DownloadButton shots={shots} frameId={frameId} stickers={stickers} />
         </div>
         <p className="max-w-[300px] text-sm text-muted">
           Drag stickers on the strip to move them. Arrow keys nudge; Delete removes the selected
