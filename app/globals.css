@@ -4,20 +4,29 @@
   --ink: #1a1a1a;
   --paper: #ffffff;
   --paper-warm: #faf7f2;
+  --cream: #f3ebdd;
   --line: #e5e0d8;
-  --accent: #ff4d3d;
+  --accent: #d93a2b;
   --accent-ink: #ffffff;
   --muted: #6b6b6b;
+  --booth-green: #1e5b46;
+  --booth-green-ink: #ffffff;
+  --mint: #e8f1ea;
+  --editorial-gradient: linear-gradient(135deg, #e8f1ea 0%, #faf7f2 50%, #f3ebdd 100%);
 }
 
 @theme inline {
   --color-ink: var(--ink);
   --color-paper: var(--paper);
   --color-paper-warm: var(--paper-warm);
+  --color-cream: var(--cream);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-muted: var(--muted);
+  --color-booth-green: var(--booth-green);
+  --color-booth-green-ink: var(--booth-green-ink);
+  --color-mint: var(--mint);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-inter-tight);
@@ -27,6 +36,18 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+}
+
+.editorial-gradient {
+  background-image: var(--editorial-gradient);
+}
+
+.awning-stripes {
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--booth-green) 0 16px,
+    var(--cream) 16px 32px
+  );
 }
 
 h1,

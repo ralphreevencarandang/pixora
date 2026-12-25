@@ -98,7 +98,7 @@ export function StickerPicker({
         onSelect={setActiveTheme}
         label="Sticker collections"
       />
-      <div className="rounded-[2px] border border-line bg-paper-warm p-4">
+      <div className="rounded-[2px] border border-line bg-cream p-4">
         <ul className="grid grid-cols-3 gap-2">
           {stickers.map((sticker, index) => (
             <li key={sticker.id}>
@@ -119,7 +119,7 @@ export function StickerPicker({
         </ul>
       </div>
       {hasSelection && (
-        <div className="flex flex-col gap-3 rounded-[2px] border border-line bg-paper-warm p-4">
+        <div className="flex flex-col gap-3 rounded-[2px] border border-line bg-mint p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="text-sm font-semibold">{selectedStickerName} controls</p>
             <p className="font-mono text-xs text-muted">
@@ -136,7 +136,7 @@ export function StickerPicker({
               value={Math.round(selectedStickerScale * 100)}
               onChange={(event) => onChangeSelectedScale(Number(event.target.value) / 100)}
               aria-label="Sticker size"
-              className="h-11 w-full accent-ink"
+              className="h-11 w-full accent-booth-green"
             />
           </label>
           <div className="flex flex-wrap items-end gap-2">
@@ -150,7 +150,7 @@ export function StickerPicker({
                 value={Math.round(selectedStickerRotation)}
                 onChange={(event) => onChangeSelectedRotation(Number(event.target.value))}
                 aria-label="Sticker rotation in degrees"
-                className="h-11 w-full accent-ink"
+                className="h-11 w-full accent-booth-green"
               />
             </label>
             <div className="flex items-center gap-1">

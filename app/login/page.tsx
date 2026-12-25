@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { LoginForm } from "@/components/login-form";
+import { PageIntro } from "@/components/page-intro";
 
 function getSafeRedirect(value: string | string[] | undefined) {
   const candidate = Array.isArray(value) ? value[0] : value;
@@ -25,20 +27,20 @@ export default function LoginPage({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-6 py-16">
-      <div className="flex flex-col gap-2">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted">Pixora / Account</p>
-        <h1 className="text-4xl font-black tracking-tight">Log in to save your strip.</h1>
-        <p className="text-muted">
-          Login only unlocks the gallery and email. Taking photos and downloading stays free.
-        </p>
+    <main className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-6 py-10 sm:py-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-10">
+      <div className="flex flex-col gap-6">
+        <PageIntro
+          kicker="Account"
+          title="Log in to save your strip."
+          description="Login only unlocks the gallery and email. Taking photos and downloading stays free."
+        />
+        <Link href="/" className={`${GHOST_BUTTON_CLASSES} -ml-2 self-start`}>
+          Back to home
+        </Link>
       </div>
       <Suspense fallback={<LoginForm redirectTo="/gallery" />}>
         <LoginContent searchParams={searchParams} />
       </Suspense>
-      <Link href="/" className="text-sm underline underline-offset-4">
-        Back to home
-      </Link>
     </main>
   );
 }

@@ -59,7 +59,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4 border border-line bg-paper p-6">
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-4 border border-ink bg-paper p-6 shadow-[4px_4px_0_var(--mint)]"
+    >
       <div className="flex gap-2" role="group" aria-label="Account mode">
         <button
           type="button"
@@ -68,8 +71,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             setIsSignUp(false);
             setErrorMessage(null);
           }}
-          className={`h-11 flex-1 rounded-[2px] border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-            !isSignUp ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:bg-paper-warm"
+          className={`h-11 flex-1 rounded-[2px] border border-ink px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+            !isSignUp
+              ? "bg-booth-green text-booth-green-ink"
+              : "bg-paper text-ink hover:bg-mint"
           }`}
         >
           Log in
@@ -81,8 +86,10 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
             setIsSignUp(true);
             setErrorMessage(null);
           }}
-          className={`h-11 flex-1 rounded-[2px] border px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
-            isSignUp ? "border-ink bg-ink text-paper" : "border-line bg-paper text-ink hover:bg-paper-warm"
+          className={`h-11 flex-1 rounded-[2px] border border-ink px-4 text-sm font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+            isSignUp
+              ? "bg-booth-green text-booth-green-ink"
+              : "bg-paper text-ink hover:bg-mint"
           }`}
         >
           Sign up
@@ -126,7 +133,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       </label>
 
       {errorMessage && (
-        <p role="alert" className="border border-accent p-3 text-sm text-ink">
+        <p role="alert" className="border border-line border-l-4 border-l-accent bg-paper-warm p-3 text-sm text-ink">
           {errorMessage}
         </p>
       )}

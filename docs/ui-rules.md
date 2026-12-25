@@ -37,7 +37,7 @@ If a screen or message would confuse someone's grandma, rewrite it shorter and f
 ## Anti-AI-Slop UI Rulebook (Mandatory)
 
 ### 1. Real-World Visual Anchor
-- Looks like: a retro mall photo booth strip crossed with an editorial magazine contact sheet.
+- Looks like: a retro mall photo booth strip crossed with an editorial magazine contact sheet — booth-green awning stripes, warm paper, mint/cream panels, crisp ink rules, vermilion ticket accents.
 - Reference image/link (optional): leave blank.
 - Explicitly BANNED looks: neon/glowing gradients, dark neon, glass blur, fake luxury gold, generic emoji clip-art. (Green and ordinary/editorial gradients are allowed in V3 — see `docs/ui-tokens.md`.)
 

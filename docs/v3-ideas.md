@@ -138,8 +138,8 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 ## 4. Phase D — Redesign & Frames (Decisions Recorded — build only when owner says BUILD TASK #)
 
 ### Feature 3.12: Whole Website Redesign
-- Status: **UNBLOCKED** — owner answered Section 6A on 2026-12-25. Do NOT start until owner says "BUILD TASK 3.12".
-- Direction: fix the "looks too plain" complaint with a **retro mall photo booth** vibe (light theme only), homepage opening with a short hero + the booth action immediately visible, and top nav staying Booth / Saved Photos / About-FAQ (plus profile menu when logged in).
+- Status: **DONE** — built on 2026-12-26 (see `docs/progress-tracker.md`). Retro mall booth tokens live in `docs/ui-tokens.md`.
+- Direction: fix the "looks too plain" complaint with a **retro mall photo booth** vibe (light theme only), homepage opening with a short hero + the booth action immediately visible, and top nav staying Booth / Saved Photos / About-FAQ (plus profile menu when logged in — profile menu itself stays in task 3.6).
 - Color rules updated: green and ordinary/editorial gradients are now allowed; neon/glowing gradients, dark neon, glass blur, fake luxury gold, and generic emoji clip-art stay banned.
 
 ### Feature 3.13: More Flat 2D Frames

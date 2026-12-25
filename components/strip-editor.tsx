@@ -146,7 +146,10 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
 
   if (shots === null) {
     return (
-      <div role="status" className="flex items-center gap-3 border border-line bg-paper-warm p-6">
+      <div
+        role="status"
+        className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
+      >
         <Spinner />
         <p className="text-muted">Loading your shots…</p>
       </div>
@@ -176,7 +179,7 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start">
       <div className="flex flex-col gap-3 md:sticky md:top-8">
-        <div className="max-w-[300px]">
+        <div className="max-w-[300px] border border-ink bg-paper-warm p-3 shadow-[4px_4px_0_var(--cream)]">
           <PhotoStrip
             shots={shots}
             frameId={frameId}
@@ -224,14 +227,20 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
         )}
         <section className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-black tracking-tight">Frame</h2>
+            <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+              01 · Frame
+            </p>
+            <h2 className="text-2xl font-black tracking-tight">Choose a frame.</h2>
             <p className="text-sm text-muted">Pick a border and paper style.</p>
           </div>
           <FramePicker selectedFrameId={frameId} onSelect={handleSelectFrame} />
         </section>
         <section className="flex flex-col gap-4 border-t border-line pt-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-black tracking-tight">Colors</h2>
+            <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+              02 · Colors
+            </p>
+            <h2 className="text-2xl font-black tracking-tight">Tune the colors.</h2>
             <p className="text-sm text-muted">
               Pick a background and border color, or keep the frame&apos;s default.
             </p>
@@ -248,7 +257,10 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
         </section>
         <section className="flex flex-col gap-4 border-t border-line pt-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-black tracking-tight">Filters</h2>
+            <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+              03 · Filters
+            </p>
+            <h2 className="text-2xl font-black tracking-tight">Pick a photo look.</h2>
             <p className="text-sm text-muted">
               Apply a look to the photos only. Frames and stickers stay in color.
             </p>
@@ -257,7 +269,10 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
         </section>
         <section className="flex flex-col gap-4 border-t border-line pt-6">
           <div className="flex flex-col gap-1">
-            <h2 className="text-2xl font-black tracking-tight">Stickers</h2>
+            <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+              04 · Stickers
+            </p>
+            <h2 className="text-2xl font-black tracking-tight">Add some stickers.</h2>
             <p className="text-sm text-muted">Pick a set, then add stickers to your strip.</p>
           </div>
           <StickerPicker

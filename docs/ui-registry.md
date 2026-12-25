@@ -5,7 +5,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 ## Screens
 | Screen | Route (concept) | What it shows |
 |--------|-----------------|---------------|
-| Landing | `/` | Title, "Open the booth" button |
+| Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
 | Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen |
@@ -40,8 +40,10 @@ One place to list every screen and reusable piece. Before you make a new button,
 | ErrorNotice | Booth, login, edit | Friendly error + retry |
 | CameraBlockedNotice | Booth | Permission help |
 | Spinner | Buttons, loading | Loading indicator |
-| SiteHeader | All screens (layout) | Slim PIXORA brand + Booth / Saved Photos / About-FAQ links; mobile Menu toggle |
-| SiteFooter | All screens (layout) | Auto-year copyright, credit line, four social icons from `lib/site-config.ts` |
+| PageIntro | Booth, Edit, Gallery, Login, About | Shared editorial page header: mono kicker, single `<h1>`, short description, ink top rule |
+| BoothPoster | Landing | Decorative 4-frame photo-strip poster with awning stripes and ticket tag |
+| SiteHeader | All screens (layout) | Awning stripe, text-only PIXORA wordmark + Booth / Saved Photos / About-FAQ links with active state; mobile Menu toggle |
+| SiteFooter | All screens (layout) | Booth-green footer with auto-year copyright, credit line, four social icons from `lib/site-config.ts` |
 | SocialIcon | Footer | Clean inline SVG marks for Facebook, Instagram, GitHub, TikTok |
 
 Rule: if a button appears on two screens, it is a shared component. Do not copy-paste it.

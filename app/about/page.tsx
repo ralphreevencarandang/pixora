@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
+import { PageIntro } from "@/components/page-intro";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 
 export const metadata = {
@@ -40,19 +42,25 @@ const FAQ_ITEMS = [
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-10 px-6 py-12">
-      <div className="flex flex-col gap-3">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted">Pixora / About</p>
-        <h1 className="text-5xl font-black leading-none tracking-tight">About and FAQ.</h1>
-        <p className="max-w-xl text-lg text-muted">
-          The short, honest version of what Pixora is and how it works.
-        </p>
-      </div>
-      <dl className="flex flex-col divide-y divide-line border-y border-line">
-        {FAQ_ITEMS.map((item) => (
-          <div key={item.question} className="flex flex-col gap-2 py-6">
-            <dt className="text-xl font-black tracking-tight">{item.question}</dt>
-            <dd className="max-w-2xl text-base text-muted">{item.answer}</dd>
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-6 py-10 sm:py-12">
+      <PageIntro
+        kicker="Pixora / About"
+        title="About and FAQ."
+        description="The short, honest version of what Pixora is and how it works."
+      />
+      <dl className="flex flex-col divide-y divide-line border-y border-ink">
+        {FAQ_ITEMS.map((item, index) => (
+          <div
+            key={item.question}
+            className="grid gap-2 py-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6"
+          >
+            <span className="font-mono text-xs uppercase tracking-widest text-booth-green">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <div className="flex flex-col gap-2">
+              <dt className="text-xl font-black tracking-tight">{item.question}</dt>
+              <dd className="max-w-2xl text-base leading-relaxed text-muted">{item.answer}</dd>
+            </div>
           </div>
         ))}
       </dl>
@@ -60,10 +68,7 @@ export default function AboutPage() {
         <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
           Open the booth
         </Link>
-        <Link
-          href="/"
-          className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
-        >
+        <Link href="/" className={GHOST_BUTTON_CLASSES}>
           Back to home
         </Link>
       </div>

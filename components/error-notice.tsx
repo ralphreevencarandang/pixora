@@ -14,8 +14,8 @@ export function ErrorNotice({
   isRetrying = false,
 }: ErrorNoticeProps) {
   return (
-    <div className="flex flex-col items-start gap-4 border border-line bg-paper-warm p-6">
-      <p role="alert" className="text-muted">
+    <div className="flex flex-col items-start gap-4 border border-line border-l-4 border-l-accent bg-paper-warm p-6">
+      <p role="alert" className="text-ink">
         {message}
       </p>
       {onRetry && (

@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EditScreen } from "@/components/edit-screen";
+import { PageIntro } from "@/components/page-intro";
 import { auth } from "@/lib/auth/server";
 
 export const metadata = {
@@ -15,15 +16,17 @@ async function EditContent() {
 
 export default function EditPage() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 px-6 py-12">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-5xl font-black leading-none tracking-tight">Dress up your strip.</h1>
-        <p className="max-w-xl text-base text-muted">
-          Pick a frame and stickers, then make it yours. Everything stays on this laptop until you
-          choose to save or email it.
-        </p>
-      </div>
-      <Suspense fallback={<p className="text-muted">Loading your strip…</p>}>
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 sm:py-12">
+      <PageIntro
+        kicker="The edit desk"
+        title="Dress up your strip."
+        description="Pick a frame, colors, a filter, and stickers, then make it yours. Everything stays on this laptop until you choose to save or email it."
+      />
+      <Suspense
+        fallback={
+          <p className="font-mono text-xs uppercase tracking-widest text-muted">Loading your strip…</p>
+        }
+      >
         <EditContent />
       </Suspense>
     </main>

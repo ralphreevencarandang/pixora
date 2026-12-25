@@ -349,8 +349,8 @@ export function CameraBooth() {
 
   if (status === "idle") {
     return (
-      <div className="flex flex-col items-start gap-4 border border-line bg-paper-warm p-6">
-        <p className="text-lg font-semibold">Ready when you are.</p>
+      <div className="flex flex-col items-start gap-4 border border-ink bg-paper-warm p-6 shadow-[4px_4px_0_var(--cream)]">
+        <p className="font-display text-2xl font-black tracking-tight">Ready when you are.</p>
         <p className="text-muted">
           Pixora needs your laptop camera for four quick shots. Your photos stay on this laptop
           until you choose to save or email them.
@@ -362,7 +362,7 @@ export function CameraBooth() {
           <PrimaryButton onClick={() => void handleStartCamera()}>Start the booth</PrimaryButton>
           <Link
             href="/"
-            className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
+            className={GHOST_BUTTON_CLASSES}
           >
             Back to home
           </Link>
@@ -375,7 +375,7 @@ export function CameraBooth() {
     return (
       <div
         role="status"
-        className="flex items-center gap-3 border border-line bg-paper-warm p-6"
+        className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
       >
         <Spinner />
         <p className="text-muted">Starting the camera… Your browser may ask for permission.</p>
@@ -393,7 +393,7 @@ export function CameraBooth() {
         <ErrorNotice message="No camera found on this laptop." />
         <Link
           href="/"
-          className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
+          className={GHOST_BUTTON_CLASSES}
         >
           Back to home
         </Link>
@@ -410,7 +410,7 @@ export function CameraBooth() {
         />
         <Link
           href="/"
-          className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
+          className={GHOST_BUTTON_CLASSES}
         >
           Back to home
         </Link>
@@ -470,7 +470,7 @@ export function CameraBooth() {
         </span>
         <Link
           href="/"
-          className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
+          className={GHOST_BUTTON_CLASSES}
         >
           Back to home
         </Link>

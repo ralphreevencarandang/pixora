@@ -38,8 +38,8 @@ export function FilterPicker({ selectedFilterId, onSelect }: FilterPickerProps) 
               onClick={() => onSelect(filter.id)}
               className={`inline-flex h-11 items-center gap-1.5 rounded-[2px] border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                 isSelected
-                  ? "border-ink bg-paper-warm text-ink"
-                  : "border-muted bg-paper text-muted hover:border-ink hover:text-ink"
+                  ? "border-ink bg-mint text-ink"
+                  : "border-muted bg-paper text-muted hover:border-ink hover:bg-paper-warm hover:text-ink"
               }`}
             >
               {isSelected && <CheckIcon />}
