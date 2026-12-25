@@ -25,13 +25,15 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 
 ## 2. Phase B — Auth, Accounts & Email Verification (Requires Git + Neon Branch)
 
-### Feature 3.2: Improved Manual Registration Form
-- **Goal:** Upgrade the sign-up form with **First Name**, **Last Name**, **Email**, **Password**, and **Confirm Password**.
+### Feature 3.2: Improved Manual Registration & Login Forms
+- **Goal:** Upgrade the sign-up form with **First Name**, **Last Name**, **Email**, **Password**, and **Confirm Password**, and add clear inline field validation to the **login** form too (owner follow-up 2026-12-26).
 - **Rules & edge cases:**
   - Accessible labels, show/hide password toggles, and inline error messages on BOTH client and server.
   - Trim spaces from names, validate email format, enforce password rules, and require exact Password / Confirm Password match.
+  - Login validates required email format and required password with friendly inline messages, without wiping typed fields.
 - **How I know it worked:**
   - Submitting empty names, invalid email, weak password, or mismatched passwords shows clear inline errors without wiping the fields I already typed.
+  - Logging in with a missing/invalid email or empty password shows clear inline errors without wiping typed fields.
 
 ### Feature 3.3: Email OTP Verification Before Registration Succeeds
 - **Goal:** Manual sign-ups must validate a one-time code sent to their email via **Nodemailer** (Gmail SMTP, **Node.js runtime** — NOT Edge) before the account is marked verified/complete.
@@ -68,7 +70,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Trying an unregistered email shows the exact same neutral confirmation message.
 
 ### Feature 3.6: Header Profile Menu, "My Account" Page & Logout
-- **Goal:** When logged in, show the user's profile picture (or initials fallback) in the header with a dropdown menu containing:
+- **Goal:** When logged in, show the user's name in the header next to their profile picture (or initials fallback), with a dropdown menu containing (name display added by owner follow-up 2026-12-26):
   1. **My Account**
   2. **Logout** (revokes session, stops camera if active, clears client state)
 - **My Account page sections:**
@@ -77,6 +79,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - **Change Password:** Manual accounts enter Current Password + New Password + Confirm New Password. OAuth-only accounts see a clear note explaining login is managed by Google/GitHub (unless I approve adding "Set Password").
 - **UI & accessibility:** Keyboard/Escape-closable dropdown, tap-friendly on phones, zero dead links when logged out.
 - **How I know it worked:**
+  - Header shows my name beside the profile avatar/initials (email fallback if no name).
   - Dropdown opens/closes cleanly via click, tap, and `Escape`.
   - Updating my profile picture persists after refreshing the page.
   - Changing my password updates login immediately and rejects a wrong current password.
@@ -165,6 +168,37 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 - **Rules:** Plain-English message, one clear primary button back to the photobooth, zero dead links, zero AI slop, and returns an actual **404 HTTP status code**.
 - **How I know it worked:**
   - Visiting a made-up URL like `/this-does-not-exist` displays the styled 404 page, returns status 404, and clicking the button takes me straight back to the working app.
+
+---
+
+## 5.1 Phase F — Follow-Up Requests (Queued 2026-12-26)
+
+*(Owner follow-ups recorded after the 3.12 redesign. Header profile name is folded into Feature 3.6; login + register field validation is folded into Feature 3.2.)*
+
+### Feature 3.16: Delete Saved Photos From the Gallery
+- **Goal:** Let a signed-in user delete one of their saved strips from the Saved Photos page.
+- **Rules & edge cases:**
+  - Put a clear **Delete** action on every saved photo; ask for confirmation before removing it.
+  - Use an auth-checked API route that deletes only the signed-in user's own photo row and stored image.
+  - Show loading, error, and success states; remove the photo from the grid without a full page reload; show the friendly empty state after the last photo is deleted.
+- **How I know it worked:**
+  - Deleting a photo removes it from the gallery after refresh; cancelling keeps it.
+  - Another user cannot delete my photo.
+  - Deleting the last photo shows "No photos yet."; a failed delete shows a friendly error and leaves the photo in place.
+
+### Feature 3.17: FAQ Page Cleanup
+- **Goal:** Remove the **"Back to home"** and **"Open the booth"** buttons from the `/about` FAQ page; the header nav remains the way back.
+- **Rules & edge cases:**
+  - Remove only those buttons; keep the FAQ content, page header, and footer unchanged.
+- **How I know it worked:**
+  - `/about` shows the FAQ with neither button, and the header nav links still navigate on laptop and phone.
+
+### Feature 3.18: Footer Credit Cleanup
+- **Goal:** Remove the **"Created by ralphreevencarandang"** credit line from the footer.
+- **Rules & edge cases:**
+  - Keep the PIXORA wordmark, copyright year, and social icons; remove now-unused credit config if nothing else uses it.
+- **How I know it worked:**
+  - Footer shows only the PIXORA brand, copyright year, and social icons — zero creator credit text.
 
 ---
 

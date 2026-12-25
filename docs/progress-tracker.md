@@ -130,16 +130,16 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 ### Phase B — Auth, Accounts & Email Verification
 *(Safety net: create a `v3` Git branch AND a separate Neon test branch before any database/auth changes.)*
 
-- [ ] 3.2 Improved manual registration form (First Name, Last Name, Email, Password, Confirm Password; accessible labels, show/hide toggles, inline client + server errors, trimmed names, email/password validation, exact password match).
-  - Test: empty names, invalid email, weak password, or mismatched passwords show clear inline errors without wiping typed fields.
+- [ ] 3.2 Improved manual registration + login forms with inline validation (First Name, Last Name, Email, Password, Confirm Password on sign-up; accessible labels, show/hide toggles, inline client + server errors, trimmed names, email/password validation, exact password match; login validates required email + password inline too — owner follow-up 2026-12-26).
+  - Test: empty names, invalid email, weak password, or mismatched passwords show clear inline errors without wiping typed fields; login shows inline errors for missing/invalid email or missing password without wiping typed fields.
 - [ ] 3.3 Email OTP verification before registration succeeds (Nodemailer + Gmail SMTP on Node.js runtime; short-lived single-use 6-digit code stored hashed with expiry in Neon Postgres; Resend Code with cooldown + rate limiting; wrong-attempt cap; abandoned sign-ups don't lock the email).
   - Test: registration emails a real code; account can't log in as verified until the right code is entered; wrong/expired codes fail honestly; resend sends a fresh code and invalidates the old one.
 - [ ] 3.4 Google & GitHub OAuth login ("Continue with Google" / "Continue with GitHub"; document callback URLs for `http://localhost` and live `https://`; env-only secrets; safe account-linking/conflict handling).
   - Test: OAuth signs in cleanly on localhost and live site with no leaked keys; re-login doesn't create duplicate users.
 - [ ] 3.5 Forgot account / password flow for manual accounts (Nodemailer Node.js runtime; short-lived single-use hashed reset; neutral anti-enumeration confirmation; rate limits; expired/used links fail safely; Google/GitHub-only emails handled).
   - Test: reset email works for manual accounts and old password stops working; second use of the same link fails; unknown email shows the same neutral message.
-- [ ] 3.6 Header profile menu, "My Account" page & logout (avatar/initials dropdown with My Account + Logout; Personal Information; profile picture upload to Neon Object Storage with ~2 MB JPEG/PNG/WebP cap; Change Password for manual accounts; OAuth-only accounts show a managed-by-Google/GitHub note — no Set Password flow; keyboard/Escape-closable dropdown).
-  - Test: dropdown opens/closes via click, tap, Escape; profile picture persists after refresh; password change works and rejects wrong current password; logout ends session cleanly.
+- [ ] 3.6 Header profile menu, "My Account" page & logout (show the signed-in user's name in the header next to the avatar/initials — owner follow-up 2026-12-26; avatar/initials dropdown with My Account + Logout; Personal Information; profile picture upload to Neon Object Storage with ~2 MB JPEG/PNG/WebP cap; Change Password for manual accounts; OAuth-only accounts show a managed-by-Google/GitHub note — no Set Password flow; keyboard/Escape-closable dropdown).
+  - Test: header shows my name beside the profile avatar/initials (email only if no name); dropdown opens/closes via click, tap, Escape; profile picture persists after refresh; password change works and rejects wrong current password; logout ends session cleanly.
 
 ### Phase C — Booth Experience, Media & Overlays
 - [ ] 3.7 Informative Spacebar shot cue (styled `Space` keycap badge + "Press Space to take a shot"; updates by booth state; hidden on touch-only mobile; keeps typing/modal/repeat/not-ready guards).
@@ -165,6 +165,16 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Test: public pages show unique title/description/OG tags; `sitemap.xml` and `robots.txt` load; auth pages carry `noindex`.
 - [ ] 3.15 Custom 404 Not Found page (matches redesigned header, footer, colors, typography; plain-English message; one primary button back to booth; zero dead links; real 404 HTTP status).
   - Test: visiting a made-up URL shows the styled 404 page with status 404, and the button returns to the working app.
+
+### Phase F — Follow-Up Requests (queued 2026-12-26)
+*(Header profile name is folded into task 3.6; login + register field validation is folded into task 3.2. New items below are 3.16–3.18.)*
+
+- [ ] 3.16 Delete saved photos from the gallery (clear Delete action on each saved strip, confirmation step, auth-checked API removes only the signed-in user's own database row and stored image, loading/error states, list updates without a full reload).
+  - Test: deleting a photo removes it after refresh; cancelling keeps it; another user's photo cannot be deleted; deleting the last photo shows the friendly "No photos yet" empty state; a failed delete shows a friendly error and leaves the photo in place.
+- [ ] 3.17 FAQ page cleanup (remove the "Back to home" and "Open the booth" buttons from `/about`; header nav remains the way back).
+  - Test: `/about` shows the FAQ with neither button, and the header nav links still work on laptop and phone.
+- [ ] 3.18 Footer cleanup (remove the "Created by ralphreevencarandang" credit line from the footer; keep the PIXORA wordmark, copyright year, and social icons).
+  - Test: footer shows only the PIXORA brand, copyright year, and social icons — no creator credit text.
 
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.
