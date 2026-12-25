@@ -135,15 +135,16 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 
 ---
 
-## 4. Phase D — Gated Work (**STOP — DO NOT START UNTIL I ANSWER**)
+## 4. Phase D — Redesign & Frames (Decisions Recorded — build only when owner says BUILD TASK #)
 
-### Feature 3.12: Whole Website Redesign *(Waiting on My Answers)*
-- Status: **BLOCKED** — AI agent must NOT invent a new visual style or rewrite layouts yet.
-- Pending answers from me (see Section 6 below): biggest pain points, real-world visual vibe, light/dark mode, homepage opening layout, banned colors/looks, and final top-nav items.
+### Feature 3.12: Whole Website Redesign
+- Status: **UNBLOCKED** — owner answered Section 6A on 2026-12-25. Do NOT start until owner says "BUILD TASK 3.12".
+- Direction: fix the "looks too plain" complaint with a **retro mall photo booth** vibe (light theme only), homepage opening with a short hero + the booth action immediately visible, and top nav staying Booth / Saved Photos / About-FAQ (plus profile menu when logged in).
+- Color rules updated: green and ordinary/editorial gradients are now allowed; neon/glowing gradients, dark neon, glass blur, fake luxury gold, and generic emoji clip-art stay banned.
 
-### Feature 3.13: More Flat 2D Frames *(Waiting on My Frame Prompt & Details)*
-- Status: **BLOCKED** — AI agent must NOT generate or add frames yet.
-- Pending from me (see Section 6 below): my **ready frame prompt**, batch count, target strip layouts, recolorability rules, border text/watermark rules, and optional Instagram Story (9:16) framing.
+### Feature 3.13: More Flat 2D Frames
+- Status: **UNBLOCKED** — owner supplied the frame prompt and Section 6B answers on 2026-12-25. Do NOT start until owner says "BUILD TASK 3.13".
+- Scope: data-driven layered Frame Template Engine (HTML5 Canvas or SVG clipPaths + layered images), 8+ new frames, 4-shot vertical strip layout only, plus a 9:16 Instagram Story canvas option; mix of recolorable and fixed-art frames; borders with patterns + date/custom text; full prompt in Section 6B.
 
 ---
 
@@ -167,29 +168,62 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 
 ---
 
-## 6. Open Decisions Needed Before Moving Into `docs/progress-tracker.md`
-
-*(Waiting on owner answers — TBD for now.)*
+## 6. Decisions Recorded (V3) — Answered 2026-12-25
 
 ### A. Whole Website Redesign
-- **Biggest current complaint:** `TBD`
-- **Real-world visual direction:** `TBD` *(e.g., clean studio camera / retro mall booth / bold editorial / soft pastel / reference image)*
-- **Light / Dark / Toggle:** `TBD`
-- **Homepage opening layout:** `TBD` *(booth first / short hero + booth / pick frame first)*
-- **Banned colors / looks:** `TBD`
-- **Top nav menu items:** `TBD`
+- **Biggest current complaint:** Looks too plain.
+- **Real-world visual direction:** Retro mall booth.
+- **Light / Dark / Toggle:** Light only.
+- **Homepage opening layout:** Short hero + booth.
+- **Banned colors / looks:** Owner unlocked green + ordinary/editorial gradients (updated in `docs/ui-tokens.md` and `docs/ui-rules.md`). Still banned: neon/glowing gradients, dark neon, glass blur, fake luxury gold, generic emoji clip-art.
+- **Top nav menu items:** Keep current 3 — Booth, Saved Photos, About/FAQ (plus profile menu when logged in).
 
 ### B. Flat 2D Frames
-- **My ready frame prompt:** `TBD — PASTE HERE`
-- **Number of new frames in V3 batch:** `TBD`
-- **Supported layouts:** `TBD` *(single / 3- or 4-shot vertical strip / 2x2 grid / mix)*
-- **Recolorable with Background/Border picker?:** `TBD` *(yes / fixed art / mix)*
-- **Border content:** `TBD` *(patterns only / date + custom text / watermark text)*
-- **Include 9:16 Instagram Story canvas option?:** `TBD`
+- **My ready frame prompt:**
+
+```text
+Refactor the photobooth frame system to completely remove generic CSS borders (no dashed, dotted, broken, or double borders, no basic Tailwind gradients, no emoji stickers, and no AI-slop defaults).
+
+Build a data-driven, layered Frame Template Engine (using HTML5 Canvas or SVG clipPaths + layered images) where each frame strip is defined by a JSON schema containing:
+1. id, name, category ("Newspaper", "Patterns", "Scrapbook", "Christmas", "Coquette", "Collage", "Travel", "Food", "Fall")
+2. canvasAspect (e.g., 2x6 vertical strip or 4x6 grid)
+3. backgroundLayer (image URL or textured paper CSS/SVG noise grain + solid base color)
+4. photoSlots: array of objects supporting custom positions and organic shapes:
+   - x, y, width, height (percentages or normalized coords)
+   - rotation (degrees, for tilted Polaroid/scrapbook feel)
+   - clipShape: "rect" | "arch" | "oval" | "circle" | "heart" | "scalloped" | "torn-edge" (using real SVG clipPath paths, NOT CSS border-radius hacks)
+   - innerBorder: optional subtle offset stroke or soft paper drop shadow
+5. foregroundOverlayLayer: optional transparent PNG URL that renders ON TOP of user photos (for overlapping washi tape, 3D stars, wax seals, lace borders, or ribbon charms)
+6. textLayers: editable or preset typography overlays using real curated Google Fonts (e.g., Playfair Display, UnifrakturMaguntia/Chomsky for blackletter newspaper mastheads, Oswald/DM Serif Display for headlines, Caveat/Reenie Beanie for handwritten scrapbook captions, Inter for metadata).
+
+UI & Styling rules:
+- Add a clean left sidebar or pill tab filter with category icons and item counts (e.g., Newspaper, Patterns, Scrapbook, Christmas) and crisp card previews showing the white placeholder photo slots so users clearly see where their photos go.
+- Apply subtle paper grain/noise texture overlay (SVG feTurbulence filter or transparent grain PNG at 4-8% opacity) across print/vintage templates so nothing looks sterile or digital-flat.
+- Keep neutral UI chrome (clean white cards, subtle thin borders, soft rounded active pill) so the frame artwork itself stands out.
+- Create 2 starter sample templates per category: Newspaper (classic broadsheet + red tabloid), Scrapbook (torn craft paper + washi tape), Patterns (minimal checkered + striped), and support easy drop-in of custom PNG backgrounds/overlays in `/public/frames/{category}/`.
+
+
+Build 4 authentic Newspaper Photobooth Strip templates rendered with crisp editorial typography, aged paper noise grain, hairline column rules (1px solid), and NO placeholder CSS dashed borders:
+
+1. "The Daily Us" (Classic Vintage Broadsheet): Warm aged newsprint (#EAE4D3), blackletter masthead font ("The Daily Us"), thin double horizontal rule under the date/vol bar, bold condensed serif headline ("LOCAL COUPLE STILL IN LOVE"), large main photo cutout box on the left with a narrow micro-copy column beside it, plus 2 smaller bottom columns with filler text snippets and realistic editorial spacing.
+2. "The Daily Crush" (Bold Tabloid Style): Clean off-white paper (#F4F1EA), bold red masthead banner (#D92323) with white condensed sans-serif title ("THE DAILY CRUSH"), heavy black headline ("TWO HEARTS, ONE STORY"), one wide main photo slot, red italic pull-quote below, and a solid red callout box ("LOVE HOROSCOPE") on the bottom right.
+3. "The Angie Times" (Editorial Weekend Edition): Crisp ivory paper (#FAF9F5), classic serif masthead with italic subtitle ("Weekend Edition"), 1 large photo slot on the right paired with a left sidebar containing a small coupon box and a real mini CSS-grid crossword puzzle graphic, and 2 smaller side-by-side photo slots below with 3-column mini-articles.
+4. "The North Pole Post" (Holiday Edition): Aged cream paper (#EFEAD8) framed by thin decorative muted red/green outer rules, festive blackletter masthead, bold serif headline ("BOTH ON THE NICE LIST"), wide center photo box, bottom mini article columns, and a tiny bordered "WISH LIST" box on the bottom right.
+
+Include a subtle paper crease/grain texture overlay (mix-blend-mode: multiply at low opacity) and crisp monochrome/sepia photo filter options so uploaded user photos blend naturally into the print aesthetic.
+
+Patterns (tulip field, denim stars, painterly sky, gingham/stripes):   Denim Stars: Vertical photobooth strip background pattern, 2:6 aspect ratio, dark indigo raw denim fabric texture with randomly scattered stitched light-wash denim star patches, realistic thread stitching details, flat-lay scan look, no text, no boxes, high resolution, aesthetic Y2K editorial printPainterly Field / Sky: Vertical photobooth strip background artwork, 2:6 aspect ratio, Studio Ghibli-inspired gouache painting of soft puffy clouds over distant hills and a foreground of blooming white tulips, muted pastel sky, hand-painted brush texture, seamless full bleed, no text, no bordersWatercolor Checkerboard / Stripes: Vertical photobooth strip background texture, 2:6 aspect ratio, hand-painted soft powder blue and warm ivory checkerboard pattern on cold-pressed watercolor paper, subtle pigment bleed and organic uneven edges, gentle paper grain, flat graphic design, no textScrapbook (washi tape, torn paper, charms, envelope):   Craft Paper / Lined Notebook Base: Flat-lay vertical scrapbook photobooth strip background, 2:6 aspect ratio, warm kraft beige paper OR subtle pink-lined notebook paper texture, completely empty center area with faint vintage paper grain and soft deckle edges, aesthetic minimalist stationery style, top-down studio lightingPink Envelope / Gingham Overlay: Flat-lay vertical stationery background, 2:6 aspect ratio, pastel blush pink paper envelope top flap with a glossy red heart wax seal centered near the top edge, delicate soft paper shadow, dreamy coquette scrapbook aesthetic, blank body area ready for photo cutouts, no textIsolated Stickers (pang-foregroundOverlayLayer o stickers): Set of isolated scrapbook ephemera stickers on solid pure white background: torn pastel striped washi tape pieces, vintage silver paperclip, mini pink gingham swatch, tiny silver heart charm, realistic flat-lay shadows, high-res PNG asset sheetChristmas / Winter (village, gingerbread gingham, starlit forest, fawn):Snowy Village: Vertical vintage Christmas photobooth strip background, 2:6 aspect ratio, storybook watercolor illustration of a cozy snowy winter village with wooden cabins, pine trees, and tiny figures ice skating, festive warm cream snow sky, charming illustrated border artwork, no text, no white boxesGingerbread & Gingham: Vertical Christmas photobooth strip background, 2:6 aspect ratio, split composition with deep burgundy red and cream plaid gingham pattern on the left and rich solid dark maroon on the right, bottom edge trimmed with Nordic knit snowflake pattern and pine branch illustration, vintage holiday print aesthetic, no textFawn / Vintage Toile: Vertical winter photobooth strip background, 2:6 aspect ratio, soft muted beige and ivory vintage botanical toile pattern with subtle frosted pine branches and a delicate watercolor fawn standing in the bottom right corner, elegant understated aesthetic, no text, no boxesStarlit Metallic Elements (overlapping corners): Isolated 3D metallic brushed silver puffy star charms and frosted pine twigs scattered delicately along edges, transparent-ready pure white background, crisp studio reflections, aesthetic winter photobooth frame overlay elements
+```
+
+- **Number of new frames in V3 batch:** 8+ frames.
+- **Supported layouts:** 4-shot vertical strip only (canvasAspect may include 2x6 vertical strip; 4x6 grid prompt mention to be scoped during build).
+- **Recolorable with Background/Border picker?:** Mix by frame.
+- **Border content:** Patterns + date/custom text.
+- **Include 9:16 Instagram Story canvas option?:** Yes, include 9:16.
 
 ### C. Auth & Media Decisions
-- **Profile picture storage location:** `TBD` *(confirm free-tier storage & size cap before coding)*
-- **OAuth-only accounts "Set Password" option?:** `TBD` *(explain OAuth-only vs. let them add a manual password later)*
+- **Profile picture storage location:** Neon Object Storage (existing free-tier bucket) with small JPEG/PNG/WebP uploads capped around 2 MB; verify exact free-tier limits before coding.
+- **OAuth-only accounts "Set Password" option?:** No — keep OAuth-only accounts managed by Google/GitHub and show a clear note on My Account.
 
 ---
 

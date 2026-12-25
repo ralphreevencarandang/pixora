@@ -39,7 +39,7 @@ If a screen or message would confuse someone's grandma, rewrite it shorter and f
 ### 1. Real-World Visual Anchor
 - Looks like: a retro mall photo booth strip crossed with an editorial magazine contact sheet.
 - Reference image/link (optional): leave blank.
-- Explicitly BANNED looks: purple or neon gradients, dark neon, fake luxury gold, green, generic emoji clip-art.
+- Explicitly BANNED looks: neon/glowing gradients, dark neon, glass blur, fake luxury gold, generic emoji clip-art. (Green and ordinary/editorial gradients are allowed in V3 — see `docs/ui-tokens.md`.)
 
 ### 2. Layout & Anti-Clutter Rules
 - Put the core user action (opening/using the booth) visible right away without

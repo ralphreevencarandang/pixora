@@ -57,7 +57,7 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Note: edit screen de-slopped with Inter Tight headlines, Inter body, stronger control contrast, themed pickers, and sticky strip preview.
 - [x] No green and no gradients anywhere.
   - Test: a quick pass finds none.
-  - Note: code/CSS grep confirms only the banned-list references in docs; no green or gradient values used.
+  - Note: code/CSS grep confirms only the banned-list references in docs; no green or gradient values used. (Superseded by the V3 2026-12-25 decision: green + ordinary/editorial gradients are now allowed; neon/glass stay banned — see `docs/ui-tokens.md`.)
 - [x] Blocked-camera state is friendly.
   - Test: denying the camera shows a helpful message and retry.
   - Note: denied permission shows the friendly message + Try again; no camera shows "No camera found on this laptop." + Back to home.
@@ -120,12 +120,50 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 
 ## V3 — Fixes, Features & Upgrades
 
-*(Full scope lives in `docs/v3-ideas.md`. Remaining V3 tasks wait there until the Section 6 decisions are answered.)*
+*(Full scope lives in `docs/v3-ideas.md`. Section 6 decisions were answered on 2026-12-25; build one unchecked task at a time after the owner says "BUILD TASK #".)*
 
 ### Phase A — Critical Bug Fix
 - [x] Fix 3.1: Camera reset bug + rename "Retake" to "Start Over".
   - Test: shoot a full strip, click "Start Over", and the live camera immediately returns on both phone and laptop (repeat 5 times in a row with zero freeze). No leftover photos, stickers, text, or "Saved" lock remain. Leaving the page turns off the webcam light cleanly.
   - Note: renamed the Edit button/component to Start Over / `StartOverButton`; it locks on first click, clears the shot session, and returns to `/booth`. Root cause found: Next.js 16 Cache Components hides pages with Activity and preserves their state, so the old booth page came back frozen/captured; `BoothScreen` and `EditScreen` now key their contents on `useRouter().bfcacheId` (fresh navigation resets, back/forward preserves) and `CameraBooth` resets to idle when hidden. CameraBooth also releases old streams and video objects, ignores overlapping camera starts, listens for ended tracks, re-acquires dead streams, stops the camera on hide/unmount/page hide, and shows the friendly retry notice if the camera stops or unplugs. Verified in a headless Chromium fake-camera run: strip → Start Over 5 times in a row (double-click attempted each time) all returned a live camera; ended-track notice + Try again recovered; leaving the page ended the video track.
+
+### Phase B — Auth, Accounts & Email Verification
+*(Safety net: create a `v3` Git branch AND a separate Neon test branch before any database/auth changes.)*
+
+- [ ] 3.2 Improved manual registration form (First Name, Last Name, Email, Password, Confirm Password; accessible labels, show/hide toggles, inline client + server errors, trimmed names, email/password validation, exact password match).
+  - Test: empty names, invalid email, weak password, or mismatched passwords show clear inline errors without wiping typed fields.
+- [ ] 3.3 Email OTP verification before registration succeeds (Nodemailer + Gmail SMTP on Node.js runtime; short-lived single-use 6-digit code stored hashed with expiry in Neon Postgres; Resend Code with cooldown + rate limiting; wrong-attempt cap; abandoned sign-ups don't lock the email).
+  - Test: registration emails a real code; account can't log in as verified until the right code is entered; wrong/expired codes fail honestly; resend sends a fresh code and invalidates the old one.
+- [ ] 3.4 Google & GitHub OAuth login ("Continue with Google" / "Continue with GitHub"; document callback URLs for `http://localhost` and live `https://`; env-only secrets; safe account-linking/conflict handling).
+  - Test: OAuth signs in cleanly on localhost and live site with no leaked keys; re-login doesn't create duplicate users.
+- [ ] 3.5 Forgot account / password flow for manual accounts (Nodemailer Node.js runtime; short-lived single-use hashed reset; neutral anti-enumeration confirmation; rate limits; expired/used links fail safely; Google/GitHub-only emails handled).
+  - Test: reset email works for manual accounts and old password stops working; second use of the same link fails; unknown email shows the same neutral message.
+- [ ] 3.6 Header profile menu, "My Account" page & logout (avatar/initials dropdown with My Account + Logout; Personal Information; profile picture upload to Neon Object Storage with ~2 MB JPEG/PNG/WebP cap; Change Password for manual accounts; OAuth-only accounts show a managed-by-Google/GitHub note — no Set Password flow; keyboard/Escape-closable dropdown).
+  - Test: dropdown opens/closes via click, tap, Escape; profile picture persists after refresh; password change works and rejects wrong current password; logout ends session cleanly.
+
+### Phase C — Booth Experience, Media & Overlays
+- [ ] 3.7 Informative Spacebar shot cue (styled `Space` keycap badge + "Press Space to take a shot"; updates by booth state; hidden on touch-only mobile; keeps typing/modal/repeat/not-ready guards).
+  - Test: desktop cue updates during countdown/blocked states; phones stay uncluttered; Space fires 1 shot without scrolling or firing while typing.
+- [ ] 3.8 Timer & capture sound effects (subtle countdown tick + shutter sound; Sound On / Mute toggle remembered; unlock audio after first click/tap; local audio or Web Audio only).
+  - Test: ticks play per countdown number, shutter plays on capture, Mute silences both immediately, refresh remembers choice.
+- [ ] 3.9 Photo strip printing animation (strip slides down out of a photobooth slot; respects `prefers-reduced-motion`; ~1–2s and skippable; never clips/distorts exported PNG).
+  - Test: finishing a strip slides smoothly out; download stays crisp/full-size; reduced-motion disables the slide.
+- [ ] 3.10 Editable text overlay tool (place custom text; drag on desktop + touch; curated color swatches + optional picker; readable font pack; edit/delete/clear + length cap; un-mirrored; wait for `document.fonts.ready` before export).
+  - Test: add, drag to corner, change font/color, download — PNG matches position, font, and color sharply.
+- [ ] 3.11 Share to Instagram flow (mobile: native Web Share API with final image file; desktop/unsupported: calm helper modal with Download + Copy Caption + short steps).
+  - Test: phone share sheet opens with finished image; desktop modal downloads exact image with zero broken buttons.
+
+### Phase D — Redesign & Frames *(decisions recorded in `docs/v3-ideas.md` Section 6)*
+- [ ] 3.12 Whole website redesign (fix "looks too plain"; retro mall photo booth visual direction, light theme only; homepage opens with short hero + booth action visible without scrolling; top nav stays Booth / Saved Photos / About-FAQ + profile menu when logged in; green + ordinary/editorial gradients allowed, neon/glass still banned; update `docs/ui-tokens.md` with retro booth palette before screens).
+  - Test: homepage reads as a retro mall booth, booth action is immediately visible without scrolling, nav links work on laptop and phone, no banned neon/glass looks.
+- [ ] 3.13 More flat 2D frames (data-driven layered Frame Template Engine with JSON schema, SVG clipPaths + layered images; 8+ new frames from prompt in `docs/v3-ideas.md` Section 6B; 4-shot vertical strip layout only + 9:16 Instagram Story canvas option; mix of recolorable and fixed-art frames; patterns + date/custom text borders; `/public/frames/{category}/` drop-in support).
+  - Test: new frames render with organic slot shapes and crisp overlays, previews show photo placeholders, background/border picker works on recolorable frames, saved/downloaded strip matches preview including 9:16 option.
+
+### Phase E — SEO & Branded 404 Page
+- [ ] 3.14 SEO-friendly setup (unique titles, meta descriptions, canonical URLs, Open Graph tags + share image, `robots.txt` + `sitemap.xml`, one clear `<h1>` per page, descriptive `alt` text, `noindex` on login/register/verify-code/forgot-password/my-account).
+  - Test: public pages show unique title/description/OG tags; `sitemap.xml` and `robots.txt` load; auth pages carry `noindex`.
+- [ ] 3.15 Custom 404 Not Found page (matches redesigned header, footer, colors, typography; plain-English message; one primary button back to booth; zero dead links; real 404 HTTP status).
+  - Test: visiting a made-up URL shows the styled 404 page with status 404, and the button returns to the working app.
 
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.

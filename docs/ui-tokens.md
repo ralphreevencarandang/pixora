@@ -2,7 +2,7 @@
 
 Everything here is a "placeholder — tweak anytime." These are sensible starting values so we do not invent new colors on the fly.
 
-## Colors (no green, no gradients — locked)
+## Colors (tokens — green & ordinary/editorial gradients allowed in V3)
 | Token | Value | Used for |
 |-------|-------|----------|
 | ink | #1A1A1A | main text, headlines |
@@ -14,8 +14,10 @@ Everything here is a "placeholder — tweak anytime." These are sensible startin
 | muted | #6B6B6B | secondary text |
 
 Rules:
-- Green and gradients are banned. Do not add them.
+- Green and ordinary/editorial gradients are allowed in V3 (owner approved on 2026-12-25 for the retro mall booth direction). Use them intentionally.
+- Still banned: purple/neon glowing gradients, neon blobs, dark neon, glass blur, fake luxury gold, generic emoji clip-art.
 - Accent is used sparingly — mostly buttons and small highlights, like a magazine pull-quote.
+- Retro mall booth palette tokens will be added here before building the 3.12 redesign screens.
 
 ## Fonts (placeholder — tweak anytime)
 - Headlines: Inter Tight, weight 900, tight tracking. Big, high-contrast, editorial.

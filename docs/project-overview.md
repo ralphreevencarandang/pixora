@@ -14,7 +14,7 @@ Pixora is a free, fun photo booth that friends open in a laptop browser. They ta
 - $0 per month for now. Free tools only.
 - Laptop webcam first. Phone and desktop app are later.
 - No AI. Normal camera, frames, stickers, and strip.
-- Look: modern magazine / editorial. No green. No gradients.
+- Look: retro mall photo booth (light theme) with editorial typography. Green and ordinary/editorial gradients are allowed (V3); no neon glow or glass blur.
 - Strip: 4 shots. Mood of frames and stickers: retro and cute.
 
 ## Core user flow (step by step)
