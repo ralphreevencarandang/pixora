@@ -8,7 +8,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
 | Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, start over |
-| Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; shows verified notice and prefills email after verification |
+| Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
@@ -36,7 +36,9 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
-| LoginForm | Login | Log in / Sign up with inline validation, First + Last Name on sign-up, Show/Hide password toggles, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, redirects back to `?next=` |
+| LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, redirects back to `?next=` |
+| SocialLoginButtons | Login | "Continue with Google" / "Continue with GitHub" secondary buttons with inline monochrome icon + label on one centered row, loading/disabled states while redirecting, and friendly inline error notice; "or use email" divider |
+| OAuthCallbackHandler | Login (OAuth return) | "Finishing sign-in…" step on `/login?oauth=1` that exchanges the OAuth verifier through `authClient.getSession()` and routes to the safe `next` page; friendly error + Back to log in on failure |
 | VerifyCodeForm | Verify code | 6-digit code field, Verify email primary button, Resend code secondary button with live cooldown + status/error notices |
 | AuthField | Login, Verify code | Accessible label + input + inline error/helper + optional 44px Show/Hide password button; supports numeric input mode + max length |
 | AuthModeTabs | Login | Log in / Sign up mode tabs |

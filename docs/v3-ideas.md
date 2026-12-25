@@ -51,10 +51,11 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Resend sends a fresh code and invalidates the old one.
 
 ### Feature 3.4: Google (Gmail) & GitHub OAuth Login
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Add **"Continue with Google"** and **"Continue with GitHub"** login buttons.
 - **Watch-outs for the AI agent:**
-  - Document exact callback/redirect URLs for BOTH `http://localhost` and the live `https://` site.
-  - Store OAuth Client IDs and Secrets strictly in `.env.local` and host environment variables — never in code or Git.
+  - Document exact callback/redirect URLs for BOTH `http://localhost` and the live `https://` site (see `docs/architecture.md`).
+  - Store OAuth Client IDs and Secrets only on the Neon Auth branch (via Neon CLI/Console) — never in code or Git; an ignored local `.env` file is only for running the CLI.
   - Define safe **account-linking / conflict handling** if someone manually registered with an email and later clicks Google/GitHub with that same email.
 - **How I know it worked:**
   - Clicking Google or GitHub signs me in cleanly on localhost (and later on the live `https://` URL) with zero leaked keys in GitHub.

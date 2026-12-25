@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { LoginForm } from "@/components/login-form";
+import { OAuthCallbackHandler } from "@/components/oauth-callback-handler";
 import { PageIntro } from "@/components/page-intro";
 import { getSafeRedirectPath } from "@/lib/auth-validation";
+import { isOAuthProvider, mapOAuthCallbackError } from "@/lib/auth/oauth";
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -16,16 +18,30 @@ async function LoginContent({
 }) {
   const params = await searchParams;
   const redirectTo = getSafeRedirectPath(params.next);
+  const isOAuthReturn = readParam(params.oauth) === "1";
+  const oauthErrorCode = readParam(params.error)?.trim();
+  const providerParam = readParam(params.provider)?.trim();
+  const oauthProvider = isOAuthProvider(providerParam) ? providerParam : undefined;
+  const isOAuthError = readParam(params.oauthError) === "1" || Boolean(oauthErrorCode);
+  const oauthErrorMessage = isOAuthError
+    ? mapOAuthCallbackError(oauthErrorCode ?? "", oauthProvider)
+    : null;
+
+  if (isOAuthReturn) {
+    return <OAuthCallbackHandler nextPath={redirectTo} />;
+  }
+
   const isVerified = readParam(params.verified) === "1";
   const verifiedEmail = readParam(params.email)?.trim();
   const initialEmail = isVerified && verifiedEmail ? verifiedEmail : undefined;
 
   return (
     <LoginForm
-      key={`${redirectTo}|${isVerified ? `verified:${initialEmail ?? ""}` : "standard"}`}
+      key={`${redirectTo}|${isVerified ? `verified:${initialEmail ?? ""}` : "standard"}|${oauthErrorMessage ?? ""}`}
       redirectTo={redirectTo}
       initialEmail={initialEmail}
       notice={isVerified ? "Your email is verified. Log in to continue." : null}
+      oauthErrorMessage={oauthErrorMessage}
     />
   );
 }

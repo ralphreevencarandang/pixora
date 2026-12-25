@@ -7,6 +7,7 @@ import { AuthField } from "@/components/auth-field";
 import { AuthModeTabs } from "@/components/auth-mode-tabs";
 import { PrimaryButton } from "@/components/primary-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
+import { SocialLoginButtons } from "@/components/social-login-buttons";
 import { authClient } from "@/lib/auth/client";
 import {
   PASSWORD_HELPER_TEXT,
@@ -25,6 +26,7 @@ type LoginFormProps = {
   redirectTo: string;
   initialEmail?: string;
   notice?: string | null;
+  oauthErrorMessage?: string | null;
 };
 
 type OtpApiResponse = {
@@ -48,10 +50,16 @@ function focusField(form: HTMLFormElement, fieldName: AuthFieldName) {
   if (field instanceof HTMLElement) field.focus();
 }
 
-export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) {
+export function LoginForm({
+  redirectTo,
+  initialEmail,
+  notice,
+  oauthErrorMessage = null,
+}: LoginFormProps) {
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isOAuthPending, setIsOAuthPending] = useState(false);
   const [values, setValues] = useState<AuthFormValues>(() => ({
     ...INITIAL_VALUES,
     email: initialEmail ?? "",
@@ -61,6 +69,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
   const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
+  const isBusy = isLoading || isOAuthPending;
 
   function handleChange(field: AuthFieldName, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -77,7 +86,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
   }
 
   function handleModeChange(nextIsSignUp: boolean) {
-    if (isLoading || nextIsSignUp === isSignUp) return;
+    if (isBusy || nextIsSignUp === isSignUp) return;
     setIsSignUp(nextIsSignUp);
     setFieldErrors({});
     setFormError(null);
@@ -88,7 +97,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isLoading) return;
+    if (isBusy) return;
 
     const form = event.currentTarget;
     const nextErrors = isSignUp ? validateSignUp(values) : validateLogin(values);
@@ -179,7 +188,14 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
         </p>
       )}
 
-      <AuthModeTabs isSignUp={isSignUp} disabled={isLoading} onChange={handleModeChange} />
+      <SocialLoginButtons
+        redirectTo={redirectTo}
+        disabled={isBusy}
+        initialError={oauthErrorMessage}
+        onPendingChange={setIsOAuthPending}
+      />
+
+      <AuthModeTabs isSignUp={isSignUp} disabled={isBusy} onChange={handleModeChange} />
 
       {isSignUp && (
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
@@ -192,7 +208,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
             onChange={(value) => handleChange("firstName", value)}
             error={fieldErrors.firstName}
             autoComplete="given-name"
-            disabled={isLoading}
+            disabled={isBusy}
           />
           <AuthField
             id="lastName"
@@ -203,7 +219,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
             onChange={(value) => handleChange("lastName", value)}
             error={fieldErrors.lastName}
             autoComplete="family-name"
-            disabled={isLoading}
+            disabled={isBusy}
           />
         </div>
       )}
@@ -217,7 +233,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
         onChange={(value) => handleChange("email", value)}
         error={fieldErrors.email}
         autoComplete="email"
-        disabled={isLoading}
+        disabled={isBusy}
       />
 
       <AuthField
@@ -231,7 +247,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
         helperText={isSignUp ? PASSWORD_HELPER_TEXT : undefined}
         autoComplete={isSignUp ? "new-password" : "current-password"}
         minLength={isSignUp ? PASSWORD_MIN_LENGTH : undefined}
-        disabled={isLoading}
+        disabled={isBusy}
         isPasswordVisible={isPasswordVisible}
         onTogglePasswordVisibility={() => setIsPasswordVisible((visible) => !visible)}
       />
@@ -247,7 +263,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
           error={fieldErrors.confirmPassword}
           autoComplete="new-password"
           minLength={PASSWORD_MIN_LENGTH}
-          disabled={isLoading}
+          disabled={isBusy}
           isPasswordVisible={isConfirmPasswordVisible}
           onTogglePasswordVisibility={() => setIsConfirmPasswordVisible((visible) => !visible)}
         />
@@ -274,6 +290,7 @@ export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) 
       <PrimaryButton
         type="submit"
         isLoading={isLoading}
+        disabled={isOAuthPending}
         loadingLabel={isSignUp ? "Sending code…" : "Logging in…"}
         className="w-full"
       >
