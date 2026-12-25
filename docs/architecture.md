@@ -76,6 +76,7 @@ Manual sign-up and login validation runs in the browser via `lib/auth-validation
 - **App return URLs** (`callbackURL` / `errorCallbackURL`):
   - Localhost: `http://localhost:3000/login?oauth=1&next=…` and `http://localhost:3000/login?oauthError=1&…` (Neon trusts localhost automatically).
   - Live: `https://pixora-blush-nine.vercel.app/login?oauth=1&next=…` and `https://pixora-blush-nine.vercel.app/login?oauthError=1&…` — the live origin is added to the production branch's trusted domains (`neon neon-auth domain add https://pixora-blush-nine.vercel.app`).
+- **Branch status (2026-12-26):** the production branch has **GitHub** configured with the owner's own OAuth app (`standard`), and its redirect URI matches the documented `.../callback/github` URL. Google is still on Neon's shared dev keys (fine for local testing; replace with your own Google OAuth app before public launch).
 - **OAuth credentials are not read by the Next.js app.** Managed Better Auth stores them on the Neon Auth branch (encrypted), configured in the Neon Console (Settings → Auth → OAuth providers) or with the CLI:
   - GitHub: `neon neon-auth oauth-provider add --provider-id github --oauth-client-id <id> --oauth-client-secret <secret>`
   - Own Google (required before public launch; Neon's shared Google keys show Neon branding and are for development only): `neon neon-auth oauth-provider update --provider-id google --oauth-client-id <id> --oauth-client-secret <secret>`
