@@ -17,6 +17,8 @@ export function classifyCameraError(error: unknown): CameraFailureKind {
   return "error";
 }
 
+const activeStreams = new Set<MediaStream>();
+
 export async function requestCameraStream(): Promise<MediaStream> {
   if (!navigator.mediaDevices?.getUserMedia) {
     const error = new Error("Camera access is not supported in this browser.");
@@ -24,7 +26,7 @@ export async function requestCameraStream(): Promise<MediaStream> {
     throw error;
   }
 
-  return navigator.mediaDevices.getUserMedia({
+  const stream = await navigator.mediaDevices.getUserMedia({
     video: {
       facingMode: "user",
       width: { ideal: 1280 },
@@ -32,6 +34,8 @@ export async function requestCameraStream(): Promise<MediaStream> {
     },
     audio: false,
   });
+  activeStreams.add(stream);
+  return stream;
 }
 
 export function isFrontFacingStream(stream: MediaStream | null): boolean {
@@ -69,5 +73,11 @@ export function captureVideoFrame(video: HTMLVideoElement, isMirrored = true): s
 }
 
 export function stopCameraStream(stream: MediaStream | null) {
-  stream?.getTracks().forEach((track) => track.stop());
+  if (!stream) return;
+  activeStreams.delete(stream);
+  stream.getTracks().forEach((track) => track.stop());
+}
+
+export function stopAllCameraStreams() {
+  [...activeStreams].forEach((stream) => stopCameraStream(stream));
 }

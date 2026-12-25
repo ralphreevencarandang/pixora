@@ -13,6 +13,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
 | Reset password | `/reset-password?token=…` | New password + confirm form with Show/Hide toggles; friendly invalid/used/expired link problem card with Request a new link |
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
+| My Account | `/my-account` | Personal Information, profile picture upload/preview with initials fallback, Change Password form (or managed-by-Google/GitHub note for OAuth-only accounts), friendly logged-out state |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
 
@@ -44,7 +45,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SocialLoginButtons | Login | "Continue with Google" / "Continue with GitHub" secondary buttons with inline monochrome icon + label on one centered row, loading/disabled states while redirecting, and friendly inline error notice; "or use email" divider |
 | OAuthCallbackHandler | Login (OAuth return) | "Finishing sign-in…" step on `/login?oauth=1` that exchanges the OAuth verifier through `authClient.getSession()` and routes to the safe `next` page; friendly error + Back to log in on failure |
 | VerifyCodeForm | Verify code | 6-digit code field, Verify email primary button, Resend code secondary button with live cooldown + status/error notices |
-| AuthField | Login, Verify code, Forgot password, Reset password | Accessible label + input + inline error/helper + optional 44px Show/Hide password button; supports numeric input mode + max length |
+| AuthField | Login, Verify code, Forgot password, Reset password, My Account | Accessible label + input + inline error/helper + optional 44px Show/Hide password button; supports numeric input mode + max length |
 | AuthModeTabs | Login | Log in / Sign up mode tabs |
 | EmptyState | Edit, Gallery | Friendly empty state + action |
 | ErrorNotice | Booth, login, edit | Friendly error + retry |
@@ -52,7 +53,13 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Spinner | Buttons, loading | Loading indicator |
 | PageIntro | Booth, Edit, Gallery, Login, About | Shared editorial page header: mono kicker, single `<h1>`, short description, ink top rule |
 | BoothPoster | Landing | Decorative 4-frame photo-strip poster with awning stripes and ticket tag |
-| SiteHeader | All screens (layout) | Awning stripe, text-only PIXORA wordmark + Booth / Saved Photos / About-FAQ links with active state; mobile Menu toggle |
+| SiteHeader | All screens (layout) | Awning stripe, text-only PIXORA wordmark + Booth / Saved Photos / About-FAQ links with active state; mobile Menu toggle; profile menu slot when signed in |
+| HeaderProfile | All screens (layout, server) | Streams signed-in user's name/email + photo or initials into the header profile trigger; renders nothing when signed out |
+| HeaderProfileMenu | Header | Avatar/initials + name trigger; dropdown with My Account and Logout; click/tap/Escape/outside close; loading/error states on logout |
+| Avatar | Header, My Account | Ink-bordered square avatar with photo or initials fallback (`sm`/`lg` sizes) |
+| AccountPanel | My Account | Personal Information grid + sign-in method chips; composes profile picture and password sections |
+| AccountProfilePicture | My Account | File type + 2 MB validation, live blob preview, initials fallback, Save photo primary action, success/error notices |
+| AccountChangePassword | My Account | Current/New/Confirm password fields with Show/Hide, inline errors, success notice, OAuth-only managed-by-provider note |
 | SiteFooter | All screens (layout) | Booth-green footer with auto-year copyright, credit line, four social icons from `lib/site-config.ts` |
 | SocialIcon | Footer | Clean inline SVG marks for Facebook, Instagram, GitHub, TikTok |
 

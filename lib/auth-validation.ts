@@ -12,6 +12,10 @@ export type AuthFieldErrors = Partial<Record<AuthFieldName, string>>;
 
 export type AuthFormValues = Record<AuthFieldName, string>;
 
+export type PasswordChangeFieldErrors = Partial<
+  Record<"currentPassword" | "password" | "confirmPassword", string>
+>;
+
 export type AuthServerError = {
   fieldErrors: AuthFieldErrors;
   formError: string | null;
@@ -107,6 +111,21 @@ export function validateNewPassword(
     errors.confirmPassword = "Passwords do not match.";
   }
 
+  return errors;
+}
+
+export function validatePasswordChange(values: {
+  currentPassword: string;
+  password: string;
+  confirmPassword: string;
+}): PasswordChangeFieldErrors {
+  const errors: PasswordChangeFieldErrors = {};
+  if (!values.currentPassword) {
+    errors.currentPassword = "Enter your current password.";
+  }
+  const newPasswordErrors = validateNewPassword(values);
+  if (newPasswordErrors.password) errors.password = newPasswordErrors.password;
+  if (newPasswordErrors.confirmPassword) errors.confirmPassword = newPasswordErrors.confirmPassword;
   return errors;
 }
 

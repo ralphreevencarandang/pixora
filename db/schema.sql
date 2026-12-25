@@ -42,3 +42,9 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 CREATE UNIQUE INDEX IF NOT EXISTS password_reset_tokens_token_hash_idx
   ON password_reset_tokens (token_hash)
   WHERE token_hash IS NOT NULL;
+
+CREATE TABLE IF NOT EXISTS user_profiles (
+  user_id TEXT PRIMARY KEY,
+  avatar_storage_key TEXT,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

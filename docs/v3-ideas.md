@@ -74,6 +74,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Trying an unregistered email shows "No account found with that email. Check the address or sign up." and sends no email.
 
 ### Feature 3.6: Header Profile Menu, "My Account" Page & Logout
+- **Status:** DONE — built 2026-12-26; verified on Neon test branch `v3-3-6-account-test`, `user_profiles` table migrated to production, owner confirmed the test passed on 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** When logged in, show the user's name in the header next to their profile picture (or initials fallback), with a dropdown menu containing (name display added by owner follow-up 2026-12-26):
   1. **My Account**
   2. **Logout** (revokes session, stops camera if active, clears client state)
