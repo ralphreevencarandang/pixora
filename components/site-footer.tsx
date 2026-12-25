@@ -20,7 +20,7 @@ export function SiteFooter() {
             </Suspense>
             . All rights reserved.
           </p>
-          <p className="text-sm text-muted">{CREDIT_LINE}</p>
+          {/* <p className="text-sm text-muted">{CREDIT_LINE}</p> */}
         </div>
         <ul aria-label="Social links" className="flex items-center gap-1">
           {SOCIAL_LINKS.map((social) => (
