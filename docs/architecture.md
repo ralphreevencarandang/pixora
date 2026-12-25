@@ -55,5 +55,7 @@ Laptop browser
 
 Rule: a photo is only uploaded when the user actively logs in and chooses to save or email it. Duplicate saves of the exact same rendered strip reuse the existing gallery row; editing the strip creates a new saveable version. The email route runs on the default Node.js runtime (Cache Components does not allow a `runtime` route export and uses Node.js by default, which Nodemailer needs) and reads `SMTP_HOST` (defaults to `smtp.gmail.com`), `SMTP_PORT` (defaults to `465`), `SMTP_USER`, `SMTP_PASS` (or alias `SMTP_PASSWORD`), and `SMTP_FROM` from environment variables only — never from code. Free personal Gmail SMTP has daily sending caps and is meant for low-volume/MVP use, not mass marketing blasts; recipients may need to check Spam/Promotions the first time.
 
+Manual sign-up and login validation runs in the browser via `lib/auth-validation.ts` before calling Managed Better Auth (`signUp.email` / `signIn.email`); server responses are mapped to friendly inline errors. First Name and Last Name are trimmed and combined into the existing Managed Better Auth `name` field as `"First Last"` (no new database tables or packages).
+
 ## Realtime
 No Realtime feature is planned for Version 1 (live rooms and multi-person parties are non-goals). If live updates are ever needed later, the simplest alternative is polling (refresh on an interval or when the user acts) — no extra service required.

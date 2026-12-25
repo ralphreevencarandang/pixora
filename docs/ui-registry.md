@@ -35,7 +35,9 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
-| LoginForm | Login | Email + password, log in or sign up, redirects back to `?next=` |
+| LoginForm | Login | Log in / Sign up with inline validation, First + Last Name on sign-up, Show/Hide password toggles, friendly server errors, redirects back to `?next=` |
+| AuthField | Login | Accessible label + input + inline error/helper + optional 44px Show/Hide password button |
+| AuthModeTabs | Login | Log in / Sign up mode tabs |
 | EmptyState | Edit, Gallery | Friendly empty state + action |
 | ErrorNotice | Booth, login, edit | Friendly error + retry |
 | CameraBlockedNotice | Booth | Permission help |

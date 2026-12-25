@@ -26,6 +26,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 ## 2. Phase B — Auth, Accounts & Email Verification (Requires Git + Neon Branch)
 
 ### Feature 3.2: Improved Manual Registration & Login Forms
+- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Upgrade the sign-up form with **First Name**, **Last Name**, **Email**, **Password**, and **Confirm Password**, and add clear inline field validation to the **login** form too (owner follow-up 2026-12-26).
 - **Rules & edge cases:**
   - Accessible labels, show/hide password toggles, and inline error messages on BOTH client and server.
