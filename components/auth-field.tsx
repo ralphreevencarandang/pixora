@@ -1,3 +1,5 @@
+import type { HTMLAttributes } from "react";
+
 type AuthFieldProps = {
   id: string;
   name: string;
@@ -9,6 +11,10 @@ type AuthFieldProps = {
   helperText?: string;
   autoComplete?: string;
   minLength?: number;
+  maxLength?: number;
+  placeholder?: string;
+  inputMode?: HTMLAttributes<HTMLInputElement>["inputMode"];
+  inputClassName?: string;
   disabled?: boolean;
   isPasswordVisible?: boolean;
   onTogglePasswordVisibility?: () => void;
@@ -25,6 +31,10 @@ export function AuthField({
   helperText,
   autoComplete,
   minLength,
+  maxLength,
+  placeholder,
+  inputMode,
+  inputClassName = "",
   disabled = false,
   isPasswordVisible = false,
   onTogglePasswordVisibility,
@@ -50,12 +60,15 @@ export function AuthField({
           required
           autoComplete={autoComplete}
           minLength={minLength}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          inputMode={inputMode}
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={`h-11 w-full rounded-[2px] border bg-paper px-3 text-base transition-colors focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:bg-paper-warm disabled:opacity-70 ${
             isPassword ? "pr-20" : ""
-          } ${error ? "border-accent" : "border-line"}`}
+          } ${error ? "border-accent" : "border-line"} ${inputClassName}`}
         />
         {isPassword && onTogglePasswordVisibility && (
           <button

@@ -14,3 +14,15 @@ CREATE INDEX IF NOT EXISTS photos_user_id_created_at_idx
 
 CREATE UNIQUE INDEX IF NOT EXISTS photos_user_id_content_hash_idx
   ON photos (user_id, content_hash);
+
+CREATE TABLE IF NOT EXISTS email_verification_codes (
+  email TEXT PRIMARY KEY,
+  code_hash TEXT NOT NULL,
+  code_salt TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  send_count INTEGER NOT NULL DEFAULT 1
+);

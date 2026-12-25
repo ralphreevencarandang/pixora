@@ -1,5 +1,5 @@
-import nodemailer from "nodemailer";
 import { auth } from "@/lib/auth/server";
+import { readSmtpConfig, sendSmtpMail } from "@/lib/mailer";
 
 // This route runs on the Node.js runtime by default (Nodemailer needs Node APIs).
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -28,11 +28,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Image must be between 1 byte and 5 MB." }, { status: 400 });
   }
 
-  const host = process.env.SMTP_HOST ?? "smtp.gmail.com";
-  const port = Number(process.env.SMTP_PORT ?? "465");
-  const user = process.env.SMTP_USER;
-  const pass = (process.env.SMTP_PASS ?? process.env.SMTP_PASSWORD)?.replace(/\s+/g, "");
-  if (!user || !pass || !Number.isFinite(port)) {
+  const smtpConfig = readSmtpConfig();
+  if (!smtpConfig) {
     console.error("SMTP_USER, SMTP_PASS, or SMTP_PORT is not set.");
     return Response.json(
       { error: "Email is not available right now. Please try again later." },
@@ -41,17 +38,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    const transporter = nodemailer.createTransport({
-      host,
-      port,
-      secure: port === 465,
-      auth: { user, pass },
-    });
-    const from = process.env.SMTP_FROM ?? `Pixora <${user}>`;
     const bytes = new Uint8Array(await file.arrayBuffer());
 
-    await transporter.sendMail({
-      from,
+    await sendSmtpMail(smtpConfig, {
       to: recipient,
       subject: "Your Pixora photo strip",
       text: "Here is your Pixora photo strip. Save it to your laptop and share it with friends.",

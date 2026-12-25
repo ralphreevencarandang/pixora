@@ -15,6 +15,7 @@ export type AuthFormValues = Record<AuthFieldName, string>;
 export type AuthServerError = {
   fieldErrors: AuthFieldErrors;
   formError: string | null;
+  needsVerification?: boolean;
 };
 
 const AUTH_FIELD_ORDER: AuthFieldName[] = [
@@ -37,11 +38,25 @@ function isStrongEnoughPassword(password: string) {
   );
 }
 
+export function isValidEmailAddress(email: string) {
+  const trimmed = email.trim();
+  return trimmed.length > 0 && trimmed.length <= MAX_EMAIL_LENGTH && EMAIL_PATTERN.test(trimmed);
+}
+
+export function getSafeRedirectPath(
+  value: string | string[] | undefined,
+  fallback = "/gallery",
+) {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  if (!candidate || !candidate.startsWith("/") || candidate.startsWith("//")) {
+    return fallback;
+  }
+  return candidate;
+}
+
 function validateEmail(email: string) {
   if (!email) return "Enter your email address.";
-  if (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email)) {
-    return "Enter a valid email address.";
-  }
+  if (!isValidEmailAddress(email)) return "Enter a valid email address.";
   return null;
 }
 
@@ -144,6 +159,13 @@ export function mapAuthServerError(message: string, isSignUp: boolean): AuthServ
     };
   }
 
+  if (/not verified|email_not_verified|verification required|verify your email|verify email/.test(normalized)) {
+    return {
+      fieldErrors: {},
+      formError: "Verify your email before logging in. Enter the 6-digit code we sent you.",
+      needsVerification: true,
+    };
+  }
   if (/invalid|credential|password|match/.test(normalized)) {
     return {
       fieldErrors: {},

@@ -37,6 +37,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Logging in with a missing/invalid email or empty password shows clear inline errors without wiping typed fields.
 
 ### Feature 3.3: Email OTP Verification Before Registration Succeeds
+- **Status:** DONE — built and owner-tested 2026-12-26; applied to the production Neon branch (see `docs/progress-tracker.md`).
 - **Goal:** Manual sign-ups must validate a one-time code sent to their email via **Nodemailer** (Gmail SMTP, **Node.js runtime** — NOT Edge) before the account is marked verified/complete.
 - **Security & edge cases:**
   - Generate a short-lived, single-use numeric code (e.g., 6 digits).

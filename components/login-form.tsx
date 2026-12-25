@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { AuthField } from "@/components/auth-field";
 import { AuthModeTabs } from "@/components/auth-mode-tabs";
 import { PrimaryButton } from "@/components/primary-button";
+import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import { authClient } from "@/lib/auth/client";
 import {
   PASSWORD_HELPER_TEXT,
@@ -21,6 +23,16 @@ import {
 
 type LoginFormProps = {
   redirectTo: string;
+  initialEmail?: string;
+  notice?: string | null;
+};
+
+type OtpApiResponse = {
+  ok?: boolean;
+  email?: string;
+  error?: string;
+  fieldErrors?: AuthFieldErrors;
+  formError?: string | null;
 };
 
 const INITIAL_VALUES: AuthFormValues = {
@@ -31,19 +43,29 @@ const INITIAL_VALUES: AuthFormValues = {
   confirmPassword: "",
 };
 
-export function LoginForm({ redirectTo }: LoginFormProps) {
+function focusField(form: HTMLFormElement, fieldName: AuthFieldName) {
+  const field = form.elements.namedItem(fieldName);
+  if (field instanceof HTMLElement) field.focus();
+}
+
+export function LoginForm({ redirectTo, initialEmail, notice }: LoginFormProps) {
   const router = useRouter();
   const [isSignUp, setIsSignUp] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [values, setValues] = useState<AuthFormValues>(INITIAL_VALUES);
+  const [values, setValues] = useState<AuthFormValues>(() => ({
+    ...INITIAL_VALUES,
+    email: initialEmail ?? "",
+  }));
   const [fieldErrors, setFieldErrors] = useState<AuthFieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(null);
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
 
   function handleChange(field: AuthFieldName, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
     setFormError(null);
+    setVerificationEmail(null);
     setFieldErrors((current) => {
       const shouldClearConfirm = field === "password" && Boolean(current.confirmPassword);
       if (!current[field] && !shouldClearConfirm) return current;
@@ -59,6 +81,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     setIsSignUp(nextIsSignUp);
     setFieldErrors({});
     setFormError(null);
+    setVerificationEmail(null);
     setIsPasswordVisible(false);
     setIsConfirmPasswordVisible(false);
   }
@@ -71,29 +94,60 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     const nextErrors = isSignUp ? validateSignUp(values) : validateLogin(values);
     setFieldErrors(nextErrors);
     setFormError(null);
+    setVerificationEmail(null);
 
     const firstInvalidField = getFirstAuthErrorField(nextErrors);
     if (firstInvalidField) {
-      const field = form.elements.namedItem(firstInvalidField);
-      if (field instanceof HTMLElement) field.focus();
+      focusField(form, firstInvalidField);
       return;
     }
 
     const email = values.email.trim();
     const password = values.password;
-    const name = `${values.firstName.trim()} ${values.lastName.trim()}`.trim();
 
     setIsLoading(true);
 
     try {
-      const result = isSignUp
-        ? await authClient.signUp.email({ email, password, name })
-        : await authClient.signIn.email({ email, password });
+      if (isSignUp) {
+        const response = await fetch("/api/otp/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            firstName: values.firstName,
+            lastName: values.lastName,
+            email,
+            password,
+            confirmPassword: values.confirmPassword,
+          }),
+        });
+        const data = (await response.json().catch(() => null)) as OtpApiResponse | null;
+
+        if (!response.ok || !data?.ok) {
+          if (data?.fieldErrors || data?.formError !== undefined) {
+            const serverErrors = data.fieldErrors ?? {};
+            setFieldErrors(serverErrors);
+            setFormError(data.formError ?? null);
+            const firstServerError = getFirstAuthErrorField(serverErrors);
+            if (firstServerError) focusField(form, firstServerError);
+          } else {
+            setFormError(data?.error ?? "We could not start your sign-up. Please try again.");
+          }
+          return;
+        }
+
+        const params = new URLSearchParams({ email: data.email ?? email, next: redirectTo });
+        router.push(`/verify-code?${params.toString()}`);
+        return;
+      }
+
+      const result = await authClient.signIn.email({ email, password });
 
       if (result.error) {
-        const mapped = mapAuthServerError(getAuthErrorMessage(result.error), isSignUp);
+        console.error("Could not log in.", result.error);
+        const mapped = mapAuthServerError(getAuthErrorMessage(result.error), false);
         setFieldErrors(mapped.fieldErrors);
         setFormError(mapped.formError);
+        setVerificationEmail(mapped.needsVerification ? email : null);
         return;
       }
 
@@ -104,6 +158,7 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       const mapped = mapAuthServerError(getAuthErrorMessage(error), isSignUp);
       setFieldErrors(mapped.fieldErrors);
       setFormError(mapped.formError);
+      setVerificationEmail(!isSignUp && mapped.needsVerification ? email : null);
     } finally {
       setIsLoading(false);
     }
@@ -115,6 +170,15 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
       noValidate
       className="flex flex-col gap-4 border border-ink bg-paper p-6 shadow-[4px_4px_0_var(--mint)]"
     >
+      {notice && (
+        <p
+          role="status"
+          className="border border-line border-l-4 border-l-booth-green bg-mint p-3 text-sm text-ink"
+        >
+          {notice}
+        </p>
+      )}
+
       <AuthModeTabs isSignUp={isSignUp} disabled={isLoading} onChange={handleModeChange} />
 
       {isSignUp && (
@@ -198,10 +262,19 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
         </p>
       )}
 
+      {verificationEmail && (
+        <Link
+          href={`/verify-code?${new URLSearchParams({ email: verificationEmail, next: redirectTo }).toString()}`}
+          className={`${SECONDARY_BUTTON_CLASSES} w-full`}
+        >
+          Enter verification code
+        </Link>
+      )}
+
       <PrimaryButton
         type="submit"
         isLoading={isLoading}
-        loadingLabel={isSignUp ? "Creating account…" : "Logging in…"}
+        loadingLabel={isSignUp ? "Sending code…" : "Logging in…"}
         className="w-full"
       >
         {isSignUp ? "Create account" : "Log in"}

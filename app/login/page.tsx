@@ -3,13 +3,10 @@ import { Suspense } from "react";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { LoginForm } from "@/components/login-form";
 import { PageIntro } from "@/components/page-intro";
+import { getSafeRedirectPath } from "@/lib/auth-validation";
 
-function getSafeRedirect(value: string | string[] | undefined) {
-  const candidate = Array.isArray(value) ? value[0] : value;
-  if (!candidate || !candidate.startsWith("/") || candidate.startsWith("//")) {
-    return "/gallery";
-  }
-  return candidate;
+function readParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
 }
 
 async function LoginContent({
@@ -18,7 +15,19 @@ async function LoginContent({
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
   const params = await searchParams;
-  return <LoginForm redirectTo={getSafeRedirect(params.next)} />;
+  const redirectTo = getSafeRedirectPath(params.next);
+  const isVerified = readParam(params.verified) === "1";
+  const verifiedEmail = readParam(params.email)?.trim();
+  const initialEmail = isVerified && verifiedEmail ? verifiedEmail : undefined;
+
+  return (
+    <LoginForm
+      key={`${redirectTo}|${isVerified ? `verified:${initialEmail ?? ""}` : "standard"}`}
+      redirectTo={redirectTo}
+      initialEmail={initialEmail}
+      notice={isVerified ? "Your email is verified. Log in to continue." : null}
+    />
+  );
 }
 
 export default function LoginPage({
