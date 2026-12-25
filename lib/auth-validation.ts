@@ -54,7 +54,7 @@ export function getSafeRedirectPath(
   return candidate;
 }
 
-function validateEmail(email: string) {
+export function validateEmail(email: string) {
   if (!email) return "Enter your email address.";
   if (!isValidEmailAddress(email)) return "Enter a valid email address.";
   return null;
@@ -82,6 +82,18 @@ export function validateSignUp(values: AuthFormValues): AuthFieldErrors {
 
   const emailError = validateEmail(email);
   if (emailError) errors.email = emailError;
+
+  const passwordErrors = validateNewPassword(values);
+  if (passwordErrors.password) errors.password = passwordErrors.password;
+  if (passwordErrors.confirmPassword) errors.confirmPassword = passwordErrors.confirmPassword;
+
+  return errors;
+}
+
+export function validateNewPassword(
+  values: Pick<AuthFormValues, "password" | "confirmPassword">,
+): AuthFieldErrors {
+  const errors: AuthFieldErrors = {};
 
   if (!values.password) {
     errors.password = "Enter a password.";

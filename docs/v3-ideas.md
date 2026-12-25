@@ -62,15 +62,16 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Re-logging in with the same account does not create duplicate users.
 
 ### Feature 3.5: Forgot Account / Forgot Password Flow (Manual Login)
+- **Status:** DONE — built and owner-tested 2026-12-26; verified on Neon test branch, table migrated to production; owner follow-up added explicit email-existence check (see `docs/progress-tracker.md`).
 - **Goal:** Add a **"Forgot Password?"** page and flow for manual email/password accounts using **Nodemailer** (Node.js runtime).
 - **Security & edge cases:**
   - Send a short-lived, single-use, hashed reset link or code.
-  - **Anti-enumeration rule:** Always show the same neutral confirmation message (*"If an account exists for that email, we sent instructions"*) so strangers cannot guess registered emails.
+  - **Email existence check (owner follow-up 2026-12-26):** Check whether the email has an account before sending; unknown emails show a clear error (*"No account found with that email. Check the address or sign up."*) and receive no email. This supersedes the earlier neutral anti-enumeration message.
   - Rate-limit repeat requests, handle expired/used links gracefully, validate New Password + Confirm Password, and handle Google/GitHub-only emails cleanly.
 - **How I know it worked:**
   - Requesting a reset sends an email to a manual account; resetting lets me log in with the new password and stops the old password from working.
   - Clicking the same reset link a second time fails safely as expired/used.
-  - Trying an unregistered email shows the exact same neutral confirmation message.
+  - Trying an unregistered email shows "No account found with that email. Check the address or sign up." and sends no email.
 
 ### Feature 3.6: Header Profile Menu, "My Account" Page & Logout
 - **Goal:** When logged in, show the user's name in the header next to their profile picture (or initials fallback), with a dropdown menu containing (name display added by owner follow-up 2026-12-26):

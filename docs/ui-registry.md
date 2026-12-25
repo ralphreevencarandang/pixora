@@ -10,6 +10,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
+| Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
+| Reset password | `/reset-password?token=…` | New password + confirm form with Show/Hide toggles; friendly invalid/used/expired link problem card with Request a new link |
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
@@ -36,11 +38,13 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
-| LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, redirects back to `?next=` |
+| LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
+| ForgotPasswordForm | Forgot password | Email field, one "Send reset link" primary button, inline errors (including "No account found with that email"), mint sent notice |
+| ResetPasswordForm | Reset password | New + confirm password fields with Show/Hide, password rules, one "Reset password" primary button, friendly token/error states + Request a new link |
 | SocialLoginButtons | Login | "Continue with Google" / "Continue with GitHub" secondary buttons with inline monochrome icon + label on one centered row, loading/disabled states while redirecting, and friendly inline error notice; "or use email" divider |
 | OAuthCallbackHandler | Login (OAuth return) | "Finishing sign-in…" step on `/login?oauth=1` that exchanges the OAuth verifier through `authClient.getSession()` and routes to the safe `next` page; friendly error + Back to log in on failure |
 | VerifyCodeForm | Verify code | 6-digit code field, Verify email primary button, Resend code secondary button with live cooldown + status/error notices |
-| AuthField | Login, Verify code | Accessible label + input + inline error/helper + optional 44px Show/Hide password button; supports numeric input mode + max length |
+| AuthField | Login, Verify code, Forgot password, Reset password | Accessible label + input + inline error/helper + optional 44px Show/Hide password button; supports numeric input mode + max length |
 | AuthModeTabs | Login | Log in / Sign up mode tabs |
 | EmptyState | Edit, Gallery | Friendly empty state + action |
 | ErrorNotice | Booth, login, edit | Friendly error + retry |

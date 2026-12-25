@@ -26,3 +26,19 @@ CREATE TABLE IF NOT EXISTS email_verification_codes (
   window_started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   send_count INTEGER NOT NULL DEFAULT 1
 );
+
+CREATE TABLE IF NOT EXISTS password_reset_tokens (
+  email TEXT PRIMARY KEY,
+  user_id TEXT,
+  token_hash TEXT,
+  expires_at TIMESTAMPTZ,
+  used_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_sent_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  window_started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  send_count INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS password_reset_tokens_token_hash_idx
+  ON password_reset_tokens (token_hash)
+  WHERE token_hash IS NOT NULL;

@@ -252,6 +252,15 @@ export function LoginForm({
         onTogglePasswordVisibility={() => setIsPasswordVisible((visible) => !visible)}
       />
 
+      {!isSignUp && (
+        <Link
+          href="/forgot-password"
+          className="-mt-2 self-end text-sm font-semibold text-booth-green underline underline-offset-2 transition-colors hover:text-ink"
+        >
+          Forgot password?
+        </Link>
+      )}
+
       {isSignUp && (
         <AuthField
           id="confirmPassword"

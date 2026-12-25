@@ -32,15 +32,23 @@ async function LoginContent({
   }
 
   const isVerified = readParam(params.verified) === "1";
-  const verifiedEmail = readParam(params.email)?.trim();
-  const initialEmail = isVerified && verifiedEmail ? verifiedEmail : undefined;
+  const isReset = readParam(params.reset) === "1";
+  const statusEmail = readParam(params.email)?.trim();
+  const initialEmail = (isVerified || isReset) && statusEmail ? statusEmail : undefined;
+  const statusKey = isVerified ? `verified:${initialEmail ?? ""}` : isReset ? `reset:${initialEmail ?? ""}` : "standard";
 
   return (
     <LoginForm
-      key={`${redirectTo}|${isVerified ? `verified:${initialEmail ?? ""}` : "standard"}|${oauthErrorMessage ?? ""}`}
+      key={`${redirectTo}|${statusKey}|${oauthErrorMessage ?? ""}`}
       redirectTo={redirectTo}
       initialEmail={initialEmail}
-      notice={isVerified ? "Your email is verified. Log in to continue." : null}
+      notice={
+        isVerified
+          ? "Your email is verified. Log in to continue."
+          : isReset
+            ? "Your password was reset. Log in with your new password."
+            : null
+      }
       oauthErrorMessage={oauthErrorMessage}
     />
   );
