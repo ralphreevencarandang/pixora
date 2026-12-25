@@ -11,8 +11,8 @@ import { FramePicker } from "@/components/frame-picker";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
-import { RetakeButton } from "@/components/retake-button";
 import { Spinner } from "@/components/spinner";
+import { StartOverButton } from "@/components/start-over-button";
 import { StickerPicker } from "@/components/sticker-picker";
 import { StripAccountActions } from "@/components/strip-account-actions";
 import type { FilterId } from "@/lib/filters";
@@ -274,7 +274,7 @@ export function StripEditor({ isSignedIn }: StripEditorProps) {
           />
         </section>
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-6">
-          <RetakeButton />
+          <StartOverButton />
           <Link href="/" className={GHOST_BUTTON_CLASSES}>
             Back to home
           </Link>

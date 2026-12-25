@@ -7,7 +7,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 |--------|-----------------|---------------|
 | Landing | `/` | Title, "Open the booth" button |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
-| Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, retake |
+| Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen |
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
@@ -21,7 +21,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | GhostButton | Edit, gallery | Text-only |
 | Countdown | Booth | 3…2…1… snap |
 | CameraView | Booth | Live preview + countdown overlay |
-| CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, and instant 1-shot shutter/Spacebar |
+| CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, instant 1-shot shutter/Spacebar, stream cleanup and ended-track retry |
 | PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard sticker placement; PNG snapshot used for download, gallery, and email |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | FramePicker | Edit | Themed frames with live detail previews |
@@ -29,7 +29,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset |
 | FilterPicker | Edit | Compact filter chips (Original through Soft Film) |
 | ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
-| RetakeButton | Edit | Restart the booth |
+| StartOverButton | Edit | Clears the session and restarts the booth (label: Start Over); double-click locked |
 | DownloadButton | Edit | Save strip to laptop |
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |

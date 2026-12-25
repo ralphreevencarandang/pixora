@@ -40,6 +40,10 @@ export function isFrontFacingStream(stream: MediaStream | null): boolean {
   return facingMode !== "environment";
 }
 
+export function hasLiveVideoTrack(stream: MediaStream | null): boolean {
+  return Boolean(stream?.getVideoTracks().some((track) => track.readyState === "live"));
+}
+
 export function captureVideoFrame(video: HTMLVideoElement, isMirrored = true): string {
   if (video.videoWidth === 0 || video.videoHeight === 0) {
     throw new Error("The camera preview is not ready yet.");

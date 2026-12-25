@@ -1,4 +1,4 @@
-import { CameraBooth } from "@/components/camera-booth";
+import { BoothScreen } from "@/components/booth-screen";
 
 export const metadata = {
   title: "Pixora — Booth",
@@ -11,7 +11,7 @@ export default function BoothPage() {
         <p className="font-mono text-xs uppercase tracking-widest text-muted">Pixora / Booth</p>
         <h1 className="text-4xl font-black tracking-tight">Four silly shots, one after another.</h1>
       </div>
-      <CameraBooth />
+      <BoothScreen />
     </main>
   );
 }

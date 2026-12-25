@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CameraBlockedNotice } from "@/components/camera-blocked-notice";
 import { CameraView } from "@/components/camera-view";
 import { ErrorNotice } from "@/components/error-notice";
@@ -13,6 +13,7 @@ import { Spinner } from "@/components/spinner";
 import {
   captureVideoFrame,
   classifyCameraError,
+  hasLiveVideoTrack,
   isFrontFacingStream,
   requestCameraStream,
   stopCameraStream,
@@ -53,39 +54,42 @@ export function CameraBooth() {
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const trackEndedCleanupRef = useRef<(() => void) | null>(null);
   const shotsRef = useRef<string[]>([]);
   const isManualBusyRef = useRef(false);
   const runIdRef = useRef(0);
   const isUnmountedRef = useRef(false);
   const hasAutoStartedRef = useRef(false);
 
-  useEffect(() => {
-    isUnmountedRef.current = false;
-    return () => {
-      isUnmountedRef.current = true;
-      runIdRef.current += 1;
-      stopCameraStream(streamRef.current);
-      streamRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (status !== "ready" && status !== "counting") return;
-    const video = videoRef.current;
-    const stream = streamRef.current;
-    if (!video || !stream) return;
-    if (video.srcObject !== stream) {
-      video.srcObject = stream;
+  const releaseStream = useCallback(() => {
+    trackEndedCleanupRef.current?.();
+    trackEndedCleanupRef.current = null;
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
-    void video.play().catch((error) => {
-      console.error("Camera preview could not play.", error);
-    });
-  }, [status]);
-
-  const handleStartCamera = useCallback(async () => {
-    runIdRef.current += 1;
     stopCameraStream(streamRef.current);
     streamRef.current = null;
+  }, []);
+
+  const failCamera = useCallback(
+    (message: string) => {
+      runIdRef.current += 1;
+      releaseStream();
+      isManualBusyRef.current = false;
+      setIsManualShotBusy(false);
+      setCountdownValue(null);
+      setIsFlashing(false);
+      setIsPreviewReady(false);
+      setErrorMessage(message);
+      setStatus("error");
+    },
+    [releaseStream],
+  );
+
+  const handleStartCamera = useCallback(async () => {
+    const runId = runIdRef.current + 1;
+    runIdRef.current = runId;
+    releaseStream();
     shotsRef.current = [];
     isManualBusyRef.current = false;
     setShots([]);
@@ -99,16 +103,27 @@ export function CameraBooth() {
 
     try {
       const stream = await requestCameraStream();
-      if (isUnmountedRef.current) {
+      if (isUnmountedRef.current || runIdRef.current !== runId) {
         stopCameraStream(stream);
         return;
       }
+
+      const videoTracks = stream.getVideoTracks();
+      const handleTrackEnded = () => {
+        if (isUnmountedRef.current || runIdRef.current !== runId) return;
+        failCamera("The camera stopped. Check that it is still connected, then try again.");
+      };
+      videoTracks.forEach((track) => track.addEventListener("ended", handleTrackEnded));
+      trackEndedCleanupRef.current = () => {
+        videoTracks.forEach((track) => track.removeEventListener("ended", handleTrackEnded));
+      };
+
       streamRef.current = stream;
       setIsPreviewMirrored(isFrontFacingStream(stream));
       setStatus("ready");
     } catch (error) {
       console.error("Could not start the camera.", error);
-      if (isUnmountedRef.current) return;
+      if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
       const kind = classifyCameraError(error);
       if (kind === "blocked") {
@@ -122,11 +137,76 @@ export function CameraBooth() {
       setErrorMessage("The camera did not start. Close other apps that may be using it, then try again.");
       setStatus("error");
     }
-  }, []);
+  }, [failCamera, releaseStream]);
+
+  // Next.js Cache Components hides pages with Activity instead of unmounting them.
+  // Reset the booth state before it hides so returning never shows a dead or stale camera box.
+  useLayoutEffect(() => {
+    return () => {
+      runIdRef.current += 1;
+      releaseStream();
+      isManualBusyRef.current = false;
+      shotsRef.current = [];
+      setStatus("idle");
+      setShots([]);
+      setIsManualShotBusy(false);
+      setCountdownValue(null);
+      setIsFlashing(false);
+      setIsPreviewReady(false);
+      setIsPreviewMirrored(true);
+      setErrorMessage(null);
+    };
+  }, [releaseStream]);
 
   useEffect(() => {
-    if (hasAutoStartedRef.current || !consumeBoothRestart()) return;
-    hasAutoStartedRef.current = true;
+    isUnmountedRef.current = false;
+
+    function handlePageHide() {
+      releaseStream();
+    }
+
+    function handlePageShow(event: PageTransitionEvent) {
+      if (event.persisted) void handleStartCamera();
+    }
+
+    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pageshow", handlePageShow);
+    return () => {
+      isUnmountedRef.current = true;
+      runIdRef.current += 1;
+      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pageshow", handlePageShow);
+      releaseStream();
+    };
+  }, [handleStartCamera, releaseStream]);
+
+  useEffect(() => {
+    if (status !== "ready" && status !== "counting") return;
+    const video = videoRef.current;
+    const stream = streamRef.current;
+    if (!video || !stream) return;
+    if (!hasLiveVideoTrack(stream)) {
+      void handleStartCamera();
+      return;
+    }
+    const runId = runIdRef.current;
+    if (video.srcObject !== stream) {
+      video.srcObject = stream;
+    }
+    void video.play().catch((error) => {
+      if (isUnmountedRef.current || runIdRef.current !== runId) return;
+      if (streamRef.current !== stream) return;
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      console.error("Camera preview could not play.", error);
+      failCamera("We could not show the camera preview. Tap Try again to restart it.");
+    });
+  }, [status, handleStartCamera, failCamera]);
+
+  useEffect(() => {
+    if (!hasAutoStartedRef.current) {
+      if (!consumeBoothRestart()) return;
+      hasAutoStartedRef.current = true;
+    }
     void handleStartCamera();
   }, [handleStartCamera]);
 
@@ -138,6 +218,10 @@ export function CameraBooth() {
   async function handleStartCapture() {
     const video = videoRef.current;
     if (!video || status !== "ready" || isManualBusyRef.current) return;
+    if (!hasLiveVideoTrack(streamRef.current)) {
+      failCamera("The camera stopped. Check that it is still connected, then try again.");
+      return;
+    }
 
     const runId = runIdRef.current + 1;
     runIdRef.current = runId;
@@ -173,8 +257,7 @@ export function CameraBooth() {
       }
       if (runIdRef.current !== runId) return;
 
-      stopCameraStream(streamRef.current);
-      streamRef.current = null;
+      releaseStream();
       saveSessionShots(captured);
       setShots(captured);
       setStatus("captured");
@@ -182,8 +265,7 @@ export function CameraBooth() {
       console.error("Could not capture the photos.", error);
       if (runIdRef.current !== runId) return;
 
-      stopCameraStream(streamRef.current);
-      streamRef.current = null;
+      releaseStream();
       setCountdownValue(null);
       setIsFlashing(false);
       setErrorMessage("We could not take your shots. Check the camera, then try again.");
@@ -196,6 +278,10 @@ export function CameraBooth() {
     const video = videoRef.current;
     const stream = streamRef.current;
     if (!video || !stream) return;
+    if (!hasLiveVideoTrack(stream)) {
+      failCamera("The camera stopped. Check that it is still connected, then try again.");
+      return;
+    }
 
     isManualBusyRef.current = true;
     setIsManualShotBusy(true);
@@ -215,16 +301,14 @@ export function CameraBooth() {
 
       setIsFlashing(false);
       if (captured.length >= SHOTS_PER_STRIP) {
-        stopCameraStream(streamRef.current);
-        streamRef.current = null;
+        releaseStream();
         saveSessionShots(captured);
         setStatus("captured");
       }
     } catch (error) {
       console.error("Could not take the photo.", error);
       if (isUnmountedRef.current) return;
-      stopCameraStream(streamRef.current);
-      streamRef.current = null;
+      releaseStream();
       setIsFlashing(false);
       setErrorMessage("We could not take your shot. Check the camera, then try again.");
       setStatus("error");
@@ -232,7 +316,7 @@ export function CameraBooth() {
       isManualBusyRef.current = false;
       if (!isUnmountedRef.current) setIsManualShotBusy(false);
     }
-  }, [status, isPreviewReady]);
+  }, [status, isPreviewReady, failCamera, releaseStream]);
 
   useEffect(() => {
     if (status !== "ready" || !isPreviewReady) return;

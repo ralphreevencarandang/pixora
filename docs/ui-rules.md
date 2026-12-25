@@ -63,7 +63,7 @@ If a screen or message would confuse someone's grandma, rewrite it shorter and f
 ### 4. Human Copywriting (Zero Robot Speak)
 - BANNED words: "Elevate", "Seamless", "Unleash", "Revolutionary", "Next-gen",
   "Effortlessly", "Magical", "Harness", "Craft", "Cutting-edge".
-- Use short, obvious button labels ("Start Camera", "Retake", "Download Strip"),
+- Use short, obvious button labels ("Start Camera", "Start Over", "Download Strip"),
   NOT clever marketing fluff.
 - Zero decorative emojis on UI controls or headings.
 - Zero fake testimonials, fake user counts, fake badges, or placeholder people.

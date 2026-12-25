@@ -9,7 +9,7 @@ Small, boring, readable files. If a file needs a paragraph of explanation, it is
 - Variables and functions: camelCase. Example: `takePhoto`, `currentShot`.
 - Constants: UPPER_SNAKE_CASE. Example: `SHOTS_PER_STRIP = 4`.
 - Booleans: start with a question word. Example: `isCameraBlocked`, `hasDownloaded`.
-- Event handlers: start with `handle` or `on`. Example: `handleCapture`, `onRetake`.
+- Event handlers: start with `handle` or `on`. Example: `handleCapture`, `onStartOver`.
 - No abbreviations unless everyone knows them (`img` is fine, `phStrp` is not).
 
 ## Folder map

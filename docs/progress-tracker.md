@@ -118,5 +118,14 @@ Check a box only when the "How I Know It Actually Worked" test is true.
   - Test: test email reaches a DIFFERENT address; zero old-provider references remain in code or docs; zero secrets in GitHub.
   - Note: Installed `nodemailer` + `@types/nodemailer`, removed the old provider package, switched `/api/email` to SMTP env vars (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` or alias `SMTP_PASSWORD`, `SMTP_FROM`), and created `.env.example`. The route uses Next.js's default Node.js runtime; Cache Components rejects an explicit `runtime = "nodejs"` export, so it was omitted per the framework docs. SMTP verification passed from the owner's `.env` settings (port 587) and a test email with a PNG attachment was accepted for delivery to a different recipient inbox. Old-provider grep is clean across code and docs; secrets stay only in ignored `.env` files.
 
+## V3 — Fixes, Features & Upgrades
+
+*(Full scope lives in `docs/v3-ideas.md`. Remaining V3 tasks wait there until the Section 6 decisions are answered.)*
+
+### Phase A — Critical Bug Fix
+- [x] Fix 3.1: Camera reset bug + rename "Retake" to "Start Over".
+  - Test: shoot a full strip, click "Start Over", and the live camera immediately returns on both phone and laptop (repeat 5 times in a row with zero freeze). No leftover photos, stickers, text, or "Saved" lock remain. Leaving the page turns off the webcam light cleanly.
+  - Note: renamed the Edit button/component to Start Over / `StartOverButton`; it locks on first click, clears the shot session, and returns to `/booth`. Root cause found: Next.js 16 Cache Components hides pages with Activity and preserves their state, so the old booth page came back frozen/captured; `BoothScreen` and `EditScreen` now key their contents on `useRouter().bfcacheId` (fresh navigation resets, back/forward preserves) and `CameraBooth` resets to idle when hidden. CameraBooth also releases old streams and video objects, ignores overlapping camera starts, listens for ended tracks, re-acquires dead streams, stops the camera on hide/unmount/page hide, and shows the friendly retry notice if the camera stops or unplugs. Verified in a headless Chromium fake-camera run: strip → Start Over 5 times in a row (double-click attempted each time) all returned a live camera; ended-track notice + Try again recovered; leaving the page ended the video track.
+
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.

@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { StripEditor } from "@/components/strip-editor";
+import { EditScreen } from "@/components/edit-screen";
 import { auth } from "@/lib/auth/server";
 
 export const metadata = {
@@ -10,7 +10,7 @@ export const metadata = {
 async function EditContent() {
   await connection();
   const { data: session } = await auth.getSession();
-  return <StripEditor isSignedIn={Boolean(session?.user)} />;
+  return <EditScreen isSignedIn={Boolean(session?.user)} />;
 }
 
 export default function EditPage() {
