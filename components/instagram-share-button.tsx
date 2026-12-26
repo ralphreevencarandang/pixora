@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { InstagramShareModal } from "@/components/instagram-share-modal";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
+import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import {
   canUseNativeFileShare,
@@ -22,6 +23,9 @@ type InstagramShareButtonProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
+  canvasFormat?: CanvasFormat;
+  borderText?: string | null;
+  showBorderDate?: boolean;
 };
 
 type StripSnapshot = {
@@ -32,6 +36,9 @@ type StripSnapshot = {
   backgroundColor: string | null;
   borderColor: string | null;
   filterId: FilterId;
+  canvasFormat: CanvasFormat;
+  borderText: string | null;
+  showBorderDate: boolean;
 };
 
 type SharePayload = {
@@ -56,7 +63,10 @@ function isSameStrip(snapshot: StripSnapshot, current: StripSnapshot) {
     snapshot.textOverlays === current.textOverlays &&
     snapshot.backgroundColor === current.backgroundColor &&
     snapshot.borderColor === current.borderColor &&
-    snapshot.filterId === current.filterId
+    snapshot.filterId === current.filterId &&
+    snapshot.canvasFormat === current.canvasFormat &&
+    snapshot.borderText === current.borderText &&
+    snapshot.showBorderDate === current.showBorderDate
   );
 }
 
@@ -69,6 +79,9 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
     backgroundColor: snapshot.backgroundColor,
     borderColor: snapshot.borderColor,
     filterId: snapshot.filterId,
+    canvasFormat: snapshot.canvasFormat,
+    borderText: snapshot.borderText,
+    showBorderDate: snapshot.showBorderDate,
   });
   const filename = buildStripFilename(new Date());
   const file = new File([blob], filename, { type: "image/png" });
@@ -83,6 +96,9 @@ export function InstagramShareButton({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
+  canvasFormat = "strip",
+  borderText = null,
+  showBorderDate = true,
 }: InstagramShareButtonProps) {
   const [canShareNatively] = useState(() => {
     if (typeof navigator === "undefined" || typeof File === "undefined") return false;
@@ -104,6 +120,9 @@ export function InstagramShareButton({
     backgroundColor,
     borderColor,
     filterId,
+    canvasFormat,
+    borderText,
+    showBorderDate,
   };
 
   useEffect(() => {
@@ -116,6 +135,9 @@ export function InstagramShareButton({
       backgroundColor,
       borderColor,
       filterId,
+      canvasFormat,
+      borderText,
+      showBorderDate,
     };
     let isCancelled = false;
     const timer = window.setTimeout(() => {
@@ -132,7 +154,19 @@ export function InstagramShareButton({
       isCancelled = true;
       window.clearTimeout(timer);
     };
-  }, [canShareNatively, shots, frameId, stickers, textOverlays, backgroundColor, borderColor, filterId]);
+  }, [
+    canShareNatively,
+    shots,
+    frameId,
+    stickers,
+    textOverlays,
+    backgroundColor,
+    borderColor,
+    filterId,
+    canvasFormat,
+    borderText,
+    showBorderDate,
+  ]);
 
   async function openNativeShare(payload: SharePayload) {
     try {

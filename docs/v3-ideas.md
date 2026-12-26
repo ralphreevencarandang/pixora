@@ -157,8 +157,9 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 - Color rules updated: green and ordinary/editorial gradients are now allowed; neon/glowing gradients, dark neon, glass blur, fake luxury gold, and generic emoji clip-art stay banned.
 
 ### Feature 3.13: More Flat 2D Frames
-- Status: **UNBLOCKED** — owner supplied the frame prompt and Section 6B answers on 2026-12-25. Do NOT start until owner says "BUILD TASK 3.13".
+- Status: **DONE** — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - Scope: data-driven layered Frame Template Engine (HTML5 Canvas or SVG clipPaths + layered images), 8+ new frames, 4-shot vertical strip layout only, plus a 9:16 Instagram Story canvas option; mix of recolorable and fixed-art frames; borders with patterns + date/custom text; full prompt in Section 6B.
+- Implemented: `lib/frame-templates/` engine + JSON templates, 12 new frames across Newspaper, Patterns, Scrapbook, and Christmas; category pill filter with icons/counts; tall previews with white placeholders; 600×1664 strip and 720×1280 Story 9:16 formats; recolorable frames (Watercolor Checker, Craft Paper) vs fixed-art frames; date checkbox + custom border text; drop-in support under `public/frames/{category}/` via `public/frames/manifest.json`; curated Google fonts loaded through `next/font/google` (no new package).
 
 ---
 

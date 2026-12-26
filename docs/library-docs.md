@@ -21,6 +21,9 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V3 OAuth sign-in
 - No new package — uses the existing `@neon/auth` client (`signIn.social`) and Managed Better Auth OAuth providers configured on the Neon branch.
 
+## Added for V3 frame templates (task 3.13)
+- No new package — curated Google fonts (Playfair Display, UnifrakturMaguntia, Oswald, DM Serif Display, Caveat, Reenie Beanie) are loaded with the existing `next/font/google`; frame artwork is drawn on Canvas with built-in `Path2D` shapes and local JSON templates.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:

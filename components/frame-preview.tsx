@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { renderTemplatePreview } from "@/lib/frame-templates/engine";
 import { drawFrame, getFrame, type FrameId } from "@/lib/frames";
 import { PALETTE } from "@/lib/palette";
 import { STRIP_HEIGHT, STRIP_LAYOUT, STRIP_WIDTH } from "@/lib/stitch-strip";
@@ -8,7 +9,7 @@ import { STRIP_HEIGHT, STRIP_LAYOUT, STRIP_WIDTH } from "@/lib/stitch-strip";
 const PREVIEW_SIZE = 240;
 const CROP_SIZE = 260;
 
-function drawPreview(canvas: HTMLCanvasElement, frameId: FrameId) {
+function drawLegacyPreview(canvas: HTMLCanvasElement, frameId: FrameId) {
   const context = canvas.getContext("2d");
   if (!context) return;
 
@@ -44,7 +45,14 @@ export function FramePreview({ frameId, className = "" }: FramePreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (canvasRef.current) drawPreview(canvasRef.current, frameId);
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const frame = getFrame(frameId);
+    if (frame.template) {
+      void renderTemplatePreview(canvas, frame.template);
+      return;
+    }
+    drawLegacyPreview(canvas, frameId);
   }, [frameId]);
 
   return (
@@ -53,7 +61,7 @@ export function FramePreview({ frameId, className = "" }: FramePreviewProps) {
       width={PREVIEW_SIZE}
       height={PREVIEW_SIZE}
       aria-hidden="true"
-      className={`block aspect-square ${className}`}
+      className={`block ${className}`}
     />
   );
 }

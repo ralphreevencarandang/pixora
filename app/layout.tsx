@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
+import {
+  Caveat,
+  DM_Serif_Display,
+  Geist_Mono,
+  Inter,
+  Inter_Tight,
+  Oswald,
+  Playfair_Display,
+  Reenie_Beanie,
+  UnifrakturMaguntia,
+} from "next/font/google";
 import { Suspense } from "react";
 import { HeaderProfile } from "@/components/header-profile";
 import { SiteFooter } from "@/components/site-footer";
@@ -21,6 +31,39 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin"],
+});
+
+const unifraktur = UnifrakturMaguntia({
+  variable: "--font-unifraktur",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const oswald = Oswald({
+  variable: "--font-oswald",
+  subsets: ["latin"],
+});
+
+const dmSerif = DM_Serif_Display({
+  variable: "--font-dm-serif",
+  weight: "400",
+  subsets: ["latin"],
+});
+
+const caveat = Caveat({
+  variable: "--font-caveat",
+  subsets: ["latin"],
+});
+
+const reenie = Reenie_Beanie({
+  variable: "--font-reenie",
+  weight: "400",
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "Pixora — Photo booth",
   description: "A free, fun four-shot photo strip for friends.",
@@ -30,7 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${playfair.variable} ${unifraktur.variable} ${oswald.variable} ${dmSerif.variable} ${caveat.variable} ${reenie.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SiteHeader
