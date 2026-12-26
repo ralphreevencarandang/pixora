@@ -17,6 +17,7 @@ import { FilterPicker } from "@/components/filter-picker";
 import { FrameColorPicker } from "@/components/frame-color-picker";
 import { FramePicker } from "@/components/frame-picker";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
+import { InstagramShareButton } from "@/components/instagram-share-button";
 import { PhotoStrip } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { Spinner } from "@/components/spinner";
@@ -398,6 +399,17 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
             <div className="edit-reveal edit-reveal-delay-1 flex flex-col gap-3">
               <div className="max-w-[300px]">
                 <DownloadButton
+                  shots={shots}
+                  frameId={frameId}
+                  stickers={stickers}
+                  textOverlays={textOverlays}
+                  backgroundColor={backgroundColor}
+                  borderColor={borderColor}
+                  filterId={filterId}
+                />
+              </div>
+              <div className="max-w-[300px]">
+                <InstagramShareButton
                   shots={shots}
                   frameId={frameId}
                   stickers={stickers}

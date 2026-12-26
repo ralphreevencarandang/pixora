@@ -28,6 +28,7 @@ That is it. Everything else the booth needs is built into the browser:
 - Canvas API — stitching the 4 shots and drawing frames/stickers (no install).
 - Web Audio API (`AudioContext`) — subtle countdown tick and shutter sounds synthesized in the browser (no audio files, no install).
 - The browser's built-in file download — saving the strip (no install).
+- `navigator.share` + `navigator.canShare` — phone share sheet with the finished PNG file (no install); `navigator.clipboard.writeText` with a textarea fallback copies the Instagram caption.
 
 ## Rules
 - Do not add a UI component library (keep it custom so it does not look generic).

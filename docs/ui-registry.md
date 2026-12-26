@@ -7,7 +7,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 |--------|-----------------|---------------|
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
-| Edit | `/edit` | Strip preview, frames, colors, filters, stickers, editable text overlays, download, save to gallery, email strip, start over |
+| Edit | `/edit` | Strip preview, frames, colors, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
@@ -37,6 +37,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
 | StartOverButton | Edit | Clears the session and restarts the booth (label: Start Over); double-click locked |
 | DownloadButton | Edit | Save strip to laptop |
+| InstagramShareButton | Edit | Secondary "Share to Instagram" button below Download strip; native file share on supported phones, helper modal otherwise |
+| InstagramShareModal | Edit | Portal helper dialog with finished strip preview, 3 short steps, 1-click Download, Copy caption with fallback, focus trap, Escape/X/backdrop close |
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |

@@ -138,6 +138,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Add text, drag it to a corner, change its font and color, download the strip — the saved PNG matches position, font, and color sharply.
 
 ### Feature 3.11: Share to Instagram Flow
+- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let users share their finished photo/strip to Instagram cleanly without faking impossible silent auto-posting.
 - **Two-path web behavior:**
   - **Mobile (supported browsers):** Trigger native Web Share API (`navigator.share`) with the final image file so the user picks Instagram from their phone share sheet.
