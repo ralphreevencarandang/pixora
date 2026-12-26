@@ -14,7 +14,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Reset password | `/reset-password?token=…` | New password + confirm form with Show/Hide toggles; friendly invalid/used/expired link problem card with Request a new link |
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
 | My Account | `/my-account` | Personal Information, profile picture upload/preview with initials fallback, Change Password form (or managed-by-Google/GitHub note for OAuth-only accounts), friendly logged-out state |
-| About / FAQ | `/about` | Honest short explanation of Pixora and common questions |
+| About / FAQ | `/about` | Honest short explanation of Pixora and common questions; header nav is the way back (no page action buttons) |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
 
 ## Reusable components

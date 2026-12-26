@@ -1,7 +1,4 @@
-import Link from "next/link";
-import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PageIntro } from "@/components/page-intro";
-import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 
 export const metadata = {
   title: "Pixora — About & FAQ",
@@ -64,14 +61,6 @@ export default function AboutPage() {
           </div>
         ))}
       </dl>
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
-          Open the booth
-        </Link>
-        <Link href="/" className={GHOST_BUTTON_CLASSES}>
-          Back to home
-        </Link>
-      </div>
     </main>
   );
 }

@@ -179,8 +179,9 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 
 - [ ] 3.16 Delete saved photos from the gallery (clear Delete action on each saved strip, confirmation step, auth-checked API removes only the signed-in user's own database row and stored image, loading/error states, list updates without a full reload).
   - Test: deleting a photo removes it after refresh; cancelling keeps it; another user's photo cannot be deleted; deleting the last photo shows the friendly "No photos yet" empty state; a failed delete shows a friendly error and leaves the photo in place.
-- [ ] 3.17 FAQ page cleanup (remove the "Back to home" and "Open the booth" buttons from `/about`; header nav remains the way back).
+- [x] 3.17 FAQ page cleanup (remove the "Back to home" and "Open the booth" buttons from `/about`; header nav remains the way back).
   - Test: `/about` shows the FAQ with neither button, and the header nav links still work on laptop and phone.
+  - Note: removed both bottom buttons and their unused imports from `app/about/page.tsx`; the intro, FAQ list, header nav, and footer are unchanged. Lint and typecheck pass.
 - [ ] 3.18 Footer cleanup (remove the "Created by ralphreevencarandang" credit line from the footer; keep the PIXORA wordmark, copyright year, and social icons).
   - Test: footer shows only the PIXORA brand, copyright year, and social icons — no creator credit text.
 
