@@ -95,6 +95,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 ## 3. Phase C — Booth Experience, Media & Overlays
 
 ### Feature 3.7: Informative Spacebar Shot Cue
+- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Turn the Spacebar shortcut into a clear, helpful cue on desktop (e.g., styled `Space` keycap badge + `"Press Space to take a shot"`).
 - **Watch-outs for the AI agent:**
   - Update the hint text by booth state (ready, counting down, camera off/blocked).

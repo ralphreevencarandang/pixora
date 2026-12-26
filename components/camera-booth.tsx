@@ -9,6 +9,7 @@ import { ErrorNotice } from "@/components/error-notice";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PrimaryButton } from "@/components/primary-button";
 import { SecondaryButton } from "@/components/secondary-button";
+import { SpaceCue } from "@/components/space-cue";
 import { Spinner } from "@/components/spinner";
 import {
   captureVideoFrame,
@@ -41,6 +42,19 @@ function wait(ms: number) {
   });
 }
 
+function getSpaceCue(status: BoothStatus, isPreviewReady: boolean, isManualShotBusy: boolean) {
+  if (status === "idle") return { isActive: false, label: "Start the booth to use Space" };
+  if (status === "starting") return { isActive: false, label: "Camera starting — Space is paused" };
+  if (status === "blocked") return { isActive: false, label: "Allow camera access to use Space" };
+  if (status === "unavailable") return { isActive: false, label: "No camera — Space is off" };
+  if (status === "error") return { isActive: false, label: "Camera error — Space is paused" };
+  if (status === "captured") return { isActive: false, label: "All four shots taken" };
+  if (status === "counting") return { isActive: false, label: "Countdown running — Space is paused" };
+  if (!isPreviewReady) return { isActive: false, label: "Getting ready — Space is paused" };
+  if (isManualShotBusy) return { isActive: false, label: "Taking photo — Space is paused" };
+  return { isActive: true, label: "Press Space to take a shot" };
+}
+
 export function CameraBooth() {
   const router = useRouter();
   const [status, setStatus] = useState<BoothStatus>("idle");
@@ -51,6 +65,7 @@ export function CameraBooth() {
   const [isPreviewMirrored, setIsPreviewMirrored] = useState(true);
   const [isManualShotBusy, setIsManualShotBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const spaceCue = getSpaceCue(status, isPreviewReady, isManualShotBusy);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -367,24 +382,33 @@ export function CameraBooth() {
             Back to home
           </Link>
         </div>
+        <SpaceCue {...spaceCue} />
       </div>
     );
   }
 
   if (status === "starting") {
     return (
-      <div
-        role="status"
-        className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
-      >
-        <Spinner />
-        <p className="text-muted">Starting the camera… Your browser may ask for permission.</p>
+      <div className="flex flex-col items-start gap-3">
+        <div
+          role="status"
+          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
+        >
+          <Spinner />
+          <p className="text-muted">Starting the camera… Your browser may ask for permission.</p>
+        </div>
+        <SpaceCue {...spaceCue} />
       </div>
     );
   }
 
   if (status === "blocked") {
-    return <CameraBlockedNotice onRetry={() => void handleStartCamera()} />;
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <CameraBlockedNotice onRetry={() => void handleStartCamera()} />
+        <SpaceCue {...spaceCue} />
+      </div>
+    );
   }
 
   if (status === "unavailable") {
@@ -397,6 +421,7 @@ export function CameraBooth() {
         >
           Back to home
         </Link>
+        <SpaceCue {...spaceCue} />
       </div>
     );
   }
@@ -414,6 +439,7 @@ export function CameraBooth() {
         >
           Back to home
         </Link>
+        <SpaceCue {...spaceCue} />
       </div>
     );
   }
@@ -428,6 +454,7 @@ export function CameraBooth() {
         <Link href="/edit" className={GHOST_BUTTON_CLASSES}>
           Open your strip
         </Link>
+        <SpaceCue {...spaceCue} />
       </div>
     );
   }
@@ -465,9 +492,6 @@ export function CameraBooth() {
         >
           Take 1 shot
         </SecondaryButton>
-        <span className="keyboard-hint font-mono text-xs uppercase tracking-widest text-muted">
-          Press Space
-        </span>
         <Link
           href="/"
           className={GHOST_BUTTON_CLASSES}
@@ -475,6 +499,7 @@ export function CameraBooth() {
           Back to home
         </Link>
       </div>
+      <SpaceCue {...spaceCue} />
       <p className="text-sm text-muted">
         Take 4 shots for the countdown, or use Take 1 shot (or press Space) for an instant photo.
         After four shots, your strip opens.

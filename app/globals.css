@@ -110,6 +110,6 @@ a:focus-visible {
 
 @media (hover: hover) and (pointer: fine) {
   .keyboard-hint {
-    display: inline;
+    display: inline-flex;
   }
 }

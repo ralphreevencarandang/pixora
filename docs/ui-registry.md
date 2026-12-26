@@ -50,6 +50,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | EmptyState | Edit, Gallery | Friendly empty state + action |
 | ErrorNotice | Booth, login, edit | Friendly error + retry |
 | CameraBlockedNotice | Booth | Permission help |
+| SpaceCue | Booth | Desktop-only `Space` keycap badge + state-aware shot hint (active vs paused); hidden on touch-only screens |
 | Spinner | Buttons, loading | Loading indicator |
 | PageIntro | Booth, Edit, Gallery, Login, About | Shared editorial page header: mono kicker, single `<h1>`, short description, ink top rule |
 | BoothPoster | Landing | Decorative 4-frame photo-strip poster with awning stripes and ticket tag |
