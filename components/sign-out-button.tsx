@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
-import { authClient } from "@/lib/auth/client";
+import { signOutClient } from "@/lib/auth/sign-out";
 
 export function SignOutButton() {
   const router = useRouter();
@@ -16,10 +16,7 @@ export function SignOutButton() {
     setErrorMessage(null);
 
     try {
-      const result = await authClient.signOut();
-      if (result?.error) {
-        throw new Error(result.error.message ?? "Sign out failed.");
-      }
+      await signOutClient();
       router.push("/");
       router.refresh();
     } catch (error) {

@@ -2,7 +2,7 @@ import type { ButtonHTMLAttributes } from "react";
 import { Spinner } from "@/components/spinner";
 
 export const SECONDARY_BUTTON_CLASSES =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-line bg-paper px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-ink bg-paper px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-50";
 
 type SecondaryButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   isLoading?: boolean;

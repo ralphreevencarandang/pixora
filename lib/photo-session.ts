@@ -67,6 +67,18 @@ export function clearSessionShots() {
   }
 }
 
+export function clearBoothSession() {
+  try {
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(RESTART_KEY);
+    cachedRaw = undefined;
+    cachedShots = EMPTY_SHOTS;
+    notifySessionChange();
+  } catch (error) {
+    console.error("Could not clear the booth session.", error);
+  }
+}
+
 export function requestBoothRestart() {
   try {
     sessionStorage.setItem(RESTART_KEY, "1");

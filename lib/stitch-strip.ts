@@ -10,6 +10,11 @@ import {
   drawSticker,
   type PlacedSticker,
 } from "@/lib/stickers";
+import {
+  drawTextOverlay,
+  waitForTextFonts,
+  type PlacedTextOverlay,
+} from "@/lib/text-overlays";
 
 export const STRIP_WIDTH = 600;
 const PHOTO_WIDTH = 500;
@@ -38,10 +43,12 @@ export type StripOptions = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
   selectedStickerId?: number | null;
+  selectedTextId?: number | null;
 };
 
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
@@ -193,6 +200,9 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
   const photoLayers = await Promise.all(
     stripShots.map((shot, index) => buildPhotoLayer(shot, images[index], filterId)),
   );
+  const textOverlays = options.textOverlays ?? [];
+  if (textOverlays.length > 0) await waitForTextFonts(textOverlays);
+
   const frame = getFrame(options.frameId);
   const backgroundColor = options.backgroundColor ?? frame.backgroundColor;
   const footerColor = options.backgroundColor
@@ -222,6 +232,16 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
   const footerTop =
     PADDING_TOP + SHOTS_PER_STRIP * PHOTO_HEIGHT + (SHOTS_PER_STRIP - 1) * PHOTO_GAP;
   drawFooter(context, footerTop, footerColor);
+
+  textOverlays.forEach((overlay) => {
+    drawTextOverlay(
+      context,
+      overlay,
+      STRIP_WIDTH,
+      STRIP_HEIGHT,
+      overlay.instanceId === options.selectedTextId,
+    );
+  });
 
   options.stickers.slice(0, MAX_STICKERS).forEach((placed) => {
     const sticker = STICKER_BY_ID[placed.stickerId];

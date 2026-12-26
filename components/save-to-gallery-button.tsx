@@ -7,12 +7,14 @@ import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
+import type { PlacedTextOverlay } from "@/lib/text-overlays";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 
 type SaveToGalleryButtonProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
@@ -22,6 +24,7 @@ type SaveSnapshot = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays: PlacedTextOverlay[];
   backgroundColor: string | null;
   borderColor: string | null;
   filterId: FilterId;
@@ -39,6 +42,7 @@ function isSameSnapshot(snapshot: SaveSnapshot | null, current: SaveSnapshot) {
     snapshot.shots === current.shots &&
     snapshot.frameId === current.frameId &&
     snapshot.stickers === current.stickers &&
+    snapshot.textOverlays === current.textOverlays &&
     snapshot.backgroundColor === current.backgroundColor &&
     snapshot.borderColor === current.borderColor &&
     snapshot.filterId === current.filterId
@@ -49,6 +53,7 @@ export function SaveToGalleryButton({
   shots,
   frameId,
   stickers,
+  textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
@@ -63,6 +68,7 @@ export function SaveToGalleryButton({
     shots,
     frameId,
     stickers,
+    textOverlays,
     backgroundColor,
     borderColor,
     filterId,
@@ -84,6 +90,7 @@ export function SaveToGalleryButton({
         shots: snapshot.shots,
         frameId: snapshot.frameId,
         stickers: snapshot.stickers,
+        textOverlays: snapshot.textOverlays,
         backgroundColor: snapshot.backgroundColor,
         borderColor: snapshot.borderColor,
         filterId: snapshot.filterId,

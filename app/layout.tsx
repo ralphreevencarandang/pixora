@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Inter_Tight } from "next/font/google";
+import { Suspense } from "react";
+import { HeaderProfile } from "@/components/header-profile";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -31,7 +33,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${interTight.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
+        <SiteHeader
+          profileMenu={
+            <Suspense fallback={null}>
+              <HeaderProfile />
+            </Suspense>
+          }
+        />
         {children}
         <SiteFooter />
       </body>

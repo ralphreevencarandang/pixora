@@ -7,12 +7,14 @@ import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
+import type { PlacedTextOverlay } from "@/lib/text-overlays";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 
 type EmailStripFormProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
@@ -22,6 +24,7 @@ export function EmailStripForm({
   shots,
   frameId,
   stickers,
+  textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
@@ -45,6 +48,7 @@ export function EmailStripForm({
         shots,
         frameId,
         stickers,
+        textOverlays,
         backgroundColor,
         borderColor,
         filterId,

@@ -37,9 +37,9 @@ If a screen or message would confuse someone's grandma, rewrite it shorter and f
 ## Anti-AI-Slop UI Rulebook (Mandatory)
 
 ### 1. Real-World Visual Anchor
-- Looks like: a retro mall photo booth strip crossed with an editorial magazine contact sheet.
+- Looks like: a retro mall photo booth strip crossed with an editorial magazine contact sheet — booth-green awning stripes, warm paper, mint/cream panels, crisp ink rules, vermilion ticket accents.
 - Reference image/link (optional): leave blank.
-- Explicitly BANNED looks: purple or neon gradients, dark neon, fake luxury gold, green, generic emoji clip-art.
+- Explicitly BANNED looks: neon/glowing gradients, dark neon, glass blur, fake luxury gold, generic emoji clip-art. (Green and ordinary/editorial gradients are allowed in V3 — see `docs/ui-tokens.md`.)
 
 ### 2. Layout & Anti-Clutter Rules
 - Put the core user action (opening/using the booth) visible right away without
@@ -63,7 +63,7 @@ If a screen or message would confuse someone's grandma, rewrite it shorter and f
 ### 4. Human Copywriting (Zero Robot Speak)
 - BANNED words: "Elevate", "Seamless", "Unleash", "Revolutionary", "Next-gen",
   "Effortlessly", "Magical", "Harness", "Craft", "Cutting-edge".
-- Use short, obvious button labels ("Start Camera", "Retake", "Download Strip"),
+- Use short, obvious button labels ("Start Camera", "Start Over", "Download Strip"),
   NOT clever marketing fluff.
 - Zero decorative emojis on UI controls or headings.
 - Zero fake testimonials, fake user counts, fake badges, or placeholder people.

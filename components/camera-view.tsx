@@ -21,7 +21,7 @@ export function CameraView({
   onPreviewReady,
 }: CameraViewProps) {
   return (
-    <div className="relative overflow-hidden border border-line bg-ink">
+    <div className="relative overflow-hidden border-2 border-ink bg-ink shadow-[4px_4px_0_var(--cream)]">
       <video
         ref={videoRef}
         autoPlay
@@ -33,7 +33,7 @@ export function CameraView({
           isMirrored ? "scale-x-[-1]" : ""
         }`}
       />
-      <p className="absolute left-3 top-3 bg-ink px-2 py-1 font-mono text-xs uppercase tracking-widest text-paper">
+      <p className="absolute left-3 top-3 border border-ink bg-booth-green px-2 py-1 font-mono text-xs uppercase tracking-widest text-booth-green-ink">
         Shot {shotNumber} / {totalShots}
       </p>
       <Countdown value={countdownValue} />

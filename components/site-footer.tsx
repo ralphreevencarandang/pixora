@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SocialIcon } from "@/components/social-icons";
-import { CREDIT_LINE, SOCIAL_LINKS } from "@/lib/site-config";
+import { SOCIAL_LINKS } from "@/lib/site-config";
 
 async function CurrentYear() {
   await connection();
@@ -10,17 +10,17 @@ async function CurrentYear() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-paper">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-6 py-5 md:flex-row md:items-center md:justify-between">
+    <footer className="mt-auto border-t border-ink bg-booth-green text-booth-green-ink">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
-          <p className="text-sm font-semibold">
+          <p className="font-display text-xl font-black leading-none tracking-tight">PIXORA</p>
+          <p className="text-sm text-paper">
             Pixora ©{" "}
             <Suspense fallback="…">
               <CurrentYear />
             </Suspense>
             . All rights reserved.
           </p>
-          {/* <p className="text-sm text-muted">{CREDIT_LINE}</p> */}
         </div>
         <ul aria-label="Social links" className="flex items-center gap-1">
           {SOCIAL_LINKS.map((social) => (
@@ -32,7 +32,7 @@ export function SiteFooter() {
                   rel="noopener noreferrer"
                   aria-label={social.name}
                   title={social.name}
-                  className="inline-flex size-11 items-center justify-center rounded-[2px] text-ink transition-colors duration-150 hover:bg-paper-warm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  className="inline-flex size-11 items-center justify-center rounded-[2px] text-paper transition-colors duration-150 hover:bg-paper/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
                 >
                   <SocialIcon name={social.name} />
                 </a>
@@ -41,7 +41,7 @@ export function SiteFooter() {
                   role="img"
                   aria-label={`${social.name} icon placeholder`}
                   title={`${social.name} link not set yet`}
-                  className="inline-flex size-11 items-center justify-center rounded-[2px] text-muted"
+                  className="inline-flex size-11 items-center justify-center rounded-[2px] text-paper/60"
                 >
                   <SocialIcon name={social.name} />
                 </span>

@@ -25,8 +25,8 @@ export function ThemeTabs<T extends string>({
             onClick={() => onSelect(theme)}
             className={`-mb-px h-11 border-b-2 px-0.5 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
               isSelected
-                ? "border-ink text-ink"
-                : "border-transparent text-muted hover:text-ink"
+                ? "border-booth-green text-ink"
+                : "border-transparent text-muted hover:text-booth-green"
             }`}
           >
             {labels[theme]}

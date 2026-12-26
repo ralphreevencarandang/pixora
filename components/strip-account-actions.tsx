@@ -5,12 +5,14 @@ import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
+import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
 type StripAccountActionsProps = {
   isSignedIn: boolean;
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
@@ -21,6 +23,7 @@ export function StripAccountActions({
   shots,
   frameId,
   stickers,
+  textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
@@ -44,6 +47,7 @@ export function StripAccountActions({
         shots={shots}
         frameId={frameId}
         stickers={stickers}
+        textOverlays={textOverlays}
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}
@@ -52,6 +56,7 @@ export function StripAccountActions({
         shots={shots}
         frameId={frameId}
         stickers={stickers}
+        textOverlays={textOverlays}
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}

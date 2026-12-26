@@ -18,12 +18,17 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V2 email switch
 - `nodemailer` + `@types/nodemailer` — sending the "here's your photo" email through personal Gmail SMTP with an App Password (Node.js runtime, env-only secrets).
 
+## Added for V3 OAuth sign-in
+- No new package — uses the existing `@neon/auth` client (`signIn.social`) and Managed Better Auth OAuth providers configured on the Neon branch.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:
 - `navigator.mediaDevices.getUserMedia` — the camera (no install).
 - Canvas API — stitching the 4 shots and drawing frames/stickers (no install).
+- Web Audio API (`AudioContext`) — subtle countdown tick and shutter sounds synthesized in the browser (no audio files, no install).
 - The browser's built-in file download — saving the strip (no install).
+- `navigator.share` + `navigator.canShare` — phone share sheet with the finished PNG file (no install); `navigator.clipboard.writeText` with a textarea fallback copies the Instagram caption.
 
 ## Rules
 - Do not add a UI component library (keep it custom so it does not look generic).

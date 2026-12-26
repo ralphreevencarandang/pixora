@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PrimaryButton } from "@/components/primary-button";
 
 type CameraBlockedNoticeProps = {
@@ -8,8 +9,8 @@ type CameraBlockedNoticeProps = {
 
 export function CameraBlockedNotice({ onRetry, isRetrying = false }: CameraBlockedNoticeProps) {
   return (
-    <div className="flex flex-col items-start gap-4 border border-line bg-paper-warm p-6">
-      <p className="text-lg font-semibold">Camera access is off.</p>
+    <div className="flex flex-col items-start gap-4 border border-line border-l-4 border-l-accent bg-paper-warm p-6">
+      <p className="font-display text-2xl font-black tracking-tight">Camera access is off.</p>
       <p role="alert" className="text-muted">
         We need your camera to run the booth. Allow camera access in your browser, then tap Try
         again.
@@ -18,10 +19,7 @@ export function CameraBlockedNotice({ onRetry, isRetrying = false }: CameraBlock
         <PrimaryButton onClick={onRetry} isLoading={isRetrying} loadingLabel="Trying again…">
           Try again
         </PrimaryButton>
-        <Link
-          href="/"
-          className="inline-flex h-11 items-center px-2 text-sm font-semibold underline underline-offset-4 hover:text-muted"
-        >
+        <Link href="/" className={GHOST_BUTTON_CLASSES}>
           Back to home
         </Link>
       </div>

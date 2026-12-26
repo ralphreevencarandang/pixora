@@ -54,8 +54,8 @@ function ColorRow({ label, value, frameDefault, presets, onChange }: ColorRowPro
                 onClick={() => onChange(preset.value)}
                 className={`flex min-h-11 w-full flex-col items-center gap-1 rounded-[2px] border p-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                   isSelected
-                    ? "border-ink bg-paper-warm"
-                    : "border-muted bg-paper hover:border-ink"
+                    ? "border-ink bg-mint"
+                    : "border-muted bg-paper hover:border-ink hover:bg-paper-warm"
                 }`}
               >
                 <span
@@ -74,7 +74,7 @@ function ColorRow({ label, value, frameDefault, presets, onChange }: ColorRowPro
           );
         })}
       </ul>
-      <label className="flex h-11 items-center justify-between gap-2 rounded-[2px] border border-muted bg-paper px-3 text-sm font-semibold focus-within:border-ink">
+      <label className="flex h-11 items-center justify-between gap-2 rounded-[2px] border border-ink bg-paper px-3 text-sm font-semibold focus-within:bg-paper-warm">
         <span>Custom {label.toLowerCase()}</span>
         <span className="flex items-center gap-2">
           <span className="font-mono text-xs font-normal uppercase text-muted">{inputValue}</span>

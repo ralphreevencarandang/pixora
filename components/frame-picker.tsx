@@ -38,8 +38,8 @@ export function FramePicker({ selectedFrameId, onSelect }: FramePickerProps) {
                 onClick={() => onSelect(frame.id)}
                 className={`flex h-full w-full flex-col items-center gap-2 rounded-[2px] border p-3 text-center transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
                   isSelected
-                    ? "border-ink bg-paper-warm"
-                    : "border-muted bg-paper hover:border-ink"
+                    ? "border-ink bg-mint"
+                    : "border-muted bg-paper hover:border-ink hover:bg-paper-warm"
                 }`}
               >
                 <FramePreview frameId={frame.id} className="size-24" />
