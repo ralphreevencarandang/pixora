@@ -1,9 +1,13 @@
 import { BoothScreen } from "@/components/booth-screen";
 import { PageIntro } from "@/components/page-intro";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Pixora — Booth",
-};
+export const metadata = createPageMetadata({
+  title: "Photo Booth | Pixora",
+  description:
+    "Open the Pixora photo booth and take four quick shots with a 3…2…1 countdown, or snap single shots at your own pace.",
+  path: "/booth",
+});
 
 export default function BoothPage() {
   return (

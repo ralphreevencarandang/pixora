@@ -14,6 +14,12 @@ import { Suspense } from "react";
 import { HeaderProfile } from "@/components/header-profile";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import {
+  getSiteUrl,
+  SITE_DEFAULT_DESCRIPTION,
+  SITE_DEFAULT_TITLE,
+  SITE_NAME,
+} from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({
@@ -65,8 +71,10 @@ const reenie = Reenie_Beanie({
 });
 
 export const metadata: Metadata = {
-  title: "Pixora — Photo booth",
-  description: "A free, fun four-shot photo strip for friends.",
+  metadataBase: new URL(getSiteUrl()),
+  applicationName: SITE_NAME,
+  title: SITE_DEFAULT_TITLE,
+  description: SITE_DEFAULT_DESCRIPTION,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

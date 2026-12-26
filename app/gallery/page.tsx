@@ -9,7 +9,13 @@ import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
+import { createNoIndexMetadata } from "@/lib/seo";
 import { getStorageSignedUrl } from "@/lib/storage";
+
+export const metadata = createNoIndexMetadata({
+  title: "Saved Photos | Pixora",
+  description: "View and download the photo strips saved to your Pixora gallery.",
+});
 
 async function GalleryContent() {
   await connection();
@@ -67,7 +73,7 @@ async function GalleryContent() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photo.url}
-                alt={photo.caption ?? "Saved photo strip"}
+                alt={photo.caption ? `Saved photo strip: ${photo.caption}` : "Saved photo strip"}
                 className="w-full border border-ink bg-paper-warm shadow-[4px_4px_0_var(--cream)]"
               />
               {photo.caption && (

@@ -6,6 +6,13 @@ import { OAuthCallbackHandler } from "@/components/oauth-callback-handler";
 import { PageIntro } from "@/components/page-intro";
 import { getSafeRedirectPath } from "@/lib/auth-validation";
 import { isOAuthProvider, mapOAuthCallbackError } from "@/lib/auth/oauth";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Log In or Sign Up | Pixora",
+  description:
+    "Log in or sign up for Pixora to save photo strips to your gallery and send them by email.",
+});
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;

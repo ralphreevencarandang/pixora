@@ -166,6 +166,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 ## 5. Phase E — SEO & Branded 404 Page
 
 ### Feature 3.14: SEO-Friendly Setup
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Clean search & social-share foundations across public pages:
   - Unique page `<title>` tags, meta descriptions, and canonical URLs.
   - Open Graph / social preview tags + share image.

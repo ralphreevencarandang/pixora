@@ -24,6 +24,9 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V3 frame templates (task 3.13)
 - No new package — curated Google fonts (Playfair Display, UnifrakturMaguntia, Oswald, DM Serif Display, Caveat, Reenie Beanie) are loaded with the existing `next/font/google`; frame artwork is drawn on Canvas with built-in `Path2D` shapes and local JSON templates.
 
+## Added for V3 SEO (task 3.14)
+- No new package — page metadata uses Next's built-in `Metadata` API, the Open Graph / Twitter share image uses Next's built-in `next/og` `ImageResponse`, and `robots.txt` / `sitemap.xml` use the built-in `MetadataRoute` file conventions.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:

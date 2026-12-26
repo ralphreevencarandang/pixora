@@ -342,12 +342,15 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
 
   if (shots === null) {
     return (
-      <div
-        role="status"
-        className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
-      >
-        <Spinner />
-        <p className="text-muted">Loading your shots…</p>
+      <div className="flex flex-1 flex-col gap-8">
+        {intro}
+        <div
+          role="status"
+          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
+        >
+          <Spinner />
+          <p className="text-muted">Loading your shots…</p>
+        </div>
       </div>
     );
   }
