@@ -190,6 +190,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 *(Owner follow-ups recorded after the 3.12 redesign. Header profile name is folded into Feature 3.6; login + register field validation is folded into Feature 3.2.)*
 
 ### Feature 3.16: Delete Saved Photos From the Gallery
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let a signed-in user delete one of their saved strips from the Saved Photos page.
 - **Rules & edge cases:**
   - Put a clear **Delete** action on every saved photo; ask for confirmation before removing it.

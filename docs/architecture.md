@@ -62,6 +62,7 @@ Laptop browser
   │                                             ├─▶ Neon Object Storage (aws-ap-southeast-1) (new photo files only)
   │                                             └─▶ Neon Postgres (who saved it, when)
   ├─ Gallery download ──▶ GET /api/photos/[id]/download ──▶ auth check + storage bytes as PNG attachment
+  ├─ Gallery delete ────▶ DELETE /api/photos/[id] ──▶ auth + own-row check ──▶ Neon Object Storage delete + Neon Postgres row delete
   └─ Email strip ──────▶ POST /api/email ───▶ Nodemailer + Gmail SMTP (PNG attachment) ──▶ friend's inbox
 ```
 
@@ -123,6 +124,11 @@ Manual sign-up and login validation runs in the browser via `lib/auth-validation
 - The share image is generated at build time with Next's built-in `next/og` `ImageResponse` (no extra package): `lib/og-image.tsx` holds the 1200×630 retro-booth artwork, and `app/opengraph-image.tsx` + `app/twitter-image.tsx` expose it. Pages point their `og:image` / `twitter:image` at `/opengraph-image` and `/twitter-image` so child pages keep the image when they define their own Open Graph tags.
 - `app/robots.ts` serves `/robots.txt` (allows `/`, disallows `/api/`, lists the sitemap); `app/sitemap.ts` serves `/sitemap.xml` with the four public pages. Both are static routes.
 - `/edit` renders its `PageIntro` during the loading state so server HTML includes the page's single `<h1>`. Every other page already has one `<h1>` (home hero or `PageIntro`).
+
+### Gallery photo deletion (V3 task 3.16)
+- `DELETE /api/photos/[id]` (`app/api/photos/[id]/route.ts`) requires a signed-in session (401 otherwise), validates the photo id as a UUID (404 otherwise), and looks up the row with `WHERE id = $1 AND user_id = $2` so a user can only touch their own photos (404 for anyone else's id).
+- The route deletes the stored image object from Neon Object Storage first, then deletes the database row with the same own-row condition. If the storage delete fails, it returns 500 and leaves the row in place so the user can retry.
+- `/gallery` renders `GalleryPhotoList` (client) and `GalleryPhotoCard` per photo. Clicking Delete opens an inline `alertdialog` confirmation with Keep photo focused first; Keep photo, Escape, and the Delete trigger return focus cleanly. Confirm shows Deleting… while locked, removes the card from local state on success (no page reload), shows a friendly retry error and keeps the photo on failure, and swaps the grid for the "No photos yet." empty state when the last photo is deleted.
 
 ### Branded 404 page (V3 task 3.15)
 - Root `app/not-found.tsx` is a Server Component rendered inside the root layout, so it automatically gets the shared header, footer, fonts, and retro booth tokens.

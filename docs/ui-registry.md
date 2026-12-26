@@ -12,7 +12,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
 | Reset password | `/reset-password?token=…` | New password + confirm form with Show/Hide toggles; friendly invalid/used/expired link problem card with Request a new link |
-| Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
+| Gallery | `/gallery` | Grid of the user's saved photos, download, delete with inline confirmation, empty state, log out |
 | My Account | `/my-account` | Personal Information, profile picture upload/preview with initials fallback, Change Password form (or managed-by-Google/GitHub note for OAuth-only accounts), friendly logged-out state |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions; header nav is the way back (no page action buttons) |
 | Not found | Any unknown URL | Branded 404 inside the shared header/footer: `404 · Not found` kicker, plain-English message, one primary "Back to the booth" button, real 404 status |
@@ -45,6 +45,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
+| GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
+| GalleryPhotoCard | Gallery | One saved strip: image, caption/date, Download + Delete buttons, inline "Delete this photo?" confirmation with Keep photo / Delete, Deleting… loading state, friendly error |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
 | ForgotPasswordForm | Forgot password | Email field, one "Send reset link" primary button, inline errors (including "No account found with that email"), mint sent notice |
