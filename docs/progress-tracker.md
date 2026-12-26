@@ -182,8 +182,9 @@ Check a box only when the "How I Know It Actually Worked" test is true.
 - [x] 3.17 FAQ page cleanup (remove the "Back to home" and "Open the booth" buttons from `/about`; header nav remains the way back).
   - Test: `/about` shows the FAQ with neither button, and the header nav links still work on laptop and phone.
   - Note: removed both bottom buttons and their unused imports from `app/about/page.tsx`; the intro, FAQ list, header nav, and footer are unchanged. Lint and typecheck pass.
-- [ ] 3.18 Footer cleanup (remove the "Created by ralphreevencarandang" credit line from the footer; keep the PIXORA wordmark, copyright year, and social icons).
+- [x] 3.18 Footer cleanup (remove the "Created by ralphreevencarandang" credit line from the footer; keep the PIXORA wordmark, copyright year, and social icons).
   - Test: footer shows only the PIXORA brand, copyright year, and social icons — no creator credit text.
+  - Note: removed the credit line paragraph from `components/site-footer.tsx` and the unused `CREDIT_LINE` constant from `lib/site-config.ts`; brand, auto-year copyright, and social icons remain.
 
 ## Future (NOT now)
 Phone-first, desktop app, QR code, printing, AI filters.

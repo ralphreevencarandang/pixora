@@ -21,6 +21,3 @@ export const SOCIAL_LINKS: SocialLink[] = [
   { name: "GitHub", href: null },
   { name: "TikTok", href: null },
 ];
-
-/** Replace with your exact preferred credit wording when ready. */
-export const CREDIT_LINE = "Created by ralphreevencarandang";

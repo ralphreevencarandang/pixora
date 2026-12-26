@@ -63,7 +63,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | AccountPanel | My Account | Personal Information grid + sign-in method chips; composes profile picture and password sections |
 | AccountProfilePicture | My Account | File type + 2 MB validation, live blob preview, initials fallback, Save photo primary action, success/error notices |
 | AccountChangePassword | My Account | Current/New/Confirm password fields with Show/Hide, inline errors, success notice, OAuth-only managed-by-provider note |
-| SiteFooter | All screens (layout) | Booth-green footer with auto-year copyright, credit line, four social icons from `lib/site-config.ts` |
+| SiteFooter | All screens (layout) | Booth-green footer with PIXORA wordmark, auto-year copyright, four social icons from `lib/site-config.ts` |
 | SocialIcon | Footer | Clean inline SVG marks for Facebook, Instagram, GitHub, TikTok |
 
 Rule: if a button appears on two screens, it is a shared component. Do not copy-paste it.

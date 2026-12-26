@@ -1,7 +1,7 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SocialIcon } from "@/components/social-icons";
-import { CREDIT_LINE, SOCIAL_LINKS } from "@/lib/site-config";
+import { SOCIAL_LINKS } from "@/lib/site-config";
 
 async function CurrentYear() {
   await connection();
@@ -21,7 +21,6 @@ export function SiteFooter() {
             </Suspense>
             . All rights reserved.
           </p>
-          <p className="font-mono text-xs uppercase tracking-widest text-paper/75">{CREDIT_LINE}</p>
         </div>
         <ul aria-label="Social links" className="flex items-center gap-1">
           {SOCIAL_LINKS.map((social) => (
