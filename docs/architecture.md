@@ -45,6 +45,9 @@ Laptop browser
 ### Booth sounds (V3 task 3.8)
 Countdown ticks and shutter clicks are synthesized in the browser with the Web Audio API (`lib/booth-sound.ts`) — no audio files or external requests. `SoundToggle` above the camera card stores the Sound On / Muted choice in `localStorage` (`pixora.booth-sound-muted`), audio unlocks on the first click/tap or keypress, and muting sets the master gain to 0 and suspends the audio context immediately.
 
+### Photo strip printing animation (V3 task 3.9)
+`/edit` wraps the `PhotoStrip` preview in `StripPrintSlot` (an ink `PRINT` slot bar with `Skip animation`). The paper strip slides down from behind the slot lip using a CSS `transform` on the preview wrapper only; download, gallery save, and email still render their own 600×1664 canvas through `renderStrip`, so the exported PNG is never clipped or resized. While printing, `EditScreen`/`StripEditor` hide the page intro, Download/account actions, helper text, and all pickers so the strip is the only focus. When printing ends (animation end, Skip click, or a 3s fallback), the same preview canvas node glides into its left column via a FLIP transform while the surrounding UI reveals with staggered `edit-reveal` animations. Under `prefers-reduced-motion`, the slide, glide, and reveal are all skipped and the full editor appears immediately.
+
 ### Login path (gallery / email)
 ```
 Laptop browser

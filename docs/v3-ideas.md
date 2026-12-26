@@ -116,11 +116,13 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Countdown ticks play on each number, shutter click plays on capture, Mute silences both immediately, and refreshing remembers my Mute setting.
 
 ### Feature 3.9: Photo Strip Printing Animation
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** After finishing a strip, play a smooth **strip-dispensing animation** (like a photo strip sliding downward out of a physical photobooth slot).
 - **Watch-outs for the AI agent:**
   - Respect `prefers-reduced-motion` (skip/simplify animation when enabled).
-  - Keep it short (~1–2 seconds) and skippable so Save/Download/Share never feel trapped.
+  - Keep it short and skippable so Save/Download/Share never feel trapped (owner-tuned slide length: 2.4 seconds, slowed from the original 1–2s range).
   - Animation is strictly visual on screen — NEVER distort or clip the exported PNG file.
+- **Implemented (2026-12-26):** `StripPrintSlot` on `/edit` adds an ink `PRINT` slot bar and `Skip animation` control. While printing, the Edit screen shows only the centered strip sliding down from the slot, then reveals the page intro, left actions, and picker sections with a 420ms staggered fade-up while the preview glides into its left column; `prefers-reduced-motion` shows the full editor immediately. The preview canvas is untouched, so downloads/saves stay 600×1664.
 - **How I know it worked:**
   - Completing a strip slides it smoothly out of a slot; downloaded image stays crisp and full-size; reduced-motion setting disables the slide smoothly.
 

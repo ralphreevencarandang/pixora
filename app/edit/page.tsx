@@ -8,20 +8,25 @@ export const metadata = {
   title: "Pixora — Edit",
 };
 
+function EditPageIntro() {
+  return (
+    <PageIntro
+      kicker="The edit desk"
+      title="Dress up your strip."
+      description="Pick a frame, colors, a filter, and stickers, then make it yours. Everything stays on this laptop until you choose to save or email it."
+    />
+  );
+}
+
 async function EditContent() {
   await connection();
   const { data: session } = await auth.getSession();
-  return <EditScreen isSignedIn={Boolean(session?.user)} />;
+  return <EditScreen isSignedIn={Boolean(session?.user)} intro={<EditPageIntro />} />;
 }
 
 export default function EditPage() {
   return (
     <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-6 py-10 sm:py-12">
-      <PageIntro
-        kicker="The edit desk"
-        title="Dress up your strip."
-        description="Pick a frame, colors, a filter, and stickers, then make it yours. Everything stays on this laptop until you choose to save or email it."
-      />
       <Suspense
         fallback={
           <p className="font-mono text-xs uppercase tracking-widest text-muted">Loading your strip…</p>

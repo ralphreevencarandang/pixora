@@ -27,6 +27,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | CameraView | Booth | Live preview + countdown overlay |
 | CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, instant 1-shot shutter/Spacebar, stream cleanup and ended-track retry |
 | PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard sticker placement; PNG snapshot used for download, gallery, and email |
+| StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | FramePicker | Edit | Themed frames with live detail previews |
 | FramePreview | Edit | Square zoomed preview of a frame's border and paper |
