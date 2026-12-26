@@ -135,5 +135,12 @@ Manual sign-up and login validation runs in the browser via `lib/auth-validation
 - It reuses `PageIntro` for the mono kicker, the single `<h1>` ("We couldn't find that page."), and the friendly explanation, and uses `PRIMARY_BUTTON_CLASSES` for the one primary action ("Back to the booth" → `/booth`). No client components are imported by the 404 page.
 - Unmatched URLs and nested unknown paths return a real HTTP 404 status; Next.js automatically injects `<meta name="robots" content="noindex">` for 404 responses.
 
+### Brand icons / favicon (V3 follow-up 3.19)
+- `app/favicon.ico` is a multi-size 16/32/48 ICO (PNG-encoded entries) built from the owner's `pixora v2 icon.jpeg` retro instant-camera artwork. It replaced the default Next.js favicon.
+- `app/icon.png` (512×512) and `app/apple-icon.png` (180×180) sit beside it for modern browsers/Android and iPhone/iPad home screens.
+- Background removal (owner follow-up 2026-12-27): the source's cream rounded tile and white corners were flood-filled to transparency from a 2048px master, with luminance-based alpha on the camera silhouette and ink-colored transparent pixels to avoid light halos on dark browser tabs. The enclosed cream pill stays opaque because it is sealed inside the dark camera body. `app/favicon.ico` and `app/icon.png` are transparent; `app/apple-icon.png` stays opaque full-bleed cream (`#F9F6F1`) because iOS composites transparent home-screen icons onto black.
+- Next.js app icon file conventions auto-detect all three files, so `metadata.icons` in `lib/seo.ts` and layout code are unchanged. The generated `<head>` includes `<link rel="icon" href="/favicon.ico?…">`, `<link rel="icon" href="/icon.png?…">`, and `<link rel="apple-touch-icon" href="/apple-icon.png?…">`.
+- Icons were resized with Windows' built-in System.Drawing (no new package); the source JPEG stays outside the repo. To swap the icon later, replace these same three files in `app/`.
+
 ## Realtime
 No Realtime feature is planned for Version 1 (live rooms and multi-person parties are non-goals). If live updates are ever needed later, the simplest alternative is polling (refresh on an interval or when the user acts) — no extra service required.

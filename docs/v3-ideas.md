@@ -217,6 +217,16 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 - **How I know it worked:**
   - Footer shows only the PIXORA brand, copyright year, and social icons — zero creator credit text.
 
+### Feature 3.19: Website Favicon Update
+- **Status:** DONE — built 2026-12-26; transparent-background follow-up 2026-12-27, owner-tested 2026-12-27 (see `docs/progress-tracker.md`).
+- **Goal:** Replace the default Next.js favicon with the owner's retro instant-camera icon (`pixora v2 icon.jpeg`) for browser tabs, bookmarks, and phone home screens.
+- **Rules & edge cases:**
+  - Keep the full camera artwork uncropped (dark camera body, vermilion front, cream pill button).
+  - Remove the white/cream tile background so the camera floats on transparency (owner follow-up 2026-12-27); keep `apple-icon.png` opaque full-bleed cream because iOS fills transparent home-screen icons with black.
+  - No code changes and no new packages — use the Next.js app icon file conventions (`favicon.ico`, `icon.png`, `apple-icon.png`).
+- **How I know it worked:**
+  - The browser tab shows the new retro camera icon with no white square behind it, and `/favicon.ico`, `/icon.png`, and `/apple-icon.png` all return 200.
+
 ---
 
 ## 6. Decisions Recorded (V3) — Answered 2026-12-25
