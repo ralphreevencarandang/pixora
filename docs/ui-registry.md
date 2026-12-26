@@ -46,7 +46,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
-| GalleryPhotoCard | Gallery | One saved strip: image, caption/date, Download + Delete buttons, inline "Delete this photo?" confirmation with Keep photo / Delete, Deleting… loading state, friendly error |
+| GalleryPhotoCard | Gallery | One saved strip: image, caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
+| DeletePhotoModal | Gallery | Portal centered modal over a dim ink backdrop: "Delete this photo?" with Keep photo (focused first) and Delete buttons, focus trap, Escape/backdrop close, scroll lock, Deleting… loading state, friendly error inside the modal |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
 | ForgotPasswordForm | Forgot password | Email field, one "Send reset link" primary button, inline errors (including "No account found with that email"), mint sent notice |

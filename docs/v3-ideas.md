@@ -193,7 +193,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 - **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let a signed-in user delete one of their saved strips from the Saved Photos page.
 - **Rules & edge cases:**
-  - Put a clear **Delete** action on every saved photo; ask for confirmation before removing it.
+  - Put a clear **Delete** action on every saved photo; ask for confirmation in a centered modal before removing it (owner follow-up 2026-12-26).
   - Use an auth-checked API route that deletes only the signed-in user's own photo row and stored image.
   - Show loading, error, and success states; remove the photo from the grid without a full page reload; show the friendly empty state after the last photo is deleted.
 - **How I know it worked:**
