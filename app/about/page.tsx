@@ -1,8 +1,12 @@
 import { PageIntro } from "@/components/page-intro";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Pixora — About & FAQ",
-};
+export const metadata = createPageMetadata({
+  title: "About & FAQ | Pixora",
+  description:
+    "What Pixora is, how the free photo booth works, where your photos go, and answers to common questions.",
+  path: "/about",
+});
 
 const FAQ_ITEMS = [
   {

@@ -3,6 +3,14 @@ import { BoothPoster } from "@/components/booth-poster";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata({
+  title: "Pixora — Free Online Photo Booth",
+  description:
+    "Take four fun shots in a retro mall photo booth, dress the strip with frames, filters and stickers, then download it free. No login needed.",
+  path: "/",
+});
 
 const BOOTH_FACTS = [
   "4 shots per strip",

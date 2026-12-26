@@ -3,10 +3,14 @@ import { Suspense } from "react";
 import { EditScreen } from "@/components/edit-screen";
 import { PageIntro } from "@/components/page-intro";
 import { auth } from "@/lib/auth/server";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata = {
-  title: "Pixora — Edit",
-};
+export const metadata = createPageMetadata({
+  title: "Edit Your Photo Strip | Pixora",
+  description:
+    "Pick a frame, swap colors, add a photo filter, stickers and text to your Pixora strip, then download or share it.",
+  path: "/edit",
+});
 
 function EditPageIntro() {
   return (

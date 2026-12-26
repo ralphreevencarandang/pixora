@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "id": "daily-us",
+      "name": "The Daily Us",
+      "category": "newspaper",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#EAE4D3",
+        "border": "#2A2622",
+        "ink": "#2A2622",
+        "accent": "#8B2E2E",
+        "paper": "#F7F1E3"
+      },
+      "background": {
+        "baseColor": "#EAE4D3",
+        "artStyle": "daily-us",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#2A2622", "#EAE4D3"],
+        "width": 0.018,
+        "inset": 0.016
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.055, "y": 0.152, "width": 0.665, "height": 0.155, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#2A2622" } },
+        { "id": "shot-2", "x": 0.055, "y": 0.325, "width": 0.665, "height": 0.155, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#2A2622" } },
+        { "id": "shot-3", "x": 0.055, "y": 0.498, "width": 0.665, "height": 0.155, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#2A2622" } },
+        { "id": "shot-4", "x": 0.055, "y": 0.671, "width": 0.665, "height": 0.155, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#2A2622" } }
+      ],
+      "foregroundOverlay": { "artStyle": "none" },
+      "dateFormat": "upper",
+      "defaultCustomText": "VOL. 01 · OUR EDITION",
+      "textLayers": [
+        { "id": "masthead", "text": "The Daily Us", "font": "blackletter", "weight": 400, "x": 0.5, "y": 0.05, "size": 58, "color": "#2A2622", "align": "center", "maxWidth": 0.92 },
+        { "id": "headline", "text": "LOCAL COUPLE STILL IN LOVE", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.107, "size": 24, "color": "#2A2622", "align": "center", "letterSpacing": 0.02, "maxWidth": 0.9 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 600, "x": 0.06, "y": 0.136, "size": 10, "color": "#2A2622", "align": "left", "letterSpacing": 0.08 },
+        { "id": "custom", "role": "custom", "text": "VOL. 01 · OUR EDITION", "font": "inter-tight", "weight": 600, "x": 0.94, "y": 0.136, "size": 10, "color": "#2A2622", "align": "right", "letterSpacing": 0.08 },
+        { "id": "side-1-heading", "text": "THE KISS CAM", "font": "oswald", "weight": 700, "x": 0.745, "y": 0.19, "size": 13, "color": "#2A2622", "align": "left" },
+        { "id": "side-1-copy", "text": "The booth opened\nat noon. Two\nfriends stepped\nin, laughed at\nthe countdown,\nand left with a\nstrip worth\nkeeping.", "font": "inter", "weight": 500, "x": 0.745, "y": 0.285, "size": 8.5, "color": "#4A443B", "align": "left", "lineHeight": 1.35, "maxWidth": 0.225 },
+        { "id": "side-2-heading", "text": "INSIDE THE BOOTH", "font": "oswald", "weight": 700, "x": 0.745, "y": 0.52, "size": 13, "color": "#2A2622", "align": "left" },
+        { "id": "side-2-copy", "text": "Four quick cuts.\nOne silly face.\nA little flash.\nThe paper slides\nout and the\nwhole room\nleans in to\nsee it.", "font": "inter", "weight": 500, "x": 0.745, "y": 0.62, "size": 8.5, "color": "#4A443B", "align": "left", "lineHeight": 1.35, "maxWidth": 0.225 },
+        { "id": "footer", "text": "PIXORA PRESS · FOUR CUTS · ONE STRIP", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.963, "size": 9, "color": "#2A2622", "align": "center", "letterSpacing": 0.14 }
+      ]
+    },
+    {
+      "id": "daily-crush",
+      "name": "The Daily Crush",
+      "category": "newspaper",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#F4F1EA",
+        "border": "#D92323",
+        "ink": "#1A1A1A",
+        "accent": "#D92323",
+        "paper": "#FFFDF8"
+      },
+      "background": {
+        "baseColor": "#F4F1EA",
+        "artStyle": "daily-crush",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#D92323", "#F4F1EA"],
+        "width": 0.02,
+        "inset": 0.015
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.07, "y": 0.165, "width": 0.84, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#1A1A1A" } },
+        { "id": "shot-2", "x": 0.07, "y": 0.33, "width": 0.84, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#1A1A1A" } },
+        { "id": "shot-3", "x": 0.07, "y": 0.495, "width": 0.84, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#1A1A1A" } },
+        { "id": "shot-4", "x": 0.07, "y": 0.66, "width": 0.84, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#1A1A1A" } }
+      ],
+      "foregroundOverlay": { "artStyle": "none" },
+      "dateFormat": "dots",
+      "defaultCustomText": "SPECIAL EDITION · FOUR CUTS",
+      "textLayers": [
+        { "id": "masthead", "text": "THE DAILY CRUSH", "font": "oswald", "weight": 800, "x": 0.5, "y": 0.062, "size": 42, "color": "#FFFFFF", "align": "center", "letterSpacing": 0.03, "maxWidth": 0.9 },
+        { "id": "headline", "text": "TWO HEARTS, ONE STORY", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.128, "size": 26, "color": "#1A1A1A", "align": "center", "maxWidth": 0.9 },
+        { "id": "pull-quote", "text": "“We came for one strip and left with a whole story.”", "font": "playfair", "weight": 600, "x": 0.5, "y": 0.845, "size": 17, "color": "#D92323", "align": "center", "maxWidth": 0.88 },
+        { "id": "callout-title", "text": "LOVE HOROSCOPE", "font": "oswald", "weight": 700, "x": 0.085, "y": 0.9, "size": 13, "color": "#FFFFFF", "align": "left" },
+        { "id": "callout-copy", "text": "Today: say cheese\nand mean it.", "font": "inter", "weight": 600, "x": 0.085, "y": 0.936, "size": 9.5, "color": "#FFFFFF", "align": "left", "lineHeight": 1.3 },
+        { "id": "date", "role": "date", "text": "DEC 26 · 2026", "font": "inter-tight", "weight": 700, "x": 0.52, "y": 0.898, "size": 9.5, "color": "#1A1A1A", "align": "left", "letterSpacing": 0.08 },
+        { "id": "custom", "role": "custom", "text": "SPECIAL EDITION · FOUR CUTS", "font": "inter-tight", "weight": 600, "x": 0.52, "y": 0.937, "size": 9, "color": "#1A1A1A", "align": "left", "letterSpacing": 0.06, "maxWidth": 0.42 }
+      ]
+    },
+    {
+      "id": "angie-times",
+      "name": "The Angie Times",
+      "category": "newspaper",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#FAF9F5",
+        "border": "#222222",
+        "ink": "#1F1F1F",
+        "accent": "#8A3B3B",
+        "paper": "#FFFFFF"
+      },
+      "background": {
+        "baseColor": "#FAF9F5",
+        "artStyle": "angie-times",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#1F1F1F", "#FAF9F5"],
+        "width": 0.016,
+        "inset": 0.015
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.31, "y": 0.155, "width": 0.65, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 3, "inset": 2, "color": "#1F1F1F" } },
+        { "id": "shot-2", "x": 0.31, "y": 0.322, "width": 0.65, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 3, "inset": 2, "color": "#1F1F1F" } },
+        { "id": "shot-3", "x": 0.31, "y": 0.489, "width": 0.65, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 3, "inset": 2, "color": "#1F1F1F" } },
+        { "id": "shot-4", "x": 0.31, "y": 0.656, "width": 0.65, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 3, "inset": 2, "color": "#1F1F1F" } }
+      ],
+      "foregroundOverlay": { "artStyle": "none" },
+      "dateFormat": "long",
+      "defaultCustomText": "WEEKEND EDITION · VOL. 12",
+      "textLayers": [
+        { "id": "masthead", "text": "The Angie Times", "font": "playfair", "weight": 700, "x": 0.5, "y": 0.048, "size": 46, "color": "#1F1F1F", "align": "center", "maxWidth": 0.92 },
+        { "id": "subtitle", "text": "Weekend Edition", "font": "playfair", "weight": 400, "x": 0.5, "y": 0.083, "size": 14, "color": "#6B6B6B", "align": "center" },
+        { "id": "headline", "text": "A WEEKEND WELL SPENT", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.116, "size": 20, "color": "#1F1F1F", "align": "center", "letterSpacing": 0.04 },
+        { "id": "coupon", "text": "COUPON\nGood for one\nextra silly face.", "font": "inter-tight", "weight": 700, "x": 0.155, "y": 0.235, "size": 10, "color": "#1F1F1F", "align": "center", "lineHeight": 1.35, "maxWidth": 0.2 },
+        { "id": "crossword-label", "text": "MINI CROSSWORD", "font": "inter-tight", "weight": 800, "x": 0.155, "y": 0.375, "size": 9, "color": "#1F1F1F", "align": "center", "letterSpacing": 0.1 },
+        { "id": "crossword-clues", "text": "ACROSS\n4. Best friends\n7. Say cheese", "font": "inter", "weight": 500, "x": 0.155, "y": 0.68, "size": 8, "color": "#4A4A4A", "align": "center", "lineHeight": 1.4, "maxWidth": 0.21 },
+        { "id": "article-1-heading", "text": "THE BOOTH REPORT", "font": "oswald", "weight": 700, "x": 0.055, "y": 0.842, "size": 10.5, "color": "#1F1F1F", "align": "left" },
+        { "id": "article-1-copy", "text": "Four frames, one\npage. The strip\nis printed and\nthe stories write\nthemselves.", "font": "inter", "weight": 500, "x": 0.055, "y": 0.882, "size": 7.5, "color": "#4A4A4A", "align": "left", "lineHeight": 1.35, "maxWidth": 0.26 },
+        { "id": "article-2-heading", "text": "STYLE DESK", "font": "oswald", "weight": 700, "x": 0.36, "y": 0.842, "size": 10.5, "color": "#1F1F1F", "align": "left" },
+        { "id": "article-2-copy", "text": "Retro frames,\nsoft paper, and\na little flash.\nEverything old\nfeels new again.", "font": "inter", "weight": 500, "x": 0.36, "y": 0.882, "size": 7.5, "color": "#4A4A4A", "align": "left", "lineHeight": 1.35, "maxWidth": 0.26 },
+        { "id": "article-3-heading", "text": "SOCIAL PAGE", "font": "oswald", "weight": 700, "x": 0.665, "y": 0.842, "size": 10.5, "color": "#1F1F1F", "align": "left" },
+        { "id": "article-3-copy", "text": "Share the strip,\nkeep the memory,\nand come back\nfor another\nround of four.", "font": "inter", "weight": 500, "x": 0.665, "y": 0.882, "size": 7.5, "color": "#4A4A4A", "align": "left", "lineHeight": 1.35, "maxWidth": 0.26 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 600, "x": 0.055, "y": 0.972, "size": 9, "color": "#1F1F1F", "align": "left", "letterSpacing": 0.08 },
+        { "id": "custom", "role": "custom", "text": "WEEKEND EDITION · VOL. 12", "font": "inter-tight", "weight": 600, "x": 0.945, "y": 0.972, "size": 9, "color": "#1F1F1F", "align": "right", "letterSpacing": 0.06, "maxWidth": 0.35 }
+      ]
+    },
+    {
+      "id": "north-pole-post",
+      "name": "The North Pole Post",
+      "category": "newspaper",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#EFEAD8",
+        "border": "#A62B2B",
+        "ink": "#26211B",
+        "accent": "#1E5B46",
+        "paper": "#F8F2E4"
+      },
+      "background": {
+        "baseColor": "#EFEAD8",
+        "artStyle": "north-pole-post",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#A62B2B", "#EFEAD8"],
+        "width": 0.022,
+        "inset": 0.018
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.12, "y": 0.17, "width": 0.76, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#A62B2B" } },
+        { "id": "shot-2", "x": 0.12, "y": 0.335, "width": 0.76, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#A62B2B" } },
+        { "id": "shot-3", "x": 0.12, "y": 0.5, "width": 0.76, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#A62B2B" } },
+        { "id": "shot-4", "x": 0.12, "y": 0.665, "width": 0.76, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#A62B2B" } }
+      ],
+      "foregroundOverlay": { "artStyle": "none" },
+      "dateFormat": "upper",
+      "defaultCustomText": "HOLIDAY EDITION · FOUR CUTS",
+      "textLayers": [
+        { "id": "masthead", "text": "The North Pole Post", "font": "blackletter", "weight": 400, "x": 0.5, "y": 0.047, "size": 44, "color": "#A62B2B", "align": "center", "maxWidth": 0.9 },
+        { "id": "headline", "text": "BOTH ON THE NICE LIST", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.103, "size": 25, "color": "#26211B", "align": "center", "letterSpacing": 0.03 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 600, "x": 0.12, "y": 0.143, "size": 9, "color": "#26211B", "align": "left", "letterSpacing": 0.08 },
+        { "id": "custom", "role": "custom", "text": "HOLIDAY EDITION · FOUR CUTS", "font": "inter-tight", "weight": 600, "x": 0.88, "y": 0.143, "size": 9, "color": "#26211B", "align": "right", "letterSpacing": 0.06, "maxWidth": 0.35 },
+        { "id": "article-1-heading", "text": "SANTA SPOTTED AT THE MALL", "font": "oswald", "weight": 700, "x": 0.055, "y": 0.845, "size": 10, "color": "#26211B", "align": "left" },
+        { "id": "article-1-copy", "text": "Witnesses say he\nwas handing out\ncandy canes and\nasking for one\nmore photo.", "font": "inter", "weight": 500, "x": 0.055, "y": 0.872, "size": 7.5, "color": "#4A443B", "align": "left", "lineHeight": 1.35, "maxWidth": 0.27 },
+        { "id": "article-2-heading", "text": "REINDEER TRAINING CAMP", "font": "oswald", "weight": 700, "x": 0.365, "y": 0.845, "size": 10, "color": "#26211B", "align": "left" },
+        { "id": "article-2-copy", "text": "Practice flights\nare underway.\nThe sleigh bell\nchoir sounds\nready for the\nbig night.", "font": "inter", "weight": 500, "x": 0.365, "y": 0.872, "size": 7.5, "color": "#4A443B", "align": "left", "lineHeight": 1.35, "maxWidth": 0.27 },
+        { "id": "wishlist-title", "text": "WISH LIST", "font": "oswald", "weight": 700, "x": 0.812, "y": 0.866, "size": 11, "color": "#1E5B46", "align": "center", "letterSpacing": 0.06 },
+        { "id": "wishlist-copy", "text": "1. New mittens\n2. Hot cocoa\n3. One more strip", "font": "inter", "weight": 500, "x": 0.812, "y": 0.92, "size": 7.8, "color": "#26211B", "align": "center", "lineHeight": 1.4, "maxWidth": 0.22 }
+      ]
+    },
+    {
+      "id": "denim-stars",
+      "name": "Denim Stars",
+      "category": "patterns",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#1B2A49",
+        "border": "#C7D6EA",
+        "ink": "#E9EEF6",
+        "accent": "#8FA8CC",
+        "paper": "#F4F1EA"
+      },
+      "background": {
+        "baseColor": "#1B2A49",
+        "artStyle": "denim-stars",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "stitch",
+        "colors": ["#C7D6EA", "#1B2A49"],
+        "width": 0.024,
+        "inset": 0.03
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.165, "y": 0.155, "width": 0.67, "height": 0.15, "rotation": -1.2, "clipShape": "arch", "innerBorder": { "width": 4, "inset": 3, "color": "#C7D6EA" }, "shadow": true },
+        { "id": "shot-2", "x": 0.165, "y": 0.322, "width": 0.67, "height": 0.15, "rotation": 1.2, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 3, "color": "#C7D6EA" }, "shadow": true },
+        { "id": "shot-3", "x": 0.165, "y": 0.489, "width": 0.67, "height": 0.15, "rotation": -1, "clipShape": "scalloped", "innerBorder": { "width": 4, "inset": 3, "color": "#C7D6EA" }, "shadow": true },
+        { "id": "shot-4", "x": 0.165, "y": 0.656, "width": 0.67, "height": 0.15, "rotation": 1, "clipShape": "arch", "innerBorder": { "width": 4, "inset": 3, "color": "#C7D6EA" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "denim-stars" },
+      "dateFormat": "dots",
+      "defaultCustomText": "STITCHED WITH LOVE",
+      "textLayers": [
+        { "id": "title", "text": "DENIM & DAYDREAMS", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.072, "size": 32, "color": "#E9EEF6", "align": "center", "letterSpacing": 0.05, "maxWidth": 0.9 },
+        { "id": "subtitle", "text": "Y2K EDIT · FOUR CUTS", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.112, "size": 10, "color": "#C7D6EA", "align": "center", "letterSpacing": 0.14 },
+        { "id": "date", "role": "date", "text": "DEC 26 · 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.855, "size": 13, "color": "#E9EEF6", "align": "center", "letterSpacing": 0.12 },
+        { "id": "custom", "role": "custom", "text": "STITCHED WITH LOVE", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.895, "size": 10.5, "color": "#C7D6EA", "align": "center", "letterSpacing": 0.1 },
+        { "id": "footer", "text": "PIXORA · EST. 2026", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.95, "size": 8.5, "color": "#C7D6EA", "align": "center", "letterSpacing": 0.12 }
+      ]
+    },
+    {
+      "id": "painterly-meadow",
+      "name": "Painterly Meadow",
+      "category": "patterns",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#CFE6F2",
+        "border": "#7A8F74",
+        "ink": "#34483A",
+        "accent": "#FFFFFF",
+        "paper": "#FFFDF7"
+      },
+      "background": {
+        "baseColor": "#CFE6F2",
+        "artStyle": "painterly-meadow",
+        "texture": "grain"
+      },
+      "border": { "kind": "none" },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.185, "y": 0.165, "width": 0.63, "height": 0.15, "clipShape": "arch", "innerBorder": { "width": 6, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-2", "x": 0.185, "y": 0.33, "width": 0.63, "height": 0.15, "clipShape": "oval", "innerBorder": { "width": 6, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-3", "x": 0.185, "y": 0.495, "width": 0.63, "height": 0.15, "clipShape": "scalloped", "innerBorder": { "width": 6, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-4", "x": 0.185, "y": 0.66, "width": 0.63, "height": 0.15, "clipShape": "oval", "innerBorder": { "width": 6, "inset": 3, "color": "#FFFDF7" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "painterly-meadow" },
+      "dateFormat": "dots",
+      "defaultCustomText": "FIELD NOTES · NO. 04",
+      "textLayers": [
+        { "id": "title", "text": "TULIP SEASON", "font": "playfair", "weight": 700, "x": 0.5, "y": 0.058, "size": 32, "color": "#34483A", "align": "center", "letterSpacing": 0.07 },
+        { "id": "subtitle", "text": "A SOFT DAY IN THE FIELD", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.1, "size": 9.5, "color": "#34483A", "align": "center", "letterSpacing": 0.15 },
+        { "id": "date", "role": "date", "text": "DEC 26 · 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.928, "size": 10, "color": "#34483A", "align": "center", "letterSpacing": 0.12 },
+        { "id": "custom", "role": "custom", "text": "FIELD NOTES · NO. 04", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.954, "size": 9, "color": "#34483A", "align": "center", "letterSpacing": 0.1 }
+      ]
+    },
+    {
+      "id": "watercolor-checker",
+      "name": "Watercolor Checker",
+      "category": "patterns",
+      "canvasAspect": "strip",
+      "recolorable": true,
+      "colors": {
+        "background": "#DCE8EF",
+        "border": "#7F96A6",
+        "ink": "#2C3A42",
+        "accent": "#FAF6EA",
+        "paper": "#FFFFFF"
+      },
+      "background": {
+        "baseColor": "#DCE8EF",
+        "secondaryColor": "#FAF6EA",
+        "artStyle": "watercolor-checker",
+        "texture": "none"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#7F96A6", "#FAF6EA"],
+        "width": 0.02,
+        "inset": 0.02
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.16, "y": 0.155, "width": 0.68, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "useBorderColor": true }, "shadow": true },
+        { "id": "shot-2", "x": 0.16, "y": 0.322, "width": 0.68, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "useBorderColor": true }, "shadow": true },
+        { "id": "shot-3", "x": 0.16, "y": 0.489, "width": 0.68, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "useBorderColor": true }, "shadow": true },
+        { "id": "shot-4", "x": 0.16, "y": 0.656, "width": 0.68, "height": 0.15, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "useBorderColor": true }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "none" },
+      "dateFormat": "upper",
+      "defaultCustomText": "SOFT CHECK · FOUR CUTS",
+      "textLayers": [
+        { "id": "title", "text": "SOFT CHECK", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.06, "size": 30, "color": "#2C3A42", "align": "center", "letterSpacing": 0.1, "autoContrast": true },
+        { "id": "subtitle", "text": "A LITTLE WATERCOLOR MOOD", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.1, "size": 9.5, "color": "#2C3A42", "align": "center", "letterSpacing": 0.14, "autoContrast": true },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.885, "size": 11, "color": "#2C3A42", "align": "center", "letterSpacing": 0.1, "autoContrast": true },
+        { "id": "custom", "role": "custom", "text": "SOFT CHECK · FOUR CUTS", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.92, "size": 10, "color": "#2C3A42", "align": "center", "letterSpacing": 0.08, "autoContrast": true },
+        { "id": "footer", "text": "PIXORA", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.956, "size": 8.5, "color": "#2C3A42", "align": "center", "letterSpacing": 0.2, "autoContrast": true }
+      ]
+    },
+    {
+      "id": "craft-paper",
+      "name": "Craft Paper Scrapbook",
+      "category": "scrapbook",
+      "canvasAspect": "strip",
+      "recolorable": true,
+      "colors": {
+        "background": "#C9A97C",
+        "border": "#6B4F3A",
+        "ink": "#3B2A1E",
+        "accent": "#E7A6B5",
+        "paper": "#FFFDF7"
+      },
+      "background": {
+        "baseColor": "#C9A97C",
+        "artStyle": "craft-paper",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "text",
+        "text": "OUR LITTLE MOMENTS",
+        "font": "caveat",
+        "size": 22,
+        "inset": 0.032,
+        "color": "#6B4F3A"
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.13, "y": 0.115, "width": 0.74, "height": 0.155, "rotation": -2, "clipShape": "rect", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-2", "x": 0.13, "y": 0.3, "width": 0.74, "height": 0.155, "rotation": 1.5, "clipShape": "rect", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-3", "x": 0.13, "y": 0.485, "width": 0.74, "height": 0.155, "rotation": -1.4, "clipShape": "rect", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF7" }, "shadow": true },
+        { "id": "shot-4", "x": 0.13, "y": 0.67, "width": 0.74, "height": 0.155, "rotation": 2, "clipShape": "rect", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF7" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "washi-tape" },
+      "dateFormat": "long",
+      "defaultCustomText": "OUR LITTLE MOMENTS",
+      "textLayers": [
+        { "id": "title", "text": "the good times", "font": "caveat", "weight": 700, "x": 0.5, "y": 0.062, "size": 42, "color": "#3B2A1E", "align": "center", "autoContrast": true, "maxWidth": 0.7 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.935, "size": 11, "color": "#3B2A1E", "align": "center", "letterSpacing": 0.1, "autoContrast": true },
+        { "id": "footer", "text": "SCRAPBOOK · PIXORA", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.965, "size": 8, "color": "#3B2A1E", "align": "center", "letterSpacing": 0.16, "autoContrast": true }
+      ]
+    },
+    {
+      "id": "pink-envelope",
+      "name": "Pink Envelope",
+      "category": "scrapbook",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#F6D9DE",
+        "border": "#E3A1B0",
+        "ink": "#5A2A33",
+        "accent": "#D93A2B",
+        "paper": "#FFF7F2"
+      },
+      "background": {
+        "baseColor": "#F6D9DE",
+        "artStyle": "pink-envelope",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "gingham",
+        "colors": ["#E3A1B0", "#FFF7F2"],
+        "width": 0.018
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.16, "y": 0.18, "width": 0.68, "height": 0.15, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FFF7F2" }, "shadow": true },
+        { "id": "shot-2", "x": 0.3, "y": 0.35, "width": 0.4, "height": 0.15, "clipShape": "heart", "innerBorder": { "width": 5, "inset": 3, "color": "#FFF7F2" }, "shadow": true },
+        { "id": "shot-3", "x": 0.16, "y": 0.52, "width": 0.68, "height": 0.15, "clipShape": "scalloped", "innerBorder": { "width": 5, "inset": 3, "color": "#FFF7F2" }, "shadow": true },
+        { "id": "shot-4", "x": 0.16, "y": 0.69, "width": 0.68, "height": 0.15, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FFF7F2" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "pink-envelope" },
+      "dateFormat": "dots",
+      "defaultCustomText": "SEALED WITH LOVE",
+      "textLayers": [
+        { "id": "title", "text": "sealed with a kiss", "font": "caveat", "weight": 700, "x": 0.5, "y": 0.128, "size": 32, "color": "#5A2A33", "align": "center", "maxWidth": 0.8 },
+        { "id": "custom", "role": "custom", "text": "SEALED WITH LOVE", "font": "caveat", "weight": 700, "x": 0.5, "y": 0.9, "size": 24, "color": "#C94B59", "align": "center", "maxWidth": 0.8 },
+        { "id": "date", "role": "date", "text": "DEC 26 · 2026", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.94, "size": 9.5, "color": "#5A2A33", "align": "center", "letterSpacing": 0.12 },
+        { "id": "footer", "text": "PIXORA · XOXO", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.968, "size": 8, "color": "#5A2A33", "align": "center", "letterSpacing": 0.16 }
+      ]
+    },
+    {
+      "id": "snowy-village",
+      "name": "Snowy Village",
+      "category": "christmas",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#F3EFE4",
+        "border": "#5B7C6E",
+        "ink": "#2E3A36",
+        "accent": "#B45A4A",
+        "paper": "#FFFDF8"
+      },
+      "background": {
+        "baseColor": "#F3EFE4",
+        "artStyle": "snowy-village",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "dots",
+        "colors": ["#FFFFFF", "#5B7C6E"],
+        "width": 0.026
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.16, "y": 0.155, "width": 0.68, "height": 0.15, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF8" }, "shadow": true },
+        { "id": "shot-2", "x": 0.16, "y": 0.322, "width": 0.68, "height": 0.15, "clipShape": "scalloped", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF8" }, "shadow": true },
+        { "id": "shot-3", "x": 0.16, "y": 0.489, "width": 0.68, "height": 0.15, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF8" }, "shadow": true },
+        { "id": "shot-4", "x": 0.16, "y": 0.656, "width": 0.68, "height": 0.15, "clipShape": "scalloped", "innerBorder": { "width": 5, "inset": 3, "color": "#FFFDF8" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "snowy-village" },
+      "dateFormat": "upper",
+      "defaultCustomText": "SNOW DAY · FOUR CUTS",
+      "textLayers": [
+        { "id": "title", "text": "WINTER IN THE VILLAGE", "font": "playfair", "weight": 700, "x": 0.5, "y": 0.058, "size": 26, "color": "#2E3A36", "align": "center", "maxWidth": 0.86 },
+        { "id": "subtitle", "text": "A STORYBOOK SNOW DAY", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.097, "size": 9.5, "color": "#2E3A36", "align": "center", "letterSpacing": 0.16 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.865, "size": 10.5, "color": "#2E3A36", "align": "center", "letterSpacing": 0.1 },
+        { "id": "custom", "role": "custom", "text": "SNOW DAY · FOUR CUTS", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.9, "size": 10, "color": "#B45A4A", "align": "center", "letterSpacing": 0.1 },
+        { "id": "footer", "text": "PIXORA", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.955, "size": 8.5, "color": "#2E3A36", "align": "center", "letterSpacing": 0.2 }
+      ]
+    },
+    {
+      "id": "gingerbread-gingham",
+      "name": "Gingerbread & Gingham",
+      "category": "christmas",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#7B1E26",
+        "border": "#F3E6D3",
+        "ink": "#FFF7EE",
+        "accent": "#7B1E26",
+        "paper": "#F6E7D6"
+      },
+      "background": {
+        "baseColor": "#7B1E26",
+        "artStyle": "gingerbread-gingham",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "rule",
+        "colors": ["#F3E6D3", "#7B1E26"],
+        "width": 0.018,
+        "inset": 0.018
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.12, "y": 0.115, "width": 0.76, "height": 0.145, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#F3E6D3" }, "shadow": true },
+        { "id": "shot-2", "x": 0.12, "y": 0.278, "width": 0.76, "height": 0.145, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#F3E6D3" }, "shadow": true },
+        { "id": "shot-3", "x": 0.12, "y": 0.441, "width": 0.76, "height": 0.145, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#F3E6D3" }, "shadow": true },
+        { "id": "shot-4", "x": 0.12, "y": 0.604, "width": 0.76, "height": 0.145, "clipShape": "rect", "innerBorder": { "width": 4, "inset": 2, "color": "#F3E6D3" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "gingerbread-gingham" },
+      "dateFormat": "dots",
+      "defaultCustomText": "COZY HOLIDAY STRIP",
+      "textLayers": [
+        { "id": "title", "text": "GINGERBREAD & GINGHAM", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.05, "size": 25, "color": "#FFF7EE", "align": "center", "letterSpacing": 0.05, "maxWidth": 0.9 },
+        { "id": "subtitle", "text": "A COZY HOLIDAY STRIP", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.083, "size": 9, "color": "#F3E6D3", "align": "center", "letterSpacing": 0.15 },
+        { "id": "date", "role": "date", "text": "DEC 26 · 2026", "font": "inter-tight", "weight": 700, "x": 0.5, "y": 0.805, "size": 10.5, "color": "#FFF7EE", "align": "center", "letterSpacing": 0.1 },
+        { "id": "custom", "role": "custom", "text": "COZY HOLIDAY STRIP", "font": "inter-tight", "weight": 600, "x": 0.5, "y": 0.84, "size": 10, "color": "#F3E6D3", "align": "center", "letterSpacing": 0.1 },
+        { "id": "footer", "text": "PIXORA", "font": "geist-mono", "weight": 600, "x": 0.5, "y": 0.885, "size": 8, "color": "#F3E6D3", "align": "center", "letterSpacing": 0.2 }
+      ]
+    },
+    {
+      "id": "fawn-toile",
+      "name": "Fawn Toile",
+      "category": "christmas",
+      "canvasAspect": "strip",
+      "recolorable": false,
+      "colors": {
+        "background": "#E9E1D2",
+        "border": "#A98F6B",
+        "ink": "#3F3428",
+        "accent": "#B08A63",
+        "paper": "#FAF6EE"
+      },
+      "background": {
+        "baseColor": "#E9E1D2",
+        "artStyle": "fawn-toile",
+        "texture": "grain"
+      },
+      "border": {
+        "kind": "pattern",
+        "pattern": "stitch",
+        "colors": ["#A98F6B", "#E9E1D2"],
+        "width": 0.02,
+        "inset": 0.028
+      },
+      "photoSlots": [
+        { "id": "shot-1", "x": 0.11, "y": 0.12, "width": 0.7, "height": 0.145, "clipShape": "oval", "innerBorder": { "width": 5, "inset": 3, "color": "#FAF6EE" }, "shadow": true },
+        { "id": "shot-2", "x": 0.11, "y": 0.285, "width": 0.7, "height": 0.145, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FAF6EE" }, "shadow": true },
+        { "id": "shot-3", "x": 0.11, "y": 0.45, "width": 0.7, "height": 0.145, "clipShape": "oval", "innerBorder": { "width": 5, "inset": 3, "color": "#FAF6EE" }, "shadow": true },
+        { "id": "shot-4", "x": 0.11, "y": 0.615, "width": 0.7, "height": 0.145, "clipShape": "arch", "innerBorder": { "width": 5, "inset": 3, "color": "#FAF6EE" }, "shadow": true }
+      ],
+      "foregroundOverlay": { "artStyle": "fawn-toile" },
+      "dateFormat": "long",
+      "defaultCustomText": "WOODLAND WINTER",
+      "textLayers": [
+        { "id": "title", "text": "WOODLAND WINTER", "font": "playfair", "weight": 700, "x": 0.5, "y": 0.05, "size": 26, "color": "#3F3428", "align": "center", "maxWidth": 0.86 },
+        { "id": "subtitle", "text": "TOILE DE FAWN", "font": "oswald", "weight": 700, "x": 0.5, "y": 0.085, "size": 9.5, "color": "#A98F6B", "align": "center", "letterSpacing": 0.2 },
+        { "id": "date", "role": "date", "text": "DEC 26, 2026", "font": "inter-tight", "weight": 700, "x": 0.07, "y": 0.855, "size": 10.5, "color": "#3F3428", "align": "left", "letterSpacing": 0.1 },
+        { "id": "custom", "role": "custom", "text": "WOODLAND WINTER", "font": "caveat", "weight": 700, "x": 0.07, "y": 0.895, "size": 22, "color": "#A98F6B", "align": "left", "maxWidth": 0.55 },
+        { "id": "footer", "text": "PIXORA · FOUR CUTS", "font": "geist-mono", "weight": 600, "x": 0.07, "y": 0.932, "size": 8, "color": "#3F3428", "align": "left", "letterSpacing": 0.14 }
+      ]
+    }
+  ]
+}

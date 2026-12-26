@@ -7,6 +7,12 @@ import { PageIntro } from "@/components/page-intro";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { auth } from "@/lib/auth/server";
 import { getProfileForUser } from "@/lib/profile";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "My Account | Pixora",
+  description: "View your Pixora account details, profile picture, and password settings.",
+});
 
 async function AccountContent() {
   await connection();

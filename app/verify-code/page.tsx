@@ -5,6 +5,12 @@ import { PageIntro } from "@/components/page-intro";
 import { VerifyCodeForm } from "@/components/verify-code-form";
 import { getSafeRedirectPath } from "@/lib/auth-validation";
 import { OTP_TTL_SECONDS } from "@/lib/auth/otp-config";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Verify Your Email | Pixora",
+  description: "Enter the 6-digit code we emailed you to finish creating your Pixora account.",
+});
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;

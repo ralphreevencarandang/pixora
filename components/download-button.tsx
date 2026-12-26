@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PrimaryButton } from "@/components/primary-button";
 import { downloadStrip } from "@/lib/download-strip";
 import type { FilterId } from "@/lib/filters";
+import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -16,6 +17,9 @@ type DownloadButtonProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
+  canvasFormat?: CanvasFormat;
+  borderText?: string | null;
+  showBorderDate?: boolean;
 };
 
 type StripSnapshot = {
@@ -26,6 +30,9 @@ type StripSnapshot = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
+  canvasFormat?: CanvasFormat;
+  borderText?: string | null;
+  showBorderDate?: boolean;
 };
 
 type DownloadResult = "saved" | "failed";
@@ -38,7 +45,10 @@ function isSameStrip(snapshot: StripSnapshot, props: StripSnapshot) {
     snapshot.textOverlays === props.textOverlays &&
     snapshot.backgroundColor === props.backgroundColor &&
     snapshot.borderColor === props.borderColor &&
-    snapshot.filterId === props.filterId
+    snapshot.filterId === props.filterId &&
+    snapshot.canvasFormat === props.canvasFormat &&
+    snapshot.borderText === props.borderText &&
+    snapshot.showBorderDate === props.showBorderDate
   );
 }
 

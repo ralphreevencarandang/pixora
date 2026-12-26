@@ -1,5 +1,8 @@
 import { applyFilterToImageData, type FilterId } from "@/lib/filters";
 import { getContrastTextColor } from "@/lib/frame-colors";
+import { renderTemplateFrame } from "@/lib/frame-templates/engine";
+import { getCanvasSize } from "@/lib/frame-templates/patterns";
+import type { CanvasFormat } from "@/lib/frame-templates/types";
 import { drawFrame, getFrame, type FrameId } from "@/lib/frames";
 import { SHOTS_PER_STRIP } from "@/lib/photo-session";
 import { PALETTE } from "@/lib/palette";
@@ -39,6 +42,14 @@ export const STRIP_HEIGHT =
   FOOTER_HEIGHT +
   PADDING_BOTTOM;
 
+export const STORY_LAYOUT = {
+  photoWidth: 480,
+  photoHeight: 270,
+  photoGap: 14,
+  paddingTop: 40,
+  sideInset: 120,
+} as const;
+
 export type StripOptions = {
   shots: string[];
   frameId: FrameId;
@@ -47,6 +58,9 @@ export type StripOptions = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
+  canvasFormat?: CanvasFormat;
+  borderText?: string | null;
+  showBorderDate?: boolean;
   selectedStickerId?: number | null;
   selectedTextId?: number | null;
 };
@@ -74,28 +88,28 @@ function loadImage(source: string): Promise<HTMLImageElement> {
 
 function drawImageCover(
   context: CanvasRenderingContext2D,
-  image: HTMLImageElement,
+  source: CanvasImageSource & { width: number; height: number },
   x: number,
   y: number,
   width: number,
   height: number,
 ) {
-  const imageRatio = image.width / image.height;
+  const imageRatio = source.width / source.height;
   const targetRatio = width / height;
   let sourceX = 0;
   let sourceY = 0;
-  let sourceWidth = image.width;
-  let sourceHeight = image.height;
+  let sourceWidth = source.width;
+  let sourceHeight = source.height;
 
   if (imageRatio > targetRatio) {
-    sourceWidth = image.height * targetRatio;
-    sourceX = (image.width - sourceWidth) / 2;
+    sourceWidth = source.height * targetRatio;
+    sourceX = (source.width - sourceWidth) / 2;
   } else {
-    sourceHeight = image.width / targetRatio;
-    sourceY = (image.height - sourceHeight) / 2;
+    sourceHeight = source.width / targetRatio;
+    sourceY = (source.height - sourceHeight) / 2;
   }
 
-  context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
+  context.drawImage(source, sourceX, sourceY, sourceWidth, sourceHeight, x, y, width, height);
 }
 
 function buildPhotoLayer(
@@ -116,7 +130,7 @@ function buildPhotoLayer(
     if (!context) {
       throw new Error("The browser could not create a canvas.");
     }
-    drawImageCover(context, image, 0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
+    context.drawImage(image, 0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
     if (filterId !== "original") {
       const imageData = context.getImageData(0, 0, PHOTO_WIDTH, PHOTO_HEIGHT);
       applyFilterToImageData(imageData.data, filterId);
@@ -137,17 +151,23 @@ function getCanvasFont(variableName: string, fallback: string) {
   return value ? `${value}, ${fallback}` : fallback;
 }
 
-function drawFooter(context: CanvasRenderingContext2D, footerTop: number, color: string) {
+function drawFooter(
+  context: CanvasRenderingContext2D,
+  centerX: number,
+  footerTop: number,
+  color: string,
+  unit: number,
+) {
   const displayFont = getCanvasFont("--font-inter-tight", "Arial, sans-serif");
   const monoFont = getCanvasFont("--font-geist-mono", "monospace");
   context.save();
   context.fillStyle = color;
   context.textAlign = "center";
   context.textBaseline = "middle";
-  context.font = `800 20px ${displayFont}`;
-  context.fillText("PIXORA", STRIP_WIDTH / 2, footerTop + 18);
-  context.font = `600 10px ${monoFont}`;
-  context.fillText("FOUR CUTS / PHOTO BOOTH", STRIP_WIDTH / 2, footerTop + 38);
+  context.font = `800 ${20 * unit}px ${displayFont}`;
+  context.fillText("PIXORA", centerX, footerTop + 18 * unit);
+  context.font = `600 ${10 * unit}px ${monoFont}`;
+  context.fillText("FOUR CUTS / PHOTO BOOTH", centerX, footerTop + 38 * unit);
   context.restore();
 }
 
@@ -184,6 +204,38 @@ function drawSelectionRing(
   context.restore();
 }
 
+function drawLegacyPhotos(
+  context: CanvasRenderingContext2D,
+  photoLayers: HTMLCanvasElement[],
+  layout: typeof STRIP_LAYOUT | typeof STORY_LAYOUT,
+  slotBorderColor: string,
+  unit: number,
+) {
+  photoLayers.forEach((photoLayer, index) => {
+    const photoX = layout.sideInset;
+    const photoY = layout.paddingTop + index * (layout.photoHeight + layout.photoGap);
+    context.fillStyle = PALETTE.paper;
+    context.fillRect(photoX, photoY, layout.photoWidth, layout.photoHeight);
+    drawImageCover(context, photoLayer, photoX, photoY, layout.photoWidth, layout.photoHeight);
+    context.strokeStyle = slotBorderColor;
+    context.lineWidth = 3 * unit;
+    context.strokeRect(
+      photoX + 1.5 * unit,
+      photoY + 1.5 * unit,
+      layout.photoWidth - 3 * unit,
+      layout.photoHeight - 3 * unit,
+    );
+  });
+}
+
+function getLegacyFooterTop(layout: typeof STRIP_LAYOUT | typeof STORY_LAYOUT) {
+  return (
+    layout.paddingTop +
+    SHOTS_PER_STRIP * layout.photoHeight +
+    (SHOTS_PER_STRIP - 1) * layout.photoGap
+  );
+}
+
 export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptions) {
   if (options.shots.length < SHOTS_PER_STRIP) {
     throw new Error("Four shots are needed to build a strip.");
@@ -203,51 +255,69 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
   const textOverlays = options.textOverlays ?? [];
   if (textOverlays.length > 0) await waitForTextFonts(textOverlays);
 
+  const format = options.canvasFormat ?? "strip";
+  const { width, height } = getCanvasSize(format);
   const frame = getFrame(options.frameId);
-  const backgroundColor = options.backgroundColor ?? frame.backgroundColor;
-  const footerColor = options.backgroundColor
-    ? getContrastTextColor(backgroundColor)
-    : frame.footerColor;
-  const slotBorderColor = options.borderColor ?? frame.photoBorderColor;
+  const date = new Date();
 
-  canvas.width = STRIP_WIDTH;
-  canvas.height = STRIP_HEIGHT;
-  context.clearRect(0, 0, STRIP_WIDTH, STRIP_HEIGHT);
-  drawFrame(context, STRIP_WIDTH, STRIP_HEIGHT, { ...frame, backgroundColor, footerColor });
-  if (options.borderColor) {
-    drawOuterBorder(context, STRIP_WIDTH, STRIP_HEIGHT, options.borderColor);
+  canvas.width = width;
+  canvas.height = height;
+  context.clearRect(0, 0, width, height);
+
+  if (frame.template) {
+    const effectiveBackground =
+      frame.recolorable && options.backgroundColor
+        ? options.backgroundColor
+        : frame.template.colors.background;
+    const effectiveBorder =
+      frame.recolorable && options.borderColor
+        ? options.borderColor
+        : frame.template.colors.border;
+    await renderTemplateFrame(context, {
+      width,
+      height,
+      template: frame.template,
+      format,
+      effectiveBackground,
+      effectiveBorder,
+      photoSources: photoLayers,
+      borderText: options.borderText,
+      showBorderDate: options.showBorderDate,
+      date,
+    });
+  } else {
+    const backgroundColor = options.backgroundColor ?? frame.backgroundColor;
+    const footerColor = options.backgroundColor
+      ? getContrastTextColor(backgroundColor)
+      : frame.footerColor;
+    const slotBorderColor = options.borderColor ?? frame.photoBorderColor;
+    const unit = width / 600;
+    const layout = format === "story" ? STORY_LAYOUT : STRIP_LAYOUT;
+
+    drawFrame(context, width, height, { ...frame, backgroundColor, footerColor });
+    if (options.borderColor) {
+      drawOuterBorder(context, width, height, options.borderColor);
+    }
+    drawLegacyPhotos(context, photoLayers, layout, slotBorderColor, unit);
+    drawFooter(context, width / 2, getLegacyFooterTop(layout), footerColor, unit);
   }
-
-  const photoX = STRIP_LAYOUT.sideInset;
-  photoLayers.forEach((photoLayer, index) => {
-    const photoY = PADDING_TOP + index * (PHOTO_HEIGHT + PHOTO_GAP);
-    context.fillStyle = PALETTE.paper;
-    context.fillRect(photoX, photoY, PHOTO_WIDTH, PHOTO_HEIGHT);
-    context.drawImage(photoLayer, photoX, photoY);
-    context.strokeStyle = slotBorderColor;
-    context.lineWidth = 3;
-    context.strokeRect(photoX + 1.5, photoY + 1.5, PHOTO_WIDTH - 3, PHOTO_HEIGHT - 3);
-  });
-
-  const footerTop =
-    PADDING_TOP + SHOTS_PER_STRIP * PHOTO_HEIGHT + (SHOTS_PER_STRIP - 1) * PHOTO_GAP;
-  drawFooter(context, footerTop, footerColor);
 
   textOverlays.forEach((overlay) => {
     drawTextOverlay(
       context,
       overlay,
-      STRIP_WIDTH,
-      STRIP_HEIGHT,
+      width,
+      height,
       overlay.instanceId === options.selectedTextId,
     );
   });
 
+  const stickerUnit = width / 600;
   options.stickers.slice(0, MAX_STICKERS).forEach((placed) => {
     const sticker = STICKER_BY_ID[placed.stickerId];
-    const centerX = placed.x * STRIP_WIDTH;
-    const centerY = placed.y * STRIP_HEIGHT;
-    const stickerSize = STICKER_SIZE * (placed.scale ?? 1);
+    const centerX = placed.x * width;
+    const centerY = placed.y * height;
+    const stickerSize = STICKER_SIZE * stickerUnit * (placed.scale ?? 1);
     drawSticker(context, sticker, centerX, centerY, stickerSize, placed.rotation);
     if (placed.instanceId === options.selectedStickerId) {
       drawSelectionRing(context, centerX, centerY, stickerSize * 0.64);

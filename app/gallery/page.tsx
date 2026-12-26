@@ -2,14 +2,20 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { GalleryDownloadButton } from "@/components/gallery-download-button";
+import { GalleryPhotoList } from "@/components/gallery-photo-list";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PageIntro } from "@/components/page-intro";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SignOutButton } from "@/components/sign-out-button";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
+import { createNoIndexMetadata } from "@/lib/seo";
 import { getStorageSignedUrl } from "@/lib/storage";
+
+export const metadata = createNoIndexMetadata({
+  title: "Saved Photos | Pixora",
+  description: "View and download the photo strips saved to your Pixora gallery.",
+});
 
 async function GalleryContent() {
   await connection();
@@ -50,39 +56,7 @@ async function GalleryContent() {
         </p>
         <SignOutButton />
       </div>
-      {photos.length === 0 ? (
-        <EmptyState
-          title="No photos yet."
-          message="Take four quick shots in the booth, then choose Save to gallery."
-          action={
-            <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
-              Open the booth
-            </Link>
-          }
-        />
-      ) : (
-        <ul className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {photos.map((photo) => (
-            <li key={photo.id} className="flex flex-col gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={photo.url}
-                alt={photo.caption ?? "Saved photo strip"}
-                className="w-full border border-ink bg-paper-warm shadow-[4px_4px_0_var(--cream)]"
-              />
-              {photo.caption && (
-                <p className="font-display text-base font-black tracking-tight">{photo.caption}</p>
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-mono text-xs text-muted">
-                  {new Date(photo.createdAt).toLocaleString()}
-                </p>
-                <GalleryDownloadButton photoId={photo.id} createdAt={photo.createdAt} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      <GalleryPhotoList photos={photos} />
     </div>
   );
 }

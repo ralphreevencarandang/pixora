@@ -157,14 +157,16 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 - Color rules updated: green and ordinary/editorial gradients are now allowed; neon/glowing gradients, dark neon, glass blur, fake luxury gold, and generic emoji clip-art stay banned.
 
 ### Feature 3.13: More Flat 2D Frames
-- Status: **UNBLOCKED** — owner supplied the frame prompt and Section 6B answers on 2026-12-25. Do NOT start until owner says "BUILD TASK 3.13".
+- Status: **DONE** — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - Scope: data-driven layered Frame Template Engine (HTML5 Canvas or SVG clipPaths + layered images), 8+ new frames, 4-shot vertical strip layout only, plus a 9:16 Instagram Story canvas option; mix of recolorable and fixed-art frames; borders with patterns + date/custom text; full prompt in Section 6B.
+- Implemented: `lib/frame-templates/` engine + JSON templates, 12 new frames across Newspaper, Patterns, Scrapbook, and Christmas; category pill filter with icons/counts; tall previews with white placeholders; 600×1664 strip and 720×1280 Story 9:16 formats; recolorable frames (Watercolor Checker, Craft Paper) vs fixed-art frames; date checkbox + custom border text; drop-in support under `public/frames/{category}/` via `public/frames/manifest.json`; curated Google fonts loaded through `next/font/google` (no new package).
 
 ---
 
 ## 5. Phase E — SEO & Branded 404 Page
 
 ### Feature 3.14: SEO-Friendly Setup
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Clean search & social-share foundations across public pages:
   - Unique page `<title>` tags, meta descriptions, and canonical URLs.
   - Open Graph / social preview tags + share image.
@@ -175,6 +177,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Inspecting page source / dev tools shows unique title, description, and OG preview tags on public pages, `sitemap.xml` and `robots.txt` load cleanly, and auth pages carry `noindex`.
 
 ### Feature 3.15: Custom 404 Not Found Page
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Branded 404 page matching the redesigned site's exact header, footer, colors, and typography.
 - **Rules:** Plain-English message, one clear primary button back to the photobooth, zero dead links, zero AI slop, and returns an actual **404 HTTP status code**.
 - **How I know it worked:**
@@ -187,9 +190,10 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
 *(Owner follow-ups recorded after the 3.12 redesign. Header profile name is folded into Feature 3.6; login + register field validation is folded into Feature 3.2.)*
 
 ### Feature 3.16: Delete Saved Photos From the Gallery
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let a signed-in user delete one of their saved strips from the Saved Photos page.
 - **Rules & edge cases:**
-  - Put a clear **Delete** action on every saved photo; ask for confirmation before removing it.
+  - Put a clear **Delete** action on every saved photo; ask for confirmation in a centered modal before removing it (owner follow-up 2026-12-26).
   - Use an auth-checked API route that deletes only the signed-in user's own photo row and stored image.
   - Show loading, error, and success states; remove the photo from the grid without a full page reload; show the friendly empty state after the last photo is deleted.
 - **How I know it worked:**

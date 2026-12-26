@@ -7,14 +7,15 @@ One place to list every screen and reusable piece. Before you make a new button,
 |--------|-----------------|---------------|
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
-| Edit | `/edit` | Strip preview, frames, colors, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
+| Edit | `/edit` | Strip preview (4-cut strip or Story 9:16), frame categories, border colors/text/date, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
 | Reset password | `/reset-password?token=…` | New password + confirm form with Show/Hide toggles; friendly invalid/used/expired link problem card with Request a new link |
-| Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
+| Gallery | `/gallery` | Grid of the user's saved photos, download, delete with inline confirmation, empty state, log out |
 | My Account | `/my-account` | Personal Information, profile picture upload/preview with initials fallback, Change Password form (or managed-by-Google/GitHub note for OAuth-only accounts), friendly logged-out state |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions; header nav is the way back (no page action buttons) |
+| Not found | Any unknown URL | Branded 404 inside the shared header/footer: `404 · Not found` kicker, plain-English message, one primary "Back to the booth" button, real 404 status |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
 
 ## Reusable components
@@ -26,13 +27,15 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Countdown | Booth | 3…2…1… snap |
 | CameraView | Booth | Live preview + countdown overlay |
 | CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, instant 1-shot shutter/Spacebar, stream cleanup and ended-track retry |
-| PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
+| PhotoStrip | Edit | The stitched 4-shot strip (600×1664) or Story 9:16 canvas (720×1280); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | TextPicker | Edit | New text input (40-char cap + counter, max 5 layers), selected-text editor, 3 font tiles, color swatches + custom color, Delete text / Clear all |
-| FramePicker | Edit | Themed frames with live detail previews |
-| FramePreview | Edit | Square zoomed preview of a frame's border and paper |
-| FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset |
+| FramePicker | Edit | Category pills with icons + counts (Retro/Love/Spooky/Merry/Arcade + Newspaper/Patterns/Scrapbook/Christmas and drop-in categories), frame cards with Recolorable/Fixed art tag, loads drop-in templates from `/frames/manifest.json` |
+| FramePreview | Edit | Legacy frames: square zoomed border preview; template frames: tall full-frame preview with white photo placeholder slots |
+| CanvasFormatToggle | Edit | Two-button `4-cut strip` / `Story 9:16` canvas format toggle |
+| FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset; shows a fixed-art note instead of controls for non-recolorable frames |
+| FrameTextControls | Edit | 44px "Show date on border" checkbox + "Border text" input (26-char cap) for date/custom border wording |
 | FilterPicker | Edit | Compact filter chips (Original through Soft Film) |
 | ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
 | StartOverButton | Edit | Clears the session and restarts the booth (label: Start Over); double-click locked |
@@ -42,6 +45,9 @@ One place to list every screen and reusable piece. Before you make a new button,
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
+| GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
+| GalleryPhotoCard | Gallery | One saved strip: image, caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
+| DeletePhotoModal | Gallery | Portal centered modal over a dim ink backdrop: "Delete this photo?" with Keep photo (focused first) and Delete buttons, focus trap, Escape/backdrop close, scroll lock, Deleting… loading state, friendly error inside the modal |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
 | ForgotPasswordForm | Forgot password | Email field, one "Send reset link" primary button, inline errors (including "No account found with that email"), mint sent notice |

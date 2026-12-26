@@ -2,6 +2,12 @@ import Link from "next/link";
 import { ForgotPasswordForm } from "@/components/forgot-password-form";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PageIntro } from "@/components/page-intro";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Forgot Password | Pixora",
+  description: "Request a password reset link for your Pixora account.",
+});
 
 export default function ForgotPasswordPage() {
   return (

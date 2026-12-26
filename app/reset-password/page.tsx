@@ -5,6 +5,12 @@ import { PageIntro } from "@/components/page-intro";
 import { ResetPasswordForm } from "@/components/reset-password-form";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import { getPasswordResetTokenStatus } from "@/lib/auth/password-reset-service";
+import { createNoIndexMetadata } from "@/lib/seo";
+
+export const metadata = createNoIndexMetadata({
+  title: "Reset Password | Pixora",
+  description: "Choose a new password for your Pixora account.",
+});
 
 function readParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;

@@ -7,8 +7,10 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { FilterId } from "@/lib/filters";
+import { getCanvasSize } from "@/lib/frame-templates/patterns";
+import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
-import { renderStrip, STRIP_HEIGHT, STRIP_WIDTH } from "@/lib/stitch-strip";
+import { renderStrip } from "@/lib/stitch-strip";
 import { STICKER_SIZE, type PlacedSticker } from "@/lib/stickers";
 import {
   clampTextPosition,
@@ -37,6 +39,9 @@ type PhotoStripProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
+  canvasFormat?: CanvasFormat;
+  borderText?: string | null;
+  showBorderDate?: boolean;
   selectedStickerId?: number | null;
   selectedTextId?: number | null;
   renderAttempt?: number;
@@ -61,6 +66,9 @@ export function PhotoStrip({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
+  canvasFormat = "strip",
+  borderText = null,
+  showBorderDate = true,
   selectedStickerId = null,
   selectedTextId = null,
   renderAttempt = 0,
@@ -75,6 +83,7 @@ export function PhotoStrip({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragTarget | null>(null);
   const hitContextRef = useRef<CanvasRenderingContext2D | null>(null);
+  const { width: canvasWidth, height: canvasHeight } = getCanvasSize(canvasFormat);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -90,6 +99,9 @@ export function PhotoStrip({
       backgroundColor,
       borderColor,
       filterId,
+      canvasFormat,
+      borderText,
+      showBorderDate,
       selectedStickerId,
       selectedTextId,
     })
@@ -123,6 +135,9 @@ export function PhotoStrip({
     backgroundColor,
     borderColor,
     filterId,
+    canvasFormat,
+    borderText,
+    showBorderDate,
     selectedStickerId,
     selectedTextId,
     renderAttempt,
@@ -147,13 +162,13 @@ export function PhotoStrip({
   }
 
   function findStickerAt(x: number, y: number) {
-    const pixelX = x * STRIP_WIDTH;
-    const pixelY = y * STRIP_HEIGHT;
+    const pixelX = x * canvasWidth;
+    const pixelY = y * canvasHeight;
     for (let index = stickers.length - 1; index >= 0; index--) {
       const sticker = stickers[index];
-      const dx = sticker.x * STRIP_WIDTH - pixelX;
-      const dy = sticker.y * STRIP_HEIGHT - pixelY;
-      const hitRadius = STICKER_SIZE * (sticker.scale ?? 1) * 0.62;
+      const dx = sticker.x * canvasWidth - pixelX;
+      const dy = sticker.y * canvasHeight - pixelY;
+      const hitRadius = STICKER_SIZE * (canvasWidth / 600) * (sticker.scale ?? 1) * 0.62;
       if (dx * dx + dy * dy <= hitRadius * hitRadius) return sticker;
     }
     return null;
@@ -162,13 +177,13 @@ export function PhotoStrip({
   function findTextAt(x: number, y: number) {
     const context = getHitContext();
     if (!context) return null;
-    const pixelX = x * STRIP_WIDTH;
-    const pixelY = y * STRIP_HEIGHT;
+    const pixelX = x * canvasWidth;
+    const pixelY = y * canvasHeight;
     for (let index = textOverlays.length - 1; index >= 0; index--) {
       const overlay = textOverlays[index];
       if (!overlay.text.trim()) continue;
-      const metrics = measureTextOverlay(context, overlay, STRIP_WIDTH);
-      const center = getTextOverlayCenter(metrics, overlay, STRIP_WIDTH, STRIP_HEIGHT);
+      const metrics = measureTextOverlay(context, overlay, canvasWidth);
+      const center = getTextOverlayCenter(metrics, overlay, canvasWidth, canvasHeight);
       const dx = center.x - pixelX;
       const dy = center.y - pixelY;
       if (
@@ -226,8 +241,8 @@ export function PhotoStrip({
     const overlay = textOverlays.find((item) => item.instanceId === drag.instanceId);
     const context = getHitContext();
     if (!overlay || !context) return;
-    const metrics = measureTextOverlay(context, overlay, STRIP_WIDTH);
-    const position = clampTextPosition(metrics, point.x, point.y, STRIP_WIDTH, STRIP_HEIGHT);
+    const metrics = measureTextOverlay(context, overlay, canvasWidth);
+    const position = clampTextPosition(metrics, point.x, point.y, canvasWidth, canvasHeight);
     onMoveText?.(drag.instanceId, position.x, position.y);
   }
 
@@ -263,13 +278,13 @@ export function PhotoStrip({
       const context = getHitContext();
       if (!offset || !context) return;
       event.preventDefault();
-      const metrics = measureTextOverlay(context, selectedText, STRIP_WIDTH);
+      const metrics = measureTextOverlay(context, selectedText, canvasWidth);
       const position = clampTextPosition(
         metrics,
         selectedText.x + offset.dx,
         selectedText.y + offset.dy,
-        STRIP_WIDTH,
-        STRIP_HEIGHT,
+        canvasWidth,
+        canvasHeight,
       );
       onMoveText?.(selectedText.instanceId, position.x, position.y);
       return;
@@ -296,8 +311,8 @@ export function PhotoStrip({
   return (
     <canvas
       ref={canvasRef}
-      width={STRIP_WIDTH}
-      height={STRIP_HEIGHT}
+      width={canvasWidth}
+      height={canvasHeight}
       role="img"
       tabIndex={0}
       aria-label="Your four-shot photo strip preview. Drag a sticker or text to move it, or use arrow keys to move the selected item and Delete to remove it."

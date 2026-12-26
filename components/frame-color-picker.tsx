@@ -96,6 +96,7 @@ type FrameColorPickerProps = {
   borderColor: string | null;
   frameBackgroundColor: string;
   frameBorderColor: string;
+  isRecolorable?: boolean;
   onChangeBackground: (color: string | null) => void;
   onChangeBorder: (color: string | null) => void;
   onReset: () => void;
@@ -106,11 +107,28 @@ export function FrameColorPicker({
   borderColor,
   frameBackgroundColor,
   frameBorderColor,
+  isRecolorable = true,
   onChangeBackground,
   onChangeBorder,
   onReset,
 }: FrameColorPickerProps) {
   const hasCustomColor = backgroundColor !== null || borderColor !== null;
+
+  if (!isRecolorable) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="border-l-4 border-booth-green bg-mint px-3 py-2 text-sm text-ink">
+          This frame has fixed artwork, so its colors stay as designed. Pick a frame marked
+          Recolorable to change the background and border colors.
+        </p>
+        {hasCustomColor && (
+          <div>
+            <GhostButton onClick={onReset}>Reset colors</GhostButton>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-4">
