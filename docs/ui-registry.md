@@ -7,7 +7,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 |--------|-----------------|---------------|
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Live camera, countdown, capture button |
-| Edit | `/edit` | Strip preview, frames, stickers, download, save to gallery, email strip, start over |
+| Edit | `/edit` | Strip preview, frames, colors, filters, stickers, editable text overlays, download, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
@@ -26,9 +26,10 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Countdown | Booth | 3…2…1… snap |
 | CameraView | Booth | Live preview + countdown overlay |
 | CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, instant 1-shot shutter/Spacebar, stream cleanup and ended-track retry |
-| PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard sticker placement; PNG snapshot used for download, gallery, and email |
+| PhotoStrip | Edit | The stitched 4-shot strip; drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
+| TextPicker | Edit | New text input (40-char cap + counter, max 5 layers), selected-text editor, 3 font tiles, color swatches + custom color, Delete text / Clear all |
 | FramePicker | Edit | Themed frames with live detail previews |
 | FramePreview | Edit | Square zoomed preview of a frame's border and paper |
 | FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset |

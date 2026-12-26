@@ -42,6 +42,9 @@ Laptop browser
   └─ download ── saved to the laptop. Nothing leaves the device.
 ```
 
+### Editable text overlays (V3 task 3.10)
+`/edit` includes a "05 · Text" section backed by `lib/text-overlays.ts` and `components/text-picker.tsx`. Each overlay stores `{ instanceId, text, x, y, color, fontId }` (max 5 overlays, 40 characters each). Fonts are the three token families (Poster = Inter Tight 900, Clean = Inter 600, Mono = Geist Mono 600) and colors are token swatches plus a custom color picker. Text is drawn un-mirrored in `renderStrip` after the photos/footer and before stickers; `waitForTextFonts` loads each used font face and awaits `document.fonts.ready` before rendering so preview, download, gallery save, and email all match. `PhotoStrip` handles selection, mouse/touch dragging, arrow-key nudging, and Delete; positions are clamped by measured text width/height so captions never clip off the strip. The dashed selection box is preview-only (`renderStripBlob` passes `selectedTextId: null`).
+
 ### Booth sounds (V3 task 3.8)
 Countdown ticks and shutter clicks are synthesized in the browser with the Web Audio API (`lib/booth-sound.ts`) — no audio files or external requests. `SoundToggle` above the camera card stores the Sound On / Muted choice in `localStorage` (`pixora.booth-sound-muted`), audio unlocks on the first click/tap or keypress, and muting sets the master gain to 0 and suspends the audio context immediately.
 

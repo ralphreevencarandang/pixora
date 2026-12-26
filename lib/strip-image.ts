@@ -2,11 +2,13 @@ import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip } from "@/lib/stitch-strip";
 import type { PlacedSticker } from "@/lib/stickers";
+import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
 export type StripImageOptions = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
@@ -44,10 +46,12 @@ export async function renderStripBlob(options: StripImageOptions) {
     shots: options.shots,
     frameId: options.frameId,
     stickers: options.stickers,
+    textOverlays: options.textOverlays,
     backgroundColor: options.backgroundColor,
     borderColor: options.borderColor,
     filterId: options.filterId,
     selectedStickerId: null,
+    selectedTextId: null,
   });
   return canvasToPngBlob(canvas);
 }

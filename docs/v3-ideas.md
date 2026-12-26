@@ -127,6 +127,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Completing a strip slides it smoothly out of a slot; downloaded image stays crisp and full-size; reduced-motion setting disables the slide smoothly.
 
 ### Feature 3.10: Editable Text Overlay Tool (Move, Color, Font)
+- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let users place custom text onto the photo/strip, **drag to move** it, **change color** (curated swatches + optional custom picker), and **change font** (curated readable font pack).
 - **Watch-outs for the AI agent:**
   - Smooth drag on BOTH desktop mouse and mobile touchscreens.

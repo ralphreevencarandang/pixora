@@ -10,25 +10,43 @@ import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip, STRIP_HEIGHT, STRIP_WIDTH } from "@/lib/stitch-strip";
 import { STICKER_SIZE, type PlacedSticker } from "@/lib/stickers";
+import {
+  clampTextPosition,
+  getTextOverlayCenter,
+  measureTextOverlay,
+  type PlacedTextOverlay,
+} from "@/lib/text-overlays";
 
 const STICKER_MIN_X = 0.08;
 const STICKER_MAX_X = 0.92;
 const STICKER_MIN_Y = 0.04;
 const STICKER_MAX_Y = 0.96;
+const TEXT_HIT_PADDING = 10;
+
+type DragTarget = {
+  kind: "sticker" | "text";
+  instanceId: number;
+  pointerId: number;
+};
 
 type PhotoStripProps = {
   shots: string[];
   frameId: FrameId;
   stickers: PlacedSticker[];
+  textOverlays: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
   selectedStickerId?: number | null;
+  selectedTextId?: number | null;
   renderAttempt?: number;
   onError?: (message: string | null) => void;
   onSelectSticker?: (instanceId: number | null) => void;
   onMoveSticker?: (instanceId: number, x: number, y: number) => void;
-  onRemoveSelected?: () => void;
+  onRemoveSelectedSticker?: () => void;
+  onSelectText?: (instanceId: number | null) => void;
+  onMoveText?: (instanceId: number, x: number, y: number) => void;
+  onRemoveSelectedText?: () => void;
 };
 
 function clamp(value: number, min: number, max: number) {
@@ -39,18 +57,24 @@ export function PhotoStrip({
   shots,
   frameId,
   stickers,
+  textOverlays,
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
   selectedStickerId = null,
+  selectedTextId = null,
   renderAttempt = 0,
   onError,
   onSelectSticker,
   onMoveSticker,
-  onRemoveSelected,
+  onRemoveSelectedSticker,
+  onSelectText,
+  onMoveText,
+  onRemoveSelectedText,
 }: PhotoStripProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const dragRef = useRef<{ instanceId: number; pointerId: number } | null>(null);
+  const dragRef = useRef<DragTarget | null>(null);
+  const hitContextRef = useRef<CanvasRenderingContext2D | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -62,10 +86,12 @@ export function PhotoStrip({
       shots,
       frameId,
       stickers,
+      textOverlays,
       backgroundColor,
       borderColor,
       filterId,
       selectedStickerId,
+      selectedTextId,
     })
       .then(() => {
         if (isCancelled) return;
@@ -93,10 +119,12 @@ export function PhotoStrip({
     shots,
     frameId,
     stickers,
+    textOverlays,
     backgroundColor,
     borderColor,
     filterId,
     selectedStickerId,
+    selectedTextId,
     renderAttempt,
     onError,
   ]);
@@ -109,6 +137,13 @@ export function PhotoStrip({
       x: (clientX - rect.left) / rect.width,
       y: (clientY - rect.top) / rect.height,
     };
+  }
+
+  function getHitContext() {
+    if (!hitContextRef.current) {
+      hitContextRef.current = document.createElement("canvas").getContext("2d");
+    }
+    return hitContextRef.current;
   }
 
   function findStickerAt(x: number, y: number) {
@@ -124,28 +159,76 @@ export function PhotoStrip({
     return null;
   }
 
+  function findTextAt(x: number, y: number) {
+    const context = getHitContext();
+    if (!context) return null;
+    const pixelX = x * STRIP_WIDTH;
+    const pixelY = y * STRIP_HEIGHT;
+    for (let index = textOverlays.length - 1; index >= 0; index--) {
+      const overlay = textOverlays[index];
+      if (!overlay.text.trim()) continue;
+      const metrics = measureTextOverlay(context, overlay, STRIP_WIDTH);
+      const center = getTextOverlayCenter(metrics, overlay, STRIP_WIDTH, STRIP_HEIGHT);
+      const dx = center.x - pixelX;
+      const dy = center.y - pixelY;
+      if (
+        Math.abs(dx) <= metrics.width / 2 + TEXT_HIT_PADDING &&
+        Math.abs(dy) <= metrics.height / 2 + TEXT_HIT_PADDING
+      ) {
+        return overlay;
+      }
+    }
+    return null;
+  }
+
   function handlePointerDown(event: ReactPointerEvent<HTMLCanvasElement>) {
     const point = getNormalizedPoint(event.clientX, event.clientY);
-    const hit = findStickerAt(point.x, point.y);
-    if (!hit) {
-      onSelectSticker?.(null);
+    const hitSticker = findStickerAt(point.x, point.y);
+    if (hitSticker) {
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      dragRef.current = {
+        kind: "sticker",
+        instanceId: hitSticker.instanceId,
+        pointerId: event.pointerId,
+      };
+      onSelectSticker?.(hitSticker.instanceId);
       return;
     }
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    dragRef.current = { instanceId: hit.instanceId, pointerId: event.pointerId };
-    onSelectSticker?.(hit.instanceId);
+    const hitText = findTextAt(point.x, point.y);
+    if (hitText) {
+      event.preventDefault();
+      event.currentTarget.setPointerCapture(event.pointerId);
+      dragRef.current = {
+        kind: "text",
+        instanceId: hitText.instanceId,
+        pointerId: event.pointerId,
+      };
+      onSelectText?.(hitText.instanceId);
+      return;
+    }
+    onSelectSticker?.(null);
+    onSelectText?.(null);
   }
 
   function handlePointerMove(event: ReactPointerEvent<HTMLCanvasElement>) {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     const point = getNormalizedPoint(event.clientX, event.clientY);
-    onMoveSticker?.(
-      drag.instanceId,
-      clamp(point.x, STICKER_MIN_X, STICKER_MAX_X),
-      clamp(point.y, STICKER_MIN_Y, STICKER_MAX_Y),
-    );
+    if (drag.kind === "sticker") {
+      onMoveSticker?.(
+        drag.instanceId,
+        clamp(point.x, STICKER_MIN_X, STICKER_MAX_X),
+        clamp(point.y, STICKER_MIN_Y, STICKER_MAX_Y),
+      );
+      return;
+    }
+    const overlay = textOverlays.find((item) => item.instanceId === drag.instanceId);
+    const context = getHitContext();
+    if (!overlay || !context) return;
+    const metrics = measureTextOverlay(context, overlay, STRIP_WIDTH);
+    const position = clampTextPosition(metrics, point.x, point.y, STRIP_WIDTH, STRIP_HEIGHT);
+    onMoveText?.(drag.instanceId, position.x, position.y);
   }
 
   function handlePointerEnd(event: ReactPointerEvent<HTMLCanvasElement>) {
@@ -154,31 +237,59 @@ export function PhotoStrip({
     }
   }
 
+  function nudgeOffset(event: ReactKeyboardEvent<HTMLCanvasElement>, step: number) {
+    if (event.key === "ArrowLeft") return { dx: -step, dy: 0 };
+    if (event.key === "ArrowRight") return { dx: step, dy: 0 };
+    if (event.key === "ArrowUp") return { dx: 0, dy: -step };
+    if (event.key === "ArrowDown") return { dx: 0, dy: step };
+    return null;
+  }
+
   function handleKeyDown(event: ReactKeyboardEvent<HTMLCanvasElement>) {
-    if (selectedStickerId === null) return;
-    if (event.key === "Delete" || event.key === "Backspace") {
+    const isRemoveKey = event.key === "Delete" || event.key === "Backspace";
+    const step = event.shiftKey ? 0.04 : 0.015;
+
+    const selectedText =
+      selectedTextId === null
+        ? undefined
+        : textOverlays.find((overlay) => overlay.instanceId === selectedTextId);
+    if (selectedText) {
+      if (isRemoveKey) {
+        event.preventDefault();
+        onRemoveSelectedText?.();
+        return;
+      }
+      const offset = nudgeOffset(event, step);
+      const context = getHitContext();
+      if (!offset || !context) return;
       event.preventDefault();
-      onRemoveSelected?.();
+      const metrics = measureTextOverlay(context, selectedText, STRIP_WIDTH);
+      const position = clampTextPosition(
+        metrics,
+        selectedText.x + offset.dx,
+        selectedText.y + offset.dy,
+        STRIP_WIDTH,
+        STRIP_HEIGHT,
+      );
+      onMoveText?.(selectedText.instanceId, position.x, position.y);
       return;
     }
 
-    const step = event.shiftKey ? 0.04 : 0.015;
+    if (selectedStickerId === null) return;
+    if (isRemoveKey) {
+      event.preventDefault();
+      onRemoveSelectedSticker?.();
+      return;
+    }
     const selected = stickers.find((sticker) => sticker.instanceId === selectedStickerId);
     if (!selected) return;
-
-    let dx = 0;
-    let dy = 0;
-    if (event.key === "ArrowLeft") dx = -step;
-    else if (event.key === "ArrowRight") dx = step;
-    else if (event.key === "ArrowUp") dy = -step;
-    else if (event.key === "ArrowDown") dy = step;
-    else return;
-
+    const offset = nudgeOffset(event, step);
+    if (!offset) return;
     event.preventDefault();
     onMoveSticker?.(
       selected.instanceId,
-      clamp(selected.x + dx, STICKER_MIN_X, STICKER_MAX_X),
-      clamp(selected.y + dy, STICKER_MIN_Y, STICKER_MAX_Y),
+      clamp(selected.x + offset.dx, STICKER_MIN_X, STICKER_MAX_X),
+      clamp(selected.y + offset.dy, STICKER_MIN_Y, STICKER_MAX_Y),
     );
   }
 
@@ -189,7 +300,7 @@ export function PhotoStrip({
       height={STRIP_HEIGHT}
       role="img"
       tabIndex={0}
-      aria-label="Your four-shot photo strip preview. Drag a sticker to move it, or use arrow keys to move the selected sticker and Delete to remove it."
+      aria-label="Your four-shot photo strip preview. Drag a sticker or text to move it, or use arrow keys to move the selected item and Delete to remove it."
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}

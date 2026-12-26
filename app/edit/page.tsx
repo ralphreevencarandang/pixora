@@ -13,7 +13,7 @@ function EditPageIntro() {
     <PageIntro
       kicker="The edit desk"
       title="Dress up your strip."
-      description="Pick a frame, colors, a filter, and stickers, then make it yours. Everything stays on this laptop until you choose to save or email it."
+      description="Pick a frame, colors, a filter, stickers, and text, then make it yours. Everything stays on this laptop until you choose to save or email it."
     />
   );
 }

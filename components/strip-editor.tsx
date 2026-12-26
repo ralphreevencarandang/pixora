@@ -24,6 +24,7 @@ import { StartOverButton } from "@/components/start-over-button";
 import { StickerPicker } from "@/components/sticker-picker";
 import { StripPrintSlot } from "@/components/strip-print-slot";
 import { StripAccountActions } from "@/components/strip-account-actions";
+import { TextPicker } from "@/components/text-picker";
 import type { FilterId } from "@/lib/filters";
 import { getFrame, type FrameId } from "@/lib/frames";
 import {
@@ -40,6 +41,16 @@ import {
   type PlacedSticker,
   type StickerId,
 } from "@/lib/stickers";
+import {
+  DEFAULT_TEXT_COLOR,
+  DEFAULT_TEXT_FONT,
+  MAX_TEXT_LENGTH,
+  MAX_TEXT_OVERLAYS,
+  getTextPlacement,
+  sanitizeText,
+  type PlacedTextOverlay,
+  type TextFontId,
+} from "@/lib/text-overlays";
 
 const REVEAL_MS = 420;
 const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -62,6 +73,8 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const [filterId, setFilterId] = useState<FilterId>("original");
   const [stickers, setStickers] = useState<PlacedSticker[]>([]);
   const [selectedStickerId, setSelectedStickerId] = useState<number | null>(null);
+  const [textOverlays, setTextOverlays] = useState<PlacedTextOverlay[]>([]);
+  const [selectedTextId, setSelectedTextId] = useState<number | null>(null);
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPrinting, setIsPrinting] = useState(
@@ -70,6 +83,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const nextStickerInstanceRef = useRef(1);
+  const nextTextInstanceRef = useRef(1);
   const previewRef = useRef<HTMLDivElement>(null);
   const beforeRevealRectRef = useRef<DOMRect | null>(null);
   const isPrintingRef = useRef(isPrinting);
@@ -159,6 +173,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setErrorMessage(null);
     setStickers([...stickers, { instanceId, stickerId, ...placement }]);
     setSelectedStickerId(instanceId);
+    setSelectedTextId(null);
   }
 
   function handleUndoSticker() {
@@ -212,6 +227,89 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     );
   }
 
+  function handleSelectSticker(instanceId: number | null) {
+    setSelectedStickerId(instanceId);
+    if (instanceId !== null) setSelectedTextId(null);
+  }
+
+  function handleSelectText(instanceId: number | null) {
+    setSelectedTextId(instanceId);
+    if (instanceId !== null) setSelectedStickerId(null);
+  }
+
+  function handleAddText(rawText: string) {
+    const text = rawText.trim().slice(0, MAX_TEXT_LENGTH);
+    if (!text || textOverlays.length >= MAX_TEXT_OVERLAYS) return;
+    const placement = getTextPlacement(textOverlays.length);
+    const instanceId = nextTextInstanceRef.current;
+    nextTextInstanceRef.current += 1;
+    setErrorMessage(null);
+    setTextOverlays([
+      ...textOverlays,
+      {
+        instanceId,
+        text,
+        x: placement.x,
+        y: placement.y,
+        color: DEFAULT_TEXT_COLOR,
+        fontId: DEFAULT_TEXT_FONT,
+      },
+    ]);
+    setSelectedTextId(instanceId);
+    setSelectedStickerId(null);
+  }
+
+  function handleChangeSelectedText(nextText: string) {
+    if (selectedTextId === null) return;
+    const text = sanitizeText(nextText);
+    setTextOverlays((current) =>
+      current.map((overlay) =>
+        overlay.instanceId === selectedTextId ? { ...overlay, text } : overlay,
+      ),
+    );
+  }
+
+  function handleChangeSelectedTextFont(fontId: TextFontId) {
+    if (selectedTextId === null) return;
+    setTextOverlays((current) =>
+      current.map((overlay) =>
+        overlay.instanceId === selectedTextId ? { ...overlay, fontId } : overlay,
+      ),
+    );
+  }
+
+  function handleChangeSelectedTextColor(color: string) {
+    if (selectedTextId === null) return;
+    setTextOverlays((current) =>
+      current.map((overlay) =>
+        overlay.instanceId === selectedTextId ? { ...overlay, color } : overlay,
+      ),
+    );
+  }
+
+  function handleRemoveSelectedText() {
+    if (selectedTextId === null) return;
+    setErrorMessage(null);
+    setTextOverlays((current) =>
+      current.filter((overlay) => overlay.instanceId !== selectedTextId),
+    );
+    setSelectedTextId(null);
+  }
+
+  function handleClearAllText() {
+    setErrorMessage(null);
+    setTextOverlays([]);
+    setSelectedTextId(null);
+  }
+
+  function handleMoveText(instanceId: number, x: number, y: number) {
+    setTextOverlays((current) =>
+      current.map((overlay) =>
+        overlay.instanceId === instanceId ? { ...overlay, x, y } : overlay,
+      ),
+    );
+  }
+
   function handleRetryRender() {
     setErrorMessage(null);
     setRenderAttempt((attempt) => attempt + 1);
@@ -250,6 +348,8 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const selectedStickerName = selectedSticker
     ? STICKER_BY_ID[selectedSticker.stickerId].name
     : null;
+  const selectedText =
+    textOverlays.find((overlay) => overlay.instanceId === selectedTextId) ?? null;
   const frame = getFrame(frameId);
 
   return (
@@ -278,15 +378,20 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               shots={shots}
               frameId={frameId}
               stickers={stickers}
+              textOverlays={textOverlays}
               backgroundColor={backgroundColor}
               borderColor={borderColor}
               filterId={filterId}
               selectedStickerId={selectedStickerId}
+              selectedTextId={selectedTextId}
               renderAttempt={renderAttempt}
               onError={setErrorMessage}
-              onSelectSticker={setSelectedStickerId}
+              onSelectSticker={handleSelectSticker}
               onMoveSticker={handleMoveSticker}
-              onRemoveSelected={handleRemoveSelected}
+              onRemoveSelectedSticker={handleRemoveSelected}
+              onSelectText={handleSelectText}
+              onMoveText={handleMoveText}
+              onRemoveSelectedText={handleRemoveSelectedText}
             />
           </StripPrintSlot>
           {!isPrinting && (
@@ -296,6 +401,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   shots={shots}
                   frameId={frameId}
                   stickers={stickers}
+                  textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
@@ -307,14 +413,15 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   shots={shots}
                   frameId={frameId}
                   stickers={stickers}
+                  textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
                 />
               </div>
               <p className="max-w-[300px] text-sm text-muted">
-                Drag stickers on the strip to move them. Use the controls to resize and rotate. Arrow
-                keys nudge; Delete removes the selected sticker.
+                Drag stickers or text on the strip to move them. Use the controls to resize and
+                rotate stickers, and arrow keys nudge the selected item. Delete removes it.
               </p>
             </div>
           )}
@@ -391,6 +498,27 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 onClearAll={handleClearAllStickers}
                 onChangeSelectedScale={handleChangeSelectedScale}
                 onChangeSelectedRotation={handleChangeSelectedRotation}
+              />
+            </section>
+            <section className="edit-reveal edit-reveal-delay-5 flex flex-col gap-4 border-t border-line pt-6">
+              <div className="flex flex-col gap-1">
+                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                  05 · Text
+                </p>
+                <h2 className="text-2xl font-black tracking-tight">Add a caption.</h2>
+                <p className="text-sm text-muted">
+                  Type a note, place it anywhere on the strip, then pick a font and color.
+                </p>
+              </div>
+              <TextPicker
+                textOverlaysCount={textOverlays.length}
+                selectedText={selectedText}
+                onAddText={handleAddText}
+                onChangeText={handleChangeSelectedText}
+                onChangeFont={handleChangeSelectedTextFont}
+                onChangeColor={handleChangeSelectedTextColor}
+                onRemoveSelected={handleRemoveSelectedText}
+                onClearAll={handleClearAllText}
               />
             </section>
             <div className="edit-reveal edit-reveal-delay-5 flex flex-wrap items-center gap-3 border-t border-line pt-6">
