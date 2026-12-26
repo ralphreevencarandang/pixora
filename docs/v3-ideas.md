@@ -127,7 +127,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Completing a strip slides it smoothly out of a slot; downloaded image stays crisp and full-size; reduced-motion setting disables the slide smoothly.
 
 ### Feature 3.10: Editable Text Overlay Tool (Move, Color, Font)
-- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Let users place custom text onto the photo/strip, **drag to move** it, **change color** (curated swatches + optional custom picker), and **change font** (curated readable font pack).
 - **Watch-outs for the AI agent:**
   - Smooth drag on BOTH desktop mouse and mobile touchscreens.
@@ -197,6 +197,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Deleting the last photo shows "No photos yet."; a failed delete shows a friendly error and leaves the photo in place.
 
 ### Feature 3.17: FAQ Page Cleanup
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Remove the **"Back to home"** and **"Open the booth"** buttons from the `/about` FAQ page; the header nav remains the way back.
 - **Rules & edge cases:**
   - Remove only those buttons; keep the FAQ content, page header, and footer unchanged.
@@ -204,6 +205,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - `/about` shows the FAQ with neither button, and the header nav links still navigate on laptop and phone.
 
 ### Feature 3.18: Footer Credit Cleanup
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Remove the **"Created by ralphreevencarandang"** credit line from the footer.
 - **Rules & edge cases:**
   - Keep the PIXORA wordmark, copyright year, and social icons; remove now-unused credit config if nothing else uses it.
