@@ -6,7 +6,6 @@ import { GalleryPhotoList } from "@/components/gallery-photo-list";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PageIntro } from "@/components/page-intro";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
-import { SignOutButton } from "@/components/sign-out-button";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
 import { createNoIndexMetadata } from "@/lib/seo";
@@ -48,17 +47,7 @@ async function GalleryContent() {
     })),
   );
 
-  return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[2px] border border-line bg-mint px-4 py-3">
-        <p className="text-sm text-muted">
-          Signed in as <span className="font-semibold text-ink">{session.user.email}</span>
-        </p>
-        <SignOutButton />
-      </div>
-      <GalleryPhotoList photos={photos} />
-    </div>
-  );
+  return <GalleryPhotoList photos={photos} />;
 }
 
 export default function GalleryPage() {
