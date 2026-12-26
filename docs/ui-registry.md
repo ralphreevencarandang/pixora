@@ -15,6 +15,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Gallery | `/gallery` | Grid of the user's saved photos, download, empty state, log out |
 | My Account | `/my-account` | Personal Information, profile picture upload/preview with initials fallback, Change Password form (or managed-by-Google/GitHub note for OAuth-only accounts), friendly logged-out state |
 | About / FAQ | `/about` | Honest short explanation of Pixora and common questions; header nav is the way back (no page action buttons) |
+| Not found | Any unknown URL | Branded 404 inside the shared header/footer: `404 · Not found` kicker, plain-English message, one primary "Back to the booth" button, real 404 status |
 | Email | Inline step on Edit | Send the strip as a PNG attachment to an email address |
 
 ## Reusable components

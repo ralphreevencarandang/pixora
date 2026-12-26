@@ -124,5 +124,10 @@ Manual sign-up and login validation runs in the browser via `lib/auth-validation
 - `app/robots.ts` serves `/robots.txt` (allows `/`, disallows `/api/`, lists the sitemap); `app/sitemap.ts` serves `/sitemap.xml` with the four public pages. Both are static routes.
 - `/edit` renders its `PageIntro` during the loading state so server HTML includes the page's single `<h1>`. Every other page already has one `<h1>` (home hero or `PageIntro`).
 
+### Branded 404 page (V3 task 3.15)
+- Root `app/not-found.tsx` is a Server Component rendered inside the root layout, so it automatically gets the shared header, footer, fonts, and retro booth tokens.
+- It reuses `PageIntro` for the mono kicker, the single `<h1>` ("We couldn't find that page."), and the friendly explanation, and uses `PRIMARY_BUTTON_CLASSES` for the one primary action ("Back to the booth" → `/booth`). No client components are imported by the 404 page.
+- Unmatched URLs and nested unknown paths return a real HTTP 404 status; Next.js automatically injects `<meta name="robots" content="noindex">` for 404 responses.
+
 ## Realtime
 No Realtime feature is planned for Version 1 (live rooms and multi-person parties are non-goals). If live updates are ever needed later, the simplest alternative is polling (refresh on an interval or when the user acts) — no extra service required.

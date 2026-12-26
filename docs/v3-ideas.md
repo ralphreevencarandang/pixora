@@ -177,6 +177,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Inspecting page source / dev tools shows unique title, description, and OG preview tags on public pages, `sitemap.xml` and `robots.txt` load cleanly, and auth pages carry `noindex`.
 
 ### Feature 3.15: Custom 404 Not Found Page
+- **Status:** DONE — built and owner-tested 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Branded 404 page matching the redesigned site's exact header, footer, colors, and typography.
 - **Rules:** Plain-English message, one clear primary button back to the photobooth, zero dead links, zero AI slop, and returns an actual **404 HTTP status code**.
 - **How I know it worked:**
