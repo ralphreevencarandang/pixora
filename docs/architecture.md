@@ -42,6 +42,9 @@ Laptop browser
   └─ download ── saved to the laptop. Nothing leaves the device.
 ```
 
+### Booth sounds (V3 task 3.8)
+Countdown ticks and shutter clicks are synthesized in the browser with the Web Audio API (`lib/booth-sound.ts`) — no audio files or external requests. `SoundToggle` above the camera card stores the Sound On / Muted choice in `localStorage` (`pixora.booth-sound-muted`), audio unlocks on the first click/tap or keypress, and muting sets the master gain to 0 and suspends the audio context immediately.
+
 ### Login path (gallery / email)
 ```
 Laptop browser

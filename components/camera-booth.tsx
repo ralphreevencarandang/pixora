@@ -11,6 +11,7 @@ import { PrimaryButton } from "@/components/primary-button";
 import { SecondaryButton } from "@/components/secondary-button";
 import { SpaceCue } from "@/components/space-cue";
 import { Spinner } from "@/components/spinner";
+import { playCountdownTick, playShutterSound, unlockBoothAudio } from "@/lib/booth-sound";
 import {
   captureVideoFrame,
   classifyCameraError,
@@ -237,6 +238,7 @@ export function CameraBooth() {
       failCamera("The camera stopped. Check that it is still connected, then try again.");
       return;
     }
+    unlockBoothAudio();
 
     const runId = runIdRef.current + 1;
     runIdRef.current = runId;
@@ -253,6 +255,7 @@ export function CameraBooth() {
         for (let count = COUNTDOWN_SECONDS; count >= 1; count--) {
           if (runIdRef.current !== runId) return;
           setCountdownValue(count);
+          playCountdownTick();
           await wait(COUNTDOWN_STEP_MS);
         }
         if (runIdRef.current !== runId) return;
@@ -260,6 +263,7 @@ export function CameraBooth() {
         setCountdownValue(null);
         setIsFlashing(true);
         captured.push(captureVideoFrame(video, isMirrored));
+        playShutterSound();
         shotsRef.current = [...captured];
         setShots([...captured]);
         await wait(SHUTTER_FLASH_MS);
@@ -297,6 +301,7 @@ export function CameraBooth() {
       failCamera("The camera stopped. Check that it is still connected, then try again.");
       return;
     }
+    unlockBoothAudio();
 
     isManualBusyRef.current = true;
     setIsManualShotBusy(true);
@@ -307,6 +312,7 @@ export function CameraBooth() {
       const shot = captureVideoFrame(video, isFrontFacingStream(stream));
       if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
+      playShutterSound();
       const captured = [...shotsRef.current, shot];
       shotsRef.current = captured;
       setShots(captured);

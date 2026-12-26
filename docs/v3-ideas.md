@@ -106,6 +106,7 @@ Safety Net Required Before Coding: Create a **`v3` Git branch** AND a separate *
   - Pressing Space fires 1 shot without scrolling the page or firing while typing in a form.
 
 ### Feature 3.8: Timer & Capture Sound Effects
+- **Status:** DONE — built 2026-12-26 (see `docs/progress-tracker.md`).
 - **Goal:** Add a subtle **tick sound** on each countdown step and a crisp **shutter capture sound** when snapping a photo.
 - **Watch-outs for the AI agent:**
   - Add a clear **Sound On / Mute** toggle and remember the user's choice.

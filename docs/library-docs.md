@@ -26,6 +26,7 @@ Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills
 That is it. Everything else the booth needs is built into the browser:
 - `navigator.mediaDevices.getUserMedia` — the camera (no install).
 - Canvas API — stitching the 4 shots and drawing frames/stickers (no install).
+- Web Audio API (`AudioContext`) — subtle countdown tick and shutter sounds synthesized in the browser (no audio files, no install).
 - The browser's built-in file download — saving the strip (no install).
 
 ## Rules
