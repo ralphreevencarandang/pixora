@@ -25,7 +25,11 @@ import { InstagramShareButton } from "@/components/instagram-share-button";
 import { PhotoStrip, type StickerTransformPatch, type TextTransformPatch } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
-import { SecondaryButton, SECONDARY_BUTTON_COMPACT_CLASSES } from "@/components/secondary-button";
+import {
+  SecondaryButton,
+  SECONDARY_BUTTON_CLASSES,
+  SECONDARY_BUTTON_COMPACT_CLASSES,
+} from "@/components/secondary-button";
 import { Spinner } from "@/components/spinner";
 import { StartOverButton } from "@/components/start-over-button";
 import { StickerPicker } from "@/components/sticker-picker";
@@ -68,6 +72,8 @@ import { useMediaQuery } from "@/lib/use-media-query";
 const DEFAULT_FRAME_ID: FrameId = "double-rule";
 const REVEAL_MS = 420;
 const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 type StripEditorProps = {
@@ -95,15 +101,20 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<EditorTab>("frame");
   const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
+  const [isPreviewExpanded, setIsPreviewExpanded] = useState(false);
   const isMobile = useMediaQuery("(max-width: 767px)");
   const [isPrinting, setIsPrinting] = useState(
     () =>
       typeof window !== "undefined" &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  const isExpanded = isMobile && isPreviewExpanded && !isPrinting;
   const nextStickerInstanceRef = useRef(1);
   const nextTextInstanceRef = useRef(1);
   const previewRef = useRef<HTMLDivElement>(null);
+  const expandedOverlayRef = useRef<HTMLDivElement>(null);
+  const enlargeButtonRef = useRef<HTMLButtonElement>(null);
+  const collapseButtonRef = useRef<HTMLButtonElement>(null);
   const beforeRevealRectRef = useRef<DOMRect | null>(null);
   const isPrintingRef = useRef(isPrinting);
   const wasPrintingRef = useRef(isPrinting);
@@ -112,6 +123,59 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   useEffect(() => {
     isPrintingRef.current = isPrinting;
   }, [isPrinting]);
+
+  const closeExpandedPreview = useCallback(() => {
+    setIsPreviewExpanded(false);
+    window.requestAnimationFrame(() => enlargeButtonRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!isExpanded) return;
+    const overlay = expandedOverlayRef.current;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    collapseButtonRef.current?.focus();
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeExpandedPreview();
+        return;
+      }
+      if (event.key !== "Tab" || !overlay) return;
+
+      const focusable = Array.from(
+        overlay.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.offsetParent !== null);
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      const active = document.activeElement;
+      if (!overlay.contains(active)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (active === overlay) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isExpanded, closeExpandedPreview]);
 
   const handlePrintingEnd = useCallback(() => {
     if (!isPrintingRef.current) return;
@@ -428,8 +492,11 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     filterId !== "original" ||
     stickers.length > 0 ||
     textOverlays.length > 0;
+  const layoutAspect = layout.width / layout.height;
+  const isTallLayout = layoutAspect < 0.8;
+  const showEnlargeLabel = layoutAspect < 0.5;
   const previewStyle = {
-    "--strip-aspect": String(layout.width / layout.height),
+    "--strip-aspect": String(layoutAspect),
   } as CSSProperties;
 
   function getPanelProps(tab: EditorTab) {
@@ -460,14 +527,65 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
         }
       >
         <div
+          ref={isExpanded ? expandedOverlayRef : undefined}
+          role={isExpanded ? "dialog" : undefined}
+          aria-modal={isExpanded ? "true" : undefined}
+          aria-label={isExpanded ? "Enlarged strip preview" : undefined}
           className={
             isPrinting
               ? "flex w-full flex-col items-center"
-              : "sticky top-0 z-30 -mx-4 flex min-w-0 flex-col gap-3 border-b border-ink bg-paper px-4 pb-3 pt-2 sm:-mx-6 sm:px-6 md:top-8 md:z-auto md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0"
+              : isExpanded
+                ? "safe-modal fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 overflow-y-auto bg-paper"
+                : "sticky top-0 z-30 -mx-4 flex min-w-0 flex-col gap-3 border-b border-ink bg-paper px-4 pb-3 pt-2 sm:-mx-6 sm:px-6 md:top-8 md:z-auto md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0"
           }
         >
+          {!isPrinting && isMobile && !isExpanded && isTallLayout && (
+            <button
+              ref={enlargeButtonRef}
+              type="button"
+              onClick={() => setIsPreviewExpanded(true)}
+              aria-label="Enlarge preview"
+              title="Enlarge preview"
+              className={`absolute right-2 top-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-[2px] border border-ink bg-paper text-xs font-semibold text-ink transition-colors duration-150 hover:bg-mint focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                showEnlargeLabel ? "px-2" : "w-11"
+              }`}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="size-4 shrink-0">
+                <path
+                  d="M6 2H2v4M10 2h4v4M6 14H2v-4M10 14h4v-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {showEnlargeLabel && <span>Enlarge</span>}
+            </button>
+          )}
+          {isExpanded && (
+            <div className="flex w-full max-w-md items-center justify-between gap-3">
+              <div className="flex min-w-0 flex-col">
+                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                  Bigger preview
+                </p>
+                <p className="text-sm text-muted">
+                  Drag, resize, or rotate your selected item.
+                </p>
+              </div>
+              <button
+                ref={collapseButtonRef}
+                type="button"
+                onClick={closeExpandedPreview}
+                className={`${SECONDARY_BUTTON_CLASSES} shrink-0`}
+              >
+                Done
+              </button>
+            </div>
+          )}
           <StripPrintSlot
             isPrinting={isPrinting}
+            isExpanded={isExpanded}
             onPrintingEnd={handlePrintingEnd}
             rootRef={previewRef}
             style={previewStyle}
