@@ -8,19 +8,24 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type CSSProperties,
   type ReactNode,
 } from "react";
 import { DownloadButton } from "@/components/download-button";
+import { EditorLayoutPanel } from "@/components/editor-layout-panel";
+import { EditorShareSheet } from "@/components/editor-share-sheet";
+import { EditorTabBar, type EditorTab } from "@/components/editor-tab-bar";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorNotice } from "@/components/error-notice";
 import { FilterPicker } from "@/components/filter-picker";
 import { FrameColorPicker } from "@/components/frame-color-picker";
 import { FramePicker } from "@/components/frame-picker";
 import { FrameTextControls } from "@/components/frame-text-controls";
-import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { InstagramShareButton } from "@/components/instagram-share-button";
 import { PhotoStrip, type StickerTransformPatch, type TextTransformPatch } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
+import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
+import { SecondaryButton, SECONDARY_BUTTON_COMPACT_CLASSES } from "@/components/secondary-button";
 import { Spinner } from "@/components/spinner";
 import { StartOverButton } from "@/components/start-over-button";
 import { StickerPicker } from "@/components/sticker-picker";
@@ -58,7 +63,9 @@ import {
   type PlacedTextOverlay,
   type TextFontId,
 } from "@/lib/text-overlays";
+import { useMediaQuery } from "@/lib/use-media-query";
 
+const DEFAULT_FRAME_ID: FrameId = "double-rule";
 const REVEAL_MS = 420;
 const REVEAL_EASING = "cubic-bezier(0.22, 1, 0.36, 1)";
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -74,7 +81,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     loadBoothSession,
     () => null,
   );
-  const [frameId, setFrameId] = useState<FrameId>("double-rule");
+  const [frameId, setFrameId] = useState<FrameId>(DEFAULT_FRAME_ID);
   const [backgroundColor, setBackgroundColor] = useState<string | null>(null);
   const [borderColor, setBorderColor] = useState<string | null>(null);
   const [borderText, setBorderText] = useState("");
@@ -86,6 +93,9 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const [selectedTextId, setSelectedTextId] = useState<number | null>(null);
   const [renderAttempt, setRenderAttempt] = useState(0);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<EditorTab>("frame");
+  const [isShareSheetOpen, setIsShareSheetOpen] = useState(false);
+  const isMobile = useMediaQuery("(max-width: 767px)");
   const [isPrinting, setIsPrinting] = useState(
     () =>
       typeof window !== "undefined" &&
@@ -349,6 +359,11 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setRenderAttempt((attempt) => attempt + 1);
   }
 
+  function handleChangeTab(tab: EditorTab) {
+    setActiveTab(tab);
+    if (isMobile) window.scrollTo(0, 0);
+  }
+
   if (session === null) {
     return (
       <div className="flex flex-1 flex-col gap-8">
@@ -392,28 +407,70 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const selectedText =
     textOverlays.find((overlay) => overlay.instanceId === selectedTextId) ?? null;
   const frame = getFrame(frameId);
+  const stripProps = {
+    shots,
+    frameId,
+    layoutId,
+    stickers,
+    textOverlays,
+    backgroundColor,
+    borderColor,
+    filterId,
+    borderText,
+    showBorderDate,
+  };
+  const hasEdits =
+    frameId !== DEFAULT_FRAME_ID ||
+    backgroundColor !== null ||
+    borderColor !== null ||
+    borderText.length > 0 ||
+    !showBorderDate ||
+    filterId !== "original" ||
+    stickers.length > 0 ||
+    textOverlays.length > 0;
+  const previewStyle = {
+    "--strip-aspect": String(layout.width / layout.height),
+  } as CSSProperties;
+
+  function getPanelProps(tab: EditorTab) {
+    const base = { id: `editor-panel-${tab}` };
+    if (!isMobile) return base;
+    return {
+      ...base,
+      role: "tabpanel",
+      "aria-labelledby": `editor-tab-${tab}`,
+    };
+  }
+
+  function panelClassName(tab: EditorTab) {
+    const isActive = activeTab === tab;
+    return `${isActive ? "flex" : "hidden"} min-w-0 flex-col gap-6 md:flex ${
+      tab === "frame" ? "" : "md:border-t md:border-line md:pt-6"
+    }`;
+  }
 
   return (
-    <div className="flex flex-1 flex-col gap-8">
-      {!isPrinting && <div className="edit-reveal">{intro}</div>}
+    <div className="flex flex-1 flex-col gap-4 pb-36 md:gap-8 md:pb-0">
+      {!isPrinting && <div className="edit-reveal sr-only md:not-sr-only">{intro}</div>}
       <div
         className={
           isPrinting
             ? "flex flex-1 flex-col items-center justify-center"
-            : "grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start md:gap-8"
+            : "grid min-w-0 grid-cols-1 gap-4 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start md:gap-8"
         }
       >
         <div
           className={
             isPrinting
               ? "flex w-full flex-col items-center"
-              : "flex min-w-0 flex-col gap-3 md:sticky md:top-8"
+              : "sticky top-0 z-30 -mx-4 flex min-w-0 flex-col gap-3 border-b border-ink bg-paper px-4 pb-3 pt-2 sm:-mx-6 sm:px-6 md:top-8 md:z-auto md:mx-0 md:border-0 md:bg-transparent md:px-0 md:pb-0 md:pt-0"
           }
         >
           <StripPrintSlot
             isPrinting={isPrinting}
             onPrintingEnd={handlePrintingEnd}
             rootRef={previewRef}
+            style={previewStyle}
           >
             <PhotoStrip
               shots={shots}
@@ -438,50 +495,16 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               onRemoveSelectedText={handleRemoveSelectedText}
             />
           </StripPrintSlot>
-          {!isPrinting && (
-            <div className="edit-reveal edit-reveal-delay-1 flex flex-col gap-3">
+          {!isPrinting && !isMobile && (
+            <div className="edit-reveal edit-reveal-delay-1 hidden flex-col gap-3 md:flex">
               <div className="mx-auto w-full max-w-[300px] md:mx-0">
-                <DownloadButton
-                  shots={shots}
-                  frameId={frameId}
-                  layoutId={layoutId}
-                  stickers={stickers}
-                  textOverlays={textOverlays}
-                  backgroundColor={backgroundColor}
-                  borderColor={borderColor}
-                  filterId={filterId}
-                  borderText={borderText}
-                  showBorderDate={showBorderDate}
-                />
+                <DownloadButton {...stripProps} />
               </div>
               <div className="mx-auto w-full max-w-[300px] md:mx-0">
-                <InstagramShareButton
-                  shots={shots}
-                  frameId={frameId}
-                  layoutId={layoutId}
-                  stickers={stickers}
-                  textOverlays={textOverlays}
-                  backgroundColor={backgroundColor}
-                  borderColor={borderColor}
-                  filterId={filterId}
-                  borderText={borderText}
-                  showBorderDate={showBorderDate}
-                />
+                <InstagramShareButton {...stripProps} />
               </div>
               <div className="mx-auto w-full max-w-[300px] md:mx-0">
-                <StripAccountActions
-                  isSignedIn={isSignedIn}
-                  shots={shots}
-                  frameId={frameId}
-                  layoutId={layoutId}
-                  stickers={stickers}
-                  textOverlays={textOverlays}
-                  backgroundColor={backgroundColor}
-                  borderColor={borderColor}
-                  filterId={filterId}
-                  borderText={borderText}
-                  showBorderDate={showBorderDate}
-                />
+                <StripAccountActions isSignedIn={isSignedIn} {...stripProps} />
               </div>
               <p className="mx-auto w-full max-w-[300px] text-sm text-muted md:mx-0">
                 Drag stickers or text to move them. Use the corner handles to resize, the top
@@ -491,125 +514,185 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
           )}
         </div>
         {!isPrinting && (
-          <div className="flex min-w-0 flex-col gap-8">
+          <div className="edit-reveal edit-reveal-delay-2 flex min-w-0 flex-col gap-6 md:gap-8">
             {errorMessage && (
-              <div className="edit-reveal edit-reveal-delay-1">
-                <ErrorNotice
-                  message={errorMessage}
-                  onRetry={handleRetryRender}
-                  retryLabel="Try again"
-                />
-              </div>
+              <ErrorNotice
+                message={errorMessage}
+                onRetry={handleRetryRender}
+                retryLabel="Try again"
+              />
             )}
-            <section className="edit-reveal edit-reveal-delay-2 flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
-                  01 · Frame
-                </p>
-                <h2 className="text-2xl font-black tracking-tight">Choose a frame.</h2>
-                <p className="text-sm text-muted">
-                  Pick a collection and choose a frame.
-                </p>
-              </div>
-              <FramePicker
-                selectedFrameId={frameId}
-                layoutId={layoutId}
-                onSelect={handleSelectFrame}
-              />
-            </section>
-            <section className="edit-reveal edit-reveal-delay-3 flex flex-col gap-4 border-t border-line pt-6">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
-                  02 · Colors &amp; border
-                </p>
-                <h2 className="text-2xl font-black tracking-tight">Tune the colors.</h2>
-                <p className="text-sm text-muted">
-                  Recolorable frames accept a custom background and border color. Add a date or
-                  custom wording to the border.
-                </p>
-              </div>
-              <FrameColorPicker
-                backgroundColor={backgroundColor}
-                borderColor={borderColor}
-                frameBackgroundColor={frame.backgroundColor}
-                frameBorderColor={frame.photoBorderColor}
-                isRecolorable={frame.recolorable}
-                onChangeBackground={handleChangeBackground}
-                onChangeBorder={handleChangeBorder}
-                onReset={handleResetColors}
-              />
-              <div className="border-t border-line pt-4">
-                <FrameTextControls
-                  showBorderDate={showBorderDate}
-                  borderText={borderText}
-                  onChangeShowDate={handleChangeShowBorderDate}
-                  onChangeBorderText={handleChangeBorderText}
+            <div {...getPanelProps("frame")} className={panelClassName("frame")}>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    01 · Frame
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">Choose a frame.</h2>
+                  <p className="text-sm text-muted">
+                    Pick a collection and choose a frame.
+                  </p>
+                </div>
+                <FramePicker
+                  selectedFrameId={frameId}
+                  layoutId={layoutId}
+                  onSelect={handleSelectFrame}
                 />
-              </div>
-            </section>
-            <section className="edit-reveal edit-reveal-delay-4 flex flex-col gap-4 border-t border-line pt-6">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
-                  03 · Filters
-                </p>
-                <h2 className="text-2xl font-black tracking-tight">Pick a photo look.</h2>
-                <p className="text-sm text-muted">
-                  Apply a look to the photos only. Frames and stickers stay in color.
-                </p>
-              </div>
-              <FilterPicker selectedFilterId={filterId} onSelect={handleSelectFilter} />
-            </section>
-            <section className="edit-reveal edit-reveal-delay-5 flex flex-col gap-4 border-t border-line pt-6">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
-                  04 · Stickers
-                </p>
-                <h2 className="text-2xl font-black tracking-tight">Add some stickers.</h2>
-                <p className="text-sm text-muted">Pick a set, then add stickers to your strip.</p>
-              </div>
-              <StickerPicker
-                stickersCount={stickers.length}
-                selectedStickerName={selectedStickerName}
-                selectedStickerScale={selectedSticker?.scale ?? null}
-                selectedStickerRotation={selectedSticker?.rotation ?? null}
-                onAdd={handleAddSticker}
-                onUndo={handleUndoSticker}
-                onRemoveSelected={handleRemoveSelected}
-                onClearAll={handleClearAllStickers}
-                onChangeSelectedScale={handleChangeSelectedScale}
-                onChangeSelectedRotation={handleChangeSelectedRotation}
-              />
-            </section>
-            <section className="edit-reveal edit-reveal-delay-5 flex flex-col gap-4 border-t border-line pt-6">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
-                  05 · Text
-                </p>
-                <h2 className="text-2xl font-black tracking-tight">Add a caption.</h2>
-                <p className="text-sm text-muted">
-                  Type a note, place it anywhere on the strip, then pick a font and color.
-                </p>
-              </div>
-              <TextPicker
-                textOverlaysCount={textOverlays.length}
-                selectedText={selectedText}
-                onAddText={handleAddText}
-                onChangeText={handleChangeSelectedText}
-                onChangeFont={handleChangeSelectedTextFont}
-                onChangeColor={handleChangeSelectedTextColor}
-                onRemoveSelected={handleRemoveSelectedText}
-                onClearAll={handleClearAllText}
-              />
-            </section>
-            <div className="edit-reveal edit-reveal-delay-5 flex flex-wrap items-center gap-3 border-t border-line pt-6">
-              <StartOverButton />
-              <Link href="/" className={GHOST_BUTTON_CLASSES}>
-                Back to home
-              </Link>
+              </section>
+              <section className="flex flex-col gap-4 border-t border-line pt-6">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    02 · Colors &amp; border
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">Tune the colors.</h2>
+                  <p className="text-sm text-muted">
+                    Recolorable frames accept a custom background and border color. Add a date or
+                    custom wording to the border.
+                  </p>
+                </div>
+                <FrameColorPicker
+                  backgroundColor={backgroundColor}
+                  borderColor={borderColor}
+                  frameBackgroundColor={frame.backgroundColor}
+                  frameBorderColor={frame.photoBorderColor}
+                  isRecolorable={frame.recolorable}
+                  onChangeBackground={handleChangeBackground}
+                  onChangeBorder={handleChangeBorder}
+                  onReset={handleResetColors}
+                />
+                <div className="border-t border-line pt-4">
+                  <FrameTextControls
+                    showBorderDate={showBorderDate}
+                    borderText={borderText}
+                    onChangeShowDate={handleChangeShowBorderDate}
+                    onChangeBorderText={handleChangeBorderText}
+                  />
+                </div>
+              </section>
+            </div>
+            <div {...getPanelProps("filter")} className={panelClassName("filter")}>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    03 · Filters
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">
+                    Pick a photo look.
+                  </h2>
+                  <p className="text-sm text-muted">
+                    Apply a look to the photos only. Frames and stickers stay in color.
+                  </p>
+                </div>
+                <FilterPicker selectedFilterId={filterId} onSelect={handleSelectFilter} />
+              </section>
+            </div>
+            <div {...getPanelProps("stickers")} className={panelClassName("stickers")}>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    04 · Stickers
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">
+                    Add some stickers.
+                  </h2>
+                  <p className="text-sm text-muted">
+                    Pick a set, then add stickers to your strip.
+                  </p>
+                </div>
+                <StickerPicker
+                  stickersCount={stickers.length}
+                  selectedStickerName={selectedStickerName}
+                  selectedStickerScale={selectedSticker?.scale ?? null}
+                  selectedStickerRotation={selectedSticker?.rotation ?? null}
+                  onAdd={handleAddSticker}
+                  onUndo={handleUndoSticker}
+                  onRemoveSelected={handleRemoveSelected}
+                  onClearAll={handleClearAllStickers}
+                  onChangeSelectedScale={handleChangeSelectedScale}
+                  onChangeSelectedRotation={handleChangeSelectedRotation}
+                />
+              </section>
+            </div>
+            <div {...getPanelProps("text")} className={panelClassName("text")}>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    05 · Text
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">Add a caption.</h2>
+                  <p className="text-sm text-muted">
+                    Type a note, place it anywhere on the strip, then pick a font and color.
+                  </p>
+                </div>
+                <TextPicker
+                  textOverlaysCount={textOverlays.length}
+                  selectedText={selectedText}
+                  onAddText={handleAddText}
+                  onChangeText={handleChangeSelectedText}
+                  onChangeFont={handleChangeSelectedTextFont}
+                  onChangeColor={handleChangeSelectedTextColor}
+                  onRemoveSelected={handleRemoveSelectedText}
+                  onClearAll={handleClearAllText}
+                />
+              </section>
+            </div>
+            <div {...getPanelProps("layout")} className={panelClassName("layout")}>
+              <section className="flex flex-col gap-4">
+                <div className="flex flex-col gap-1">
+                  <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+                    06 · Layout
+                  </p>
+                  <h2 className="text-xl font-black tracking-tight md:text-2xl">
+                    This strip&apos;s layout.
+                  </h2>
+                  <p className="text-sm text-muted">
+                    Want a different shape? Pick a new layout in the booth.
+                  </p>
+                </div>
+                <EditorLayoutPanel layoutId={layoutId} />
+              </section>
+            </div>
+            <div className="hidden flex-wrap items-center gap-3 border-t border-line pt-6 md:flex">
+              <StartOverButton hasEdits={hasEdits} />
             </div>
           </div>
         )}
       </div>
+      {!isPrinting && isMobile && (
+        <>
+          <div className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t-2 border-ink bg-paper md:hidden">
+            <EditorTabBar activeTab={activeTab} onChange={handleChangeTab} />
+            <div className="safe-inline grid grid-cols-4 items-start gap-1.5 pb-2 pt-2">
+              <StartOverButton hasEdits={hasEdits} compact className="w-full min-w-0" />
+              {isSignedIn ? (
+                <SaveToGalleryButton {...stripProps} compact />
+              ) : (
+                <Link
+                  href="/login?next=/edit"
+                  aria-label="Log in to save to gallery"
+                  className={`${SECONDARY_BUTTON_COMPACT_CLASSES} w-full min-w-0`}
+                >
+                  Save
+                </Link>
+              )}
+              <DownloadButton {...stripProps} compact />
+              <SecondaryButton
+                compact
+                className="w-full min-w-0"
+                onClick={() => setIsShareSheetOpen(true)}
+              >
+                Share
+              </SecondaryButton>
+            </div>
+          </div>
+          <EditorShareSheet
+            isOpen={isShareSheetOpen}
+            onClose={() => setIsShareSheetOpen(false)}
+            isSignedIn={isSignedIn}
+            {...stripProps}
+          />
+        </>
+      )}
     </div>
   );
 }

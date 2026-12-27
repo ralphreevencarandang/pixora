@@ -165,17 +165,17 @@ export function TextPicker({
               <p className="text-sm font-semibold">Color</p>
               <p className="font-mono text-xs uppercase text-muted">{selectedText.color}</p>
             </div>
-            <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+            <ul className="calm-scroll -mx-1 flex snap-x snap-proximity gap-2 overflow-x-auto px-1 pb-1 sm:mx-0 sm:grid sm:snap-none sm:grid-cols-6 sm:overflow-visible sm:px-0 sm:pb-0">
               {TEXT_COLOR_PRESETS.map((preset) => {
                 const isSelected = isSelectedColor(selectedText.color, preset.value);
                 return (
-                  <li key={preset.name}>
+                  <li key={preset.name} className="shrink-0 snap-start sm:shrink">
                     <button
                       type="button"
                       aria-label={`${preset.name} text color`}
                       aria-pressed={isSelected}
                       onClick={() => onChangeColor(preset.value)}
-                      className={`flex min-h-11 w-full flex-col items-center gap-1 rounded-[2px] border bg-paper p-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+                      className={`flex min-h-11 w-20 flex-col items-center gap-1 rounded-[2px] border bg-paper p-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:w-full ${
                         isSelected ? "border-ink" : "border-muted hover:border-ink"
                       }`}
                     >

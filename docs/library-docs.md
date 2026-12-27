@@ -33,6 +33,9 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V4 touch editing (task 4.5)
 - No new package — touch drag, corner resize, rotate, pinch/twist, and delete handles use browser Pointer Events, CSS `touch-action: none`, and the existing React/Tailwind/Canvas code.
 
+## Added for V4 mobile editor UX (task 4.6)
+- No new package — the mobile tab dock, share sheet, layout panel, compact button variants, and snap-scroll rows use existing React, Tailwind, CSS, and the existing `renderStripBlob`/Nodemailer integrations.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:

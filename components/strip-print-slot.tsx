@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type AnimationEvent, type ReactNode, type Ref } from "react";
+import { useEffect, type AnimationEvent, type CSSProperties, type ReactNode, type Ref } from "react";
 
 const PRINT_FALLBACK_MS = 3000;
 
@@ -8,6 +8,7 @@ type StripPrintSlotProps = {
   isPrinting: boolean;
   onPrintingEnd: () => void;
   rootRef?: Ref<HTMLDivElement>;
+  style?: CSSProperties;
   children: ReactNode;
 };
 
@@ -15,6 +16,7 @@ export function StripPrintSlot({
   isPrinting,
   onPrintingEnd,
   rootRef,
+  style,
   children,
 }: StripPrintSlotProps) {
   useEffect(() => {
@@ -30,8 +32,18 @@ export function StripPrintSlot({
   }
 
   return (
-    <div ref={rootRef} className="mx-auto w-full max-w-[300px] md:mx-0">
-      <div className="flex h-11 items-center justify-between bg-ink px-3 text-paper">
+    <div
+      ref={rootRef}
+      style={style}
+      className={`mx-auto w-full md:mx-0 ${
+        isPrinting ? "max-w-[300px]" : "editor-preview-slot"
+      }`}
+    >
+      <div
+        className={`flex items-center justify-between bg-ink px-3 text-paper ${
+          isPrinting ? "h-11" : "h-9 md:h-11"
+        }`}
+      >
         <span className="font-mono text-xs uppercase tracking-widest">Print</span>
         {isPrinting && (
           <button

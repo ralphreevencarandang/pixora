@@ -22,6 +22,7 @@ type SaveToGalleryButtonProps = {
   filterId?: FilterId;
   borderText?: string | null;
   showBorderDate?: boolean;
+  compact?: boolean;
 };
 
 type SaveSnapshot = {
@@ -70,6 +71,7 @@ export function SaveToGalleryButton({
   filterId = "original",
   borderText = null,
   showBorderDate = true,
+  compact = false,
 }: SaveToGalleryButtonProps) {
   const router = useRouter();
   const savingRef = useRef(false);
@@ -154,27 +156,33 @@ export function SaveToGalleryButton({
   const buttonLabel = isCurrentSaved
     ? "Saved"
     : hasNewVersion
-      ? "Save new version"
-      : "Save to gallery";
+      ? compact
+        ? "Save new"
+        : "Save new version"
+      : compact
+        ? "Save"
+        : "Save to gallery";
+  const messageClass = compact ? "text-[11px] leading-tight text-muted" : "text-sm text-muted";
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-1 md:gap-2">
       <SecondaryButton
         onClick={() => void handleSave()}
         isLoading={isSaving}
         loadingLabel="Saving…"
         disabled={isCurrentSaved}
+        compact={compact}
         className="w-full"
       >
         {buttonLabel}
       </SecondaryButton>
       {currentFeedback?.kind === "error" && (
-        <p role="alert" className="text-sm text-muted">
-          {currentFeedback.message}
+        <p role="alert" className={messageClass}>
+          {compact ? "Could not save. Try again." : currentFeedback.message}
         </p>
       )}
       {isCurrentSaved && (
-        <p role="status" className="text-sm text-muted">
+        <p role="status" className={messageClass}>
           {currentFeedback?.kind === "info"
             ? currentFeedback.message
             : "Saved to your gallery."}{" "}

@@ -88,6 +88,7 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
   - On a real phone, I can place a sticker and custom text, drag both with one thumb without the page scrolling, resize both via corner handle AND two-finger pinch, rotate, delete, and download — and the PNG matches my phone preview pixel-for-pixel with zero selection boxes baked in.
 
 ### Feature 4.6: Easy, Uncluttered Mobile Strip Editor UX
+- **Status:** DONE — built and verified 2026-12-28 (see `docs/progress-tracker.md` and `docs/architecture.md`).
 - **Goal:** Editing a strip on a phone should feel effortless — never cramped or buried under scrolling walls of controls.
 - **Layout pattern (Mobile vs. Desktop):**
   - **Mobile:** Keep the **live strip preview visible at the top/upper half** (compact fit with zero clipping), paired with a **single calm tabbed bottom toolbar / drawer** (`Frame`, `Filter`, `Stickers`, `Text`, `Layout`) and a **sticky bottom action bar** (`Start Over`, `Save`, `Download` / `Share`) respecting `env(safe-area-inset-bottom)`. Only ONE tab panel opens at a time so users don't scroll endlessly.

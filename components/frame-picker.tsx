@@ -199,7 +199,11 @@ export function FramePicker({ selectedFrameId, layoutId, onSelect }: FramePicker
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label="Frame collections" className="flex flex-wrap gap-2">
+      <div
+        role="group"
+        aria-label="Frame collections"
+        className="calm-scroll -mx-1 flex snap-x snap-proximity gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+      >
         {collections.map((collection) => {
           const count = frames.filter((frame) => frame.collection === collection).length;
           if (count === 0) return null;
@@ -210,7 +214,7 @@ export function FramePicker({ selectedFrameId, layoutId, onSelect }: FramePicker
               type="button"
               aria-pressed={isActive}
               onClick={() => setActiveCollection(collection)}
-              className={`inline-flex h-11 items-center gap-1.5 rounded-[2px] border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink ${
+              className={`inline-flex h-11 shrink-0 snap-start items-center gap-1.5 rounded-[2px] border px-3 text-sm font-semibold transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink md:shrink ${
                 isActive
                   ? "border-ink bg-mint text-ink"
                   : "border-line bg-paper text-muted hover:border-ink hover:bg-paper-warm hover:text-ink"

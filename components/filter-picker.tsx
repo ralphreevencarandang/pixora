@@ -26,7 +26,7 @@ export function FilterPicker({ selectedFilterId, onSelect }: FilterPickerProps) 
   return (
     <ul
       aria-label="Photo filters"
-      className="-mx-1 flex snap-x gap-2 overflow-x-auto px-1 pb-1"
+      className="calm-scroll -mx-1 flex snap-x snap-proximity gap-2 overflow-x-auto px-1 pb-1"
     >
       {FILTERS.map((filter) => {
         const isSelected = filter.id === selectedFilterId;
