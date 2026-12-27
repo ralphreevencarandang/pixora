@@ -64,7 +64,7 @@ export function GalleryPhotoCard({ photo, onDeleted }: GalleryPhotoCardProps) {
       <img
         src={photo.url}
         alt={photo.caption ? `Saved photo strip: ${photo.caption}` : "Saved photo strip"}
-        className="w-full border border-ink bg-paper-warm shadow-[4px_4px_0_var(--cream)]"
+        className="h-auto w-full border border-ink bg-paper-warm shadow-[4px_4px_0_var(--cream)]"
       />
       {photo.caption && (
         <p className="font-display text-base font-black tracking-tight">{photo.caption}</p>

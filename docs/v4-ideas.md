@@ -42,6 +42,7 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
 ## 3. Mobile-First Responsiveness & Unstretched Photos
 
 ### Fix 4.3: Zero Stretched Pictures on Mobile (Live Preview + Export)
+- **Status:** DONE — built and verified 2026-12-27 (see `docs/progress-tracker.md` and `docs/architecture.md`).
 - **Problem:** In mobile view, camera feeds and saved photos look stretched, squashed, or distorted because phone portrait sensors have different ratios than desktop webcams.
 - **Goal:** Keep every live preview, photo slot, saved gallery thumbnail, and downloaded PNG at its **true natural aspect ratio** (center-cropped, never squished).
 - **Technical watch-outs for the AI agent:**

@@ -283,7 +283,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
 
         setCountdownValue(null);
         setIsFlashing(true);
-        captured.push(captureVideoFrame(video, isMirrored));
+        captured.push(captureVideoFrame(video, isMirrored, layout.previewAspect));
         playShutterSound();
         shotsRef.current = [...captured];
         setShots([...captured]);
@@ -330,7 +330,11 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
     const runId = runIdRef.current;
 
     try {
-      const shot = captureVideoFrame(video, isFrontFacingStream(stream));
+      const shot = captureVideoFrame(
+        video,
+        isFrontFacingStream(stream),
+        layout.previewAspect,
+      );
       if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
       playShutterSound();
@@ -358,7 +362,15 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
       isManualBusyRef.current = false;
       if (!isUnmountedRef.current) setIsManualShotBusy(false);
     }
-  }, [status, isPreviewReady, failCamera, releaseStream, totalShots, layout.id]);
+  }, [
+    status,
+    isPreviewReady,
+    failCamera,
+    releaseStream,
+    totalShots,
+    layout.id,
+    layout.previewAspect,
+  ]);
 
   useEffect(() => {
     if (status !== "ready" || !isPreviewReady) return;

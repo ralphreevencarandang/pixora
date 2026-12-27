@@ -29,9 +29,9 @@ One place to list every screen and reusable piece. Before you make a new button,
 | LayoutPicker | Booth | Five tap-friendly layout cards with visual thumbnails, shot counts, selected state, saved-session discard notice, one primary Start camera button |
 | LayoutThumbnail | LayoutPicker | SVG miniature of a layout's exact slots and footer in paper/ink/mint tokens |
 | ConfirmModal | Booth | Portal alert dialog with focus trap, Escape/backdrop cancel, Keep/Confirm actions for discarding photos on layout change |
-| CameraView | Booth | Live preview framed to the layout's slot aspect ratio + countdown overlay |
+| CameraView | Booth | Live preview framed to the layout's slot aspect ratio + countdown overlay; centered `object-cover` center-crop keeps portrait/landscape phone streams unstretched |
 | CameraBooth | Booth | Camera permission, states, exact layout shot count (1/2/4) countdown capture, instant 1-shot/Snap now/Spacebar capture, Change layout confirmation, stream cleanup and ended-track retry |
-| PhotoStrip | Edit | The stitched layout preview (size depends on `layoutId`); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
+| PhotoStrip | Edit | The stitched layout preview (size depends on `layoutId`, kept at natural ratio via `h-auto w-full`); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | TextPicker | Edit | New text input (40-char cap + counter, max 5 layers), selected-text editor, 3 font tiles, color swatches + custom color, Delete text / Clear all |
@@ -49,7 +49,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
-| GalleryPhotoCard | Gallery | One saved strip: image, caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
+| GalleryPhotoCard | Gallery | One saved strip: image (`h-auto w-full`, keeps each PNG's natural ratio for old strips and new layouts), caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
 | DeletePhotoModal | Gallery | Portal centered modal over a dim ink backdrop: "Delete this photo?" with Keep photo (focused first) and Delete buttons, focus trap, Escape/backdrop close, scroll lock, Deleting… loading state, friendly error inside the modal |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
