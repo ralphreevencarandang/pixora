@@ -19,7 +19,7 @@ import { FramePicker } from "@/components/frame-picker";
 import { FrameTextControls } from "@/components/frame-text-controls";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { InstagramShareButton } from "@/components/instagram-share-button";
-import { PhotoStrip } from "@/components/photo-strip";
+import { PhotoStrip, type StickerTransformPatch, type TextTransformPatch } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { Spinner } from "@/components/spinner";
 import { StartOverButton } from "@/components/start-over-button";
@@ -36,11 +36,12 @@ import {
   subscribeSessionShots,
   type BoothSessionSnapshot,
 } from "@/lib/photo-session";
+import { normalizeRotation } from "@/lib/overlay-transform";
 import { STICKER_BY_ID } from "@/lib/sticker-sets";
 import {
   MAX_STICKERS,
-  MAX_STICKER_SCALE,
-  MIN_STICKER_SCALE,
+  clampStickerPosition,
+  clampStickerScale,
   getStickerPlacement,
   type PlacedSticker,
   type StickerId,
@@ -50,6 +51,8 @@ import {
   DEFAULT_TEXT_FONT,
   MAX_TEXT_LENGTH,
   MAX_TEXT_OVERLAYS,
+  clampTextRotation,
+  clampTextScale,
   getTextPlacement,
   sanitizeText,
   type PlacedTextOverlay,
@@ -213,34 +216,36 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setSelectedStickerId(null);
   }
 
+  function handleTransformSticker(instanceId: number, patch: StickerTransformPatch) {
+    setStickers((current) =>
+      current.map((sticker) => {
+        if (sticker.instanceId !== instanceId) return sticker;
+        const nextX = patch.x ?? sticker.x;
+        const nextY = patch.y ?? sticker.y;
+        const position = clampStickerPosition(nextX, nextY);
+        return {
+          ...sticker,
+          x: position.x,
+          y: position.y,
+          scale:
+            patch.scale === undefined ? sticker.scale : clampStickerScale(patch.scale),
+          rotation:
+            patch.rotation === undefined
+              ? sticker.rotation
+              : normalizeRotation(patch.rotation),
+        };
+      }),
+    );
+  }
+
   function handleChangeSelectedScale(scale: number) {
     if (selectedStickerId === null) return;
-    const clampedScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, scale));
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === selectedStickerId ? { ...sticker, scale: clampedScale } : sticker,
-      ),
-    );
+    handleTransformSticker(selectedStickerId, { scale });
   }
 
   function handleChangeSelectedRotation(rotation: number) {
     if (selectedStickerId === null) return;
-    const clampedRotation = Math.max(-180, Math.min(180, rotation));
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === selectedStickerId
-          ? { ...sticker, rotation: clampedRotation }
-          : sticker,
-      ),
-    );
-  }
-
-  function handleMoveSticker(instanceId: number, x: number, y: number) {
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === instanceId ? { ...sticker, x, y } : sticker,
-      ),
-    );
+    handleTransformSticker(selectedStickerId, { rotation });
   }
 
   function handleSelectSticker(instanceId: number | null) {
@@ -269,6 +274,8 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
         y: placement.y,
         color: DEFAULT_TEXT_COLOR,
         fontId: DEFAULT_TEXT_FONT,
+        scale: placement.scale,
+        rotation: placement.rotation,
       },
     ]);
     setSelectedTextId(instanceId);
@@ -318,11 +325,22 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setSelectedTextId(null);
   }
 
-  function handleMoveText(instanceId: number, x: number, y: number) {
+  function handleTransformText(instanceId: number, patch: TextTransformPatch) {
     setTextOverlays((current) =>
-      current.map((overlay) =>
-        overlay.instanceId === instanceId ? { ...overlay, x, y } : overlay,
-      ),
+      current.map((overlay) => {
+        if (overlay.instanceId !== instanceId) return overlay;
+        return {
+          ...overlay,
+          x: patch.x ?? overlay.x,
+          y: patch.y ?? overlay.y,
+          scale:
+            patch.scale === undefined ? overlay.scale : clampTextScale(patch.scale),
+          rotation:
+            patch.rotation === undefined
+              ? overlay.rotation
+              : clampTextRotation(patch.rotation),
+        };
+      }),
     );
   }
 
@@ -413,10 +431,10 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               renderAttempt={renderAttempt}
               onError={setErrorMessage}
               onSelectSticker={handleSelectSticker}
-              onMoveSticker={handleMoveSticker}
+              onTransformSticker={handleTransformSticker}
               onRemoveSelectedSticker={handleRemoveSelected}
               onSelectText={handleSelectText}
-              onMoveText={handleMoveText}
+              onTransformText={handleTransformText}
               onRemoveSelectedText={handleRemoveSelectedText}
             />
           </StripPrintSlot>
@@ -466,8 +484,8 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 />
               </div>
               <p className="mx-auto w-full max-w-[300px] text-sm text-muted md:mx-0">
-                Drag stickers or text on the strip to move them. Use the controls to resize and
-                rotate stickers, and arrow keys nudge the selected item. Delete removes it.
+                Drag stickers or text to move them. Use the corner handles to resize, the top
+                handle to rotate, or pinch with two fingers. Tap empty strip space to deselect.
               </p>
             </div>
           )}

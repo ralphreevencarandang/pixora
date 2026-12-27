@@ -217,7 +217,7 @@ export function TextPicker({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="max-w-xs text-sm text-muted">
           {selectedText
-            ? "Drag the text on the strip to move it. Arrow keys nudge; Delete removes the selected text."
+            ? "Drag the text to move it. Drag a corner to resize, the top handle to rotate, or pinch with two fingers. Delete removes it."
             : "Add text, then drag it anywhere on the strip."}
         </p>
         <div className="flex flex-wrap items-center gap-1">

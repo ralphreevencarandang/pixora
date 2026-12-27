@@ -48,7 +48,11 @@ export function StripPrintSlot({
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 z-10 h-2 bg-ink"
         />
-        <div className="strip-print-window -mx-2 -mb-2 overflow-hidden px-2 pb-2">
+        <div
+          className={`strip-print-window -mx-2 -mb-2 px-2 pb-2 ${
+            isPrinting ? "overflow-hidden" : "overflow-visible"
+          }`}
+        >
           <div
             onAnimationEnd={handleAnimationEnd}
             className={`border border-ink bg-paper-warm p-3 shadow-[4px_4px_0_var(--cream)] ${

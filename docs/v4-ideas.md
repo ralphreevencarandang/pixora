@@ -73,6 +73,7 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
 ## 4. Touch Editing & User-Friendly Mobile Strip Editor
 
 ### Feature 4.5: Touch-Friendly Drag, Resize & Rotate for Stickers, Text & Attachments
+- **Status:** DONE — built and owner-tested 2026-12-27 (see `docs/progress-tracker.md` and `docs/architecture.md`).
 - **Goal:** Stickers, text overlays, and any future attachments must be smooth to **drag, resize, and rotate using touch** on mobile AND mouse on desktop.
 - **Confirmed gesture decision (2026-12-27):** Support **both** large corner handles and two-finger pinch-to-resize (with optional two-finger twist-to-rotate on touch screens).
 - **Technical watch-outs for the AI agent:**

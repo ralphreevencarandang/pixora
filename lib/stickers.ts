@@ -86,6 +86,21 @@ export const MAX_STICKERS = 10;
 export const STICKER_SIZE = 92;
 export const MIN_STICKER_SCALE = 0.6;
 export const MAX_STICKER_SCALE = 1.8;
+export const STICKER_MIN_X = 0.08;
+export const STICKER_MAX_X = 0.92;
+export const STICKER_MIN_Y = 0.04;
+export const STICKER_MAX_Y = 0.96;
+
+export function clampStickerScale(scale: number) {
+  return Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, scale));
+}
+
+export function clampStickerPosition(x: number, y: number) {
+  return {
+    x: Math.min(STICKER_MAX_X, Math.max(STICKER_MIN_X, x)),
+    y: Math.min(STICKER_MAX_Y, Math.max(STICKER_MIN_Y, y)),
+  };
+}
 
 const STICKER_PLACEMENTS = [
   { x: 0.8, y: 0.1, rotation: -10 },
