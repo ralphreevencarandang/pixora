@@ -60,6 +60,29 @@ body {
   padding-left: max(1rem, env(safe-area-inset-left));
 }
 
+.safe-inline {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+.editor-preview-slot {
+  max-width: min(100%, calc(40dvh * var(--strip-aspect, 0.6)));
+}
+
+@media (min-width: 768px) {
+  .editor-preview-slot {
+    max-width: min(100%, 300px);
+  }
+}
+
+.calm-scroll {
+  scrollbar-width: none;
+}
+
+.calm-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 .camera-frame {
   max-width: min(100%, calc(55dvh * var(--camera-aspect, 1.3333)));
 }

@@ -7,7 +7,7 @@ One place to list every screen and reusable piece. Before you make a new button,
 |--------|-----------------|---------------|
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
 | Camera booth | `/booth` | Layout picker first (no camera until Start camera), then aspect-framed live camera, countdown/instant capture for 1, 2, or 4 shots depending on the chosen layout, Change layout confirmation |
-| Edit | `/edit` | Preview of the chosen layout (Single 840×900, 2 Cuts Horizontal 1240×740, 2 Cuts Vertical 600×920, 2x2 Grid 1040×880, or Classic 4-Cut Strip 600×1664), frame categories, border colors/text/date, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
+| Edit | `/edit` | Phone: sticky compact preview + single tabbed bottom dock (Frame, Filter, Stickers, Text, Layout) + sticky action bar (Start Over, Save, Download, Share sheet with Instagram + Email). Desktop/tablet: side-by-side workspace with preview/actions left and all sections right. Preview of the chosen layout (Single 840×900, 2 Cuts Horizontal 1240×740, 2 Cuts Vertical 600×920, 2x2 Grid 1040×880, or Classic 4-Cut Strip 600×1664), frame categories, border colors/text/date, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over, confirmed layout change |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
@@ -21,8 +21,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 ## Reusable components
 | Component | Used on | Notes |
 |-----------|---------|-------|
-| PrimaryButton | Landing, booth, edit, login | Accent, 44px |
-| SecondaryButton | Edit, gallery | Outlined |
+| PrimaryButton | Landing, booth, edit, login | Accent, 44px; `compact` variant for the mobile edit dock |
+| SecondaryButton | Edit, gallery | Outlined, 44px; `compact` variant for the mobile edit dock |
 | GhostButton | Edit, gallery | Text-only |
 | Countdown | Booth | 3…2…1… snap |
 | BoothFlow | Booth | Two-step state machine: layout picker first (shows the page intro), then camera for the chosen layout (intro kept `sr-only` so camera/actions come first); warns before discarding photos from another layout; resets to picker on hide |
@@ -35,19 +35,22 @@ One place to list every screen and reusable piece. Before you make a new button,
 | StripSelectionOverlay | Edit (over PhotoStrip) | Editor-only DOM layer for the selected sticker or text: dashed accent selection box, four 44px corner resize handles, top rotate handle, bottom delete handle; `touch-action: none`, pointer capture gestures, arrow-key resize/rotate, clamped inside the preview; never drawn into exported images |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
-| TextPicker | Edit | New text input (40-char cap + counter, max 5 layers), selected-text editor, 3 font tiles, color swatches + custom color, Delete text / Clear all |
-| FramePicker | Edit | Category pills with icons + counts (Retro/Love/Spooky/Merry/Arcade + Newspaper/Patterns/Scrapbook/Christmas and drop-in categories), frame cards with Recolorable/Fixed art tag, previews rendered for the chosen layout, loads drop-in templates from `/frames/manifest.json` |
+| TextPicker | Edit | New text input (40-char cap + counter, max 5 layers, 16px), selected-text editor, 3 font tiles, color swatches in a mobile snap-scroll row + custom color, Delete text / Clear all |
+| FramePicker | Edit | Category pills with icons + counts (Retro/Love/Spooky/Merry/Arcade + Newspaper/Patterns/Scrapbook/Christmas and drop-in categories) in a calm snap-scroll row on phones and wrapped on desktop; frame cards with Recolorable/Fixed art tag, previews rendered for the chosen layout, loads drop-in templates from `/frames/manifest.json` |
 | FramePreview | Edit | Legacy frames: zoomed strip preview or full non-strip layout preview; template frames: layout-sized preview with white photo placeholder slots, adapted clip shapes, and aligned header/footer frame typography + art |
-| FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset; shows a fixed-art note instead of controls for non-recolorable frames |
-| FrameTextControls | Edit | 44px "Show date on border" checkbox + "Border text" input (26-char cap) for date/custom border wording |
-| FilterPicker | Edit | Compact filter chips (Original through Soft Film) |
-| ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
-| StartOverButton | Edit | Clears the session and returns to `/booth` layout picker (label: Start Over); double-click locked |
-| DownloadButton | Edit | Save strip to laptop |
+| FrameColorPicker | Edit | Background + border preset swatches in calm horizontal snap-scroll rows on phones (6-column grid from `sm` up), custom color wheel, reset; shows a fixed-art note instead of controls for non-recolorable frames |
+| FrameTextControls | Edit | 44px "Show date on border" checkbox + 16px "Border text" input (26-char cap) for date/custom border wording |
+| FilterPicker | Edit | Compact filter chips (Original through Soft Film) in a calm horizontal snap-scroll row |
+| ThemeTabs | Edit | Shared underline tabs for sticker collections in a mobile snap-scroll row (wraps on desktop) |
+| EditorTabBar | Edit (phones) | Single calm bottom tab toolbar: Frame, Filter, Stickers, Text, Layout; only one panel visible; proper tab ARIA + arrow/Home/End keyboard navigation; active tab uses ink/mint/accent underline |
+| EditorLayoutPanel | Edit (Layout panel) | Current layout thumbnail, shot label, PNG size, description; Back to home; Change layout with confirm that clears the session and returns to `/booth` |
+| EditorShareSheet | Edit (phones) | Bottom-sheet dialog opened by the mobile Share action: Share to Instagram + Email strip (or Log in to email); mounted hidden so share pre-render stays warm; focus trap, Escape/backdrop close, scroll lock, focus return |
+| StartOverButton | Edit | Clears the session and returns to `/booth` layout picker (label: Start Over); double-click locked; confirms first when the strip has edits (Keep editing focused first); compact mobile variant |
+| DownloadButton | Edit | Save strip to laptop; compact mobile variant ("Download" / "Saved.") |
 | InstagramShareButton | Edit | Secondary "Share to Instagram" button below Download strip; native file share on supported phones, helper modal otherwise |
 | InstagramShareModal | Edit | Portal helper dialog with finished strip preview, 3 short steps, 1-click Download, Copy caption with fallback, focus trap, Escape/X/backdrop close; safe-area padding and max-height scroll on short screens |
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
-| SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
+| SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states; compact mobile variant ("Save" / "Save new" / "Saved") |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
 | GalleryPhotoCard | Gallery | One saved strip: image (`h-auto w-full`, keeps each PNG's natural ratio for old strips and new layouts), caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
