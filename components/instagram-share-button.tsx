@@ -10,6 +10,7 @@ import {
   isShareAbortError,
   shareFileNatively,
 } from "@/lib/instagram-share";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -17,6 +18,7 @@ import type { PlacedTextOverlay } from "@/lib/text-overlays";
 type InstagramShareButtonProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -29,6 +31,7 @@ type InstagramShareButtonProps = {
 type StripSnapshot = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays: PlacedTextOverlay[];
   backgroundColor: string | null;
@@ -56,6 +59,7 @@ function isSameStrip(snapshot: StripSnapshot, current: StripSnapshot) {
   return (
     snapshot.shots === current.shots &&
     snapshot.frameId === current.frameId &&
+    snapshot.layoutId === current.layoutId &&
     snapshot.stickers === current.stickers &&
     snapshot.textOverlays === current.textOverlays &&
     snapshot.backgroundColor === current.backgroundColor &&
@@ -70,6 +74,7 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
   const blob = await renderStripBlob({
     shots: snapshot.shots,
     frameId: snapshot.frameId,
+    layoutId: snapshot.layoutId,
     stickers: snapshot.stickers,
     textOverlays: snapshot.textOverlays,
     backgroundColor: snapshot.backgroundColor,
@@ -86,6 +91,7 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
 export function InstagramShareButton({
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
@@ -109,6 +115,7 @@ export function InstagramShareButton({
   const currentSnapshot: StripSnapshot = {
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,
@@ -123,6 +130,7 @@ export function InstagramShareButton({
     const snapshot: StripSnapshot = {
       shots,
       frameId,
+      layoutId,
       stickers,
       textOverlays,
       backgroundColor,
@@ -150,6 +158,7 @@ export function InstagramShareButton({
     canShareNatively,
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,

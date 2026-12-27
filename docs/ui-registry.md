@@ -6,8 +6,8 @@ One place to list every screen and reusable piece. Before you make a new button,
 | Screen | Route (concept) | What it shows |
 |--------|-----------------|---------------|
 | Landing | `/` | Retro booth hero, "Open the booth" button, 4-frame strip poster, booth facts band, 3-step how-it-works |
-| Camera booth | `/booth` | Live camera, countdown, capture button |
-| Edit | `/edit` | Strip preview (classic 4-cut strip, 600×1664), frame categories, border colors/text/date, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
+| Camera booth | `/booth` | Layout picker first (no camera until Start camera), then aspect-framed live camera, countdown/instant capture for 1, 2, or 4 shots depending on the chosen layout, Change layout confirmation |
+| Edit | `/edit` | Preview of the chosen layout (Single 840×900, 2 Cuts Horizontal 1240×740, 2 Cuts Vertical 600×920, 2x2 Grid 1040×880, or Classic 4-Cut Strip 600×1664), frame categories, border colors/text/date, filters, stickers, editable text overlays, download, share to Instagram, save to gallery, email strip, start over |
 | Login | `/login?next=…` | Log in or sign up for gallery/email, then return to the next screen; Google/GitHub buttons, verified notice, OAuth error notice, prefilled email after verification; `/login?oauth=1` finishes an OAuth return |
 | Verify code | `/verify-code?email=…&next=…` | Enter the 6-digit email code, resend code with 60s cooldown, honest wrong/expired/too-many errors |
 | Forgot password | `/forgot-password` | Email form, inline validation, explicit "No account found" error, sent notice, rate-limit/error states |
@@ -25,19 +25,23 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SecondaryButton | Edit, gallery | Outlined |
 | GhostButton | Edit, gallery | Text-only |
 | Countdown | Booth | 3…2…1… snap |
-| CameraView | Booth | Live preview + countdown overlay |
-| CameraBooth | Booth | Camera permission, states, 4-shot countdown capture, instant 1-shot shutter/Spacebar, stream cleanup and ended-track retry |
-| PhotoStrip | Edit | The stitched 4-shot strip (600×1664); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
+| BoothFlow | Booth | Two-step state machine: layout picker first, then camera for the chosen layout; warns before discarding photos from another layout; resets to picker on hide |
+| LayoutPicker | Booth | Five tap-friendly layout cards with visual thumbnails, shot counts, selected state, saved-session discard notice, one primary Start camera button |
+| LayoutThumbnail | LayoutPicker | SVG miniature of a layout's exact slots and footer in paper/ink/mint tokens |
+| ConfirmModal | Booth | Portal alert dialog with focus trap, Escape/backdrop cancel, Keep/Confirm actions for discarding photos on layout change |
+| CameraView | Booth | Live preview framed to the layout's slot aspect ratio + countdown overlay |
+| CameraBooth | Booth | Camera permission, states, exact layout shot count (1/2/4) countdown capture, instant 1-shot/Snap now/Spacebar capture, Change layout confirmation, stream cleanup and ended-track retry |
+| PhotoStrip | Edit | The stitched layout preview (size depends on `layoutId`); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
 | StickerPicker | Edit | Themed retro + cute + line-art sticker sheets, resize/rotate controls |
 | TextPicker | Edit | New text input (40-char cap + counter, max 5 layers), selected-text editor, 3 font tiles, color swatches + custom color, Delete text / Clear all |
-| FramePicker | Edit | Category pills with icons + counts (Retro/Love/Spooky/Merry/Arcade + Newspaper/Patterns/Scrapbook/Christmas and drop-in categories), frame cards with Recolorable/Fixed art tag, loads drop-in templates from `/frames/manifest.json` |
-| FramePreview | Edit | Legacy frames: square zoomed border preview; template frames: tall full-frame preview with white photo placeholder slots |
+| FramePicker | Edit | Category pills with icons + counts (Retro/Love/Spooky/Merry/Arcade + Newspaper/Patterns/Scrapbook/Christmas and drop-in categories), frame cards with Recolorable/Fixed art tag, previews rendered for the chosen layout, loads drop-in templates from `/frames/manifest.json` |
+| FramePreview | Edit | Legacy frames: zoomed strip preview or full non-strip layout preview; template frames: layout-sized preview with white photo placeholder slots, adapted clip shapes, and aligned header/footer frame typography + art |
 | FrameColorPicker | Edit | Background + border preset swatches, custom color wheel, reset; shows a fixed-art note instead of controls for non-recolorable frames |
 | FrameTextControls | Edit | 44px "Show date on border" checkbox + "Border text" input (26-char cap) for date/custom border wording |
 | FilterPicker | Edit | Compact filter chips (Original through Soft Film) |
 | ThemeTabs | Edit | Shared underline tabs for frame and sticker collections (accepts themes + labels) |
-| StartOverButton | Edit | Clears the session and restarts the booth (label: Start Over); double-click locked |
+| StartOverButton | Edit | Clears the session and returns to `/booth` layout picker (label: Start Over); double-click locked |
 | DownloadButton | Edit | Save strip to laptop |
 | InstagramShareButton | Edit | Secondary "Share to Instagram" button below Download strip; native file share on supported phones, helper modal otherwise |
 | InstagramShareModal | Edit | Portal helper dialog with finished strip preview, 3 short steps, 1-click Download, Copy caption with fallback, focus trap, Escape/X/backdrop close |

@@ -1,5 +1,11 @@
 import type { CanvasSize } from "@/lib/frame-templates/patterns";
 import { drawPaperGrain } from "@/lib/frame-templates/patterns";
+import {
+  getCrushBannerRect,
+  getCrushCalloutRect,
+  getNorthPoleWishlistRect,
+  type FrameArtLayout,
+} from "@/lib/frame-templates/frame-layout";
 
 type ArtContext = {
   context: CanvasRenderingContext2D;
@@ -8,6 +14,7 @@ type ArtContext = {
   background: string;
   secondary: string;
   colors: { border: string; ink: string; accent: string; paper?: string };
+  layout: FrameArtLayout;
 };
 
 function drawFillerLines(
@@ -30,8 +37,28 @@ function drawFillerLines(
   context.restore();
 }
 
-function drawDailyUs({ context, size, unit, colors }: ArtContext) {
+function drawDailyUs({ context, size, unit, colors, layout }: ArtContext) {
   drawPaperGrain(context, size.width, size.height, colors.ink, 0.18, unit);
+  if (!layout.isStrip) {
+    context.save();
+    context.globalAlpha = 0.08;
+    context.fillStyle = colors.ink;
+    for (let x = 0; x < size.width; x += 4 * unit) {
+      if ((x / (4 * unit)) % 3 === 0) context.fillRect(x, 0, unit, size.height);
+    }
+    context.restore();
+    context.save();
+    context.globalAlpha = 0.45;
+    context.fillStyle = colors.ink;
+    context.fillRect(
+      layout.header.x,
+      layout.header.height - 6 * unit,
+      layout.header.width,
+      1.4 * unit,
+    );
+    context.restore();
+    return;
+  }
   context.save();
   context.globalAlpha = 0.08;
   context.fillStyle = colors.ink;
@@ -62,8 +89,51 @@ function drawDailyUs({ context, size, unit, colors }: ArtContext) {
   context.restore();
 }
 
-function drawDailyCrush({ context, size, unit, colors }: ArtContext) {
+function drawDailyCrush({ context, size, unit, colors, layout }: ArtContext) {
   drawPaperGrain(context, size.width, size.height, colors.ink, 0.1, unit);
+
+  if (!layout.isStrip) {
+    const banner = getCrushBannerRect(layout);
+    context.save();
+    context.fillStyle = colors.accent;
+    context.fillRect(banner.x, banner.y, banner.width, banner.height);
+    context.fillStyle = "#B81C1C";
+    context.fillRect(
+      banner.x,
+      banner.y + banner.height - 4 * unit,
+      banner.width,
+      4 * unit,
+    );
+    context.fillStyle = colors.accent;
+    context.fillRect(
+      layout.header.x,
+      layout.header.height - 6 * unit,
+      layout.header.width,
+      2.6 * unit,
+    );
+    context.restore();
+
+    const callout = getCrushCalloutRect(layout);
+    context.save();
+    context.fillStyle = colors.accent;
+    context.fillRect(callout.x, callout.y, callout.width, callout.height);
+    context.fillStyle = "#FFFDF8";
+    context.fillRect(
+      callout.x + 6 * unit,
+      callout.y + 6 * unit,
+      callout.width - 12 * unit,
+      callout.height - 12 * unit,
+    );
+    context.fillStyle = colors.accent;
+    context.fillRect(
+      callout.x + 12 * unit,
+      callout.y + 12 * unit,
+      callout.width - 24 * unit,
+      callout.height - 24 * unit,
+    );
+    context.restore();
+    return;
+  }
 
   context.save();
   context.fillStyle = colors.accent;
@@ -89,8 +159,32 @@ function drawDailyCrush({ context, size, unit, colors }: ArtContext) {
   context.restore();
 }
 
-function drawAngieTimes({ context, size, unit, colors }: ArtContext) {
+function drawAngieTimes({ context, size, unit, colors, layout }: ArtContext) {
   drawPaperGrain(context, size.width, size.height, colors.ink, 0.12, unit);
+  if (!layout.isStrip) {
+    const header = layout.header;
+    const footer = layout.footer;
+    context.save();
+    context.strokeStyle = colors.ink;
+    context.lineWidth = 1.2 * unit;
+    context.globalAlpha = 0.5;
+    context.beginPath();
+    context.moveTo(header.x, header.height - 6 * unit);
+    context.lineTo(header.x + header.width, header.height - 6 * unit);
+    context.moveTo(footer.x, footer.y + footer.height * 0.1);
+    context.lineTo(footer.x + footer.width, footer.y + footer.height * 0.1);
+    context.stroke();
+    context.globalAlpha = 0.28;
+    for (const column of [0.335, 0.665]) {
+      const lineX = footer.x + footer.width * column;
+      context.beginPath();
+      context.moveTo(lineX, footer.y + footer.height * 0.14);
+      context.lineTo(lineX, footer.y + footer.height * 0.86);
+      context.stroke();
+    }
+    context.restore();
+    return;
+  }
   context.save();
   context.strokeStyle = colors.ink;
   context.lineWidth = 1.2 * unit;
@@ -143,7 +237,7 @@ function drawAngieTimes({ context, size, unit, colors }: ArtContext) {
   context.restore();
 }
 
-function drawNorthPolePost({ context, size, unit, colors }: ArtContext) {
+function drawNorthPolePost({ context, size, unit, colors, layout }: ArtContext) {
   drawPaperGrain(context, size.width, size.height, colors.ink, 0.16, unit);
   context.save();
   context.lineWidth = 3.2 * unit;
@@ -152,6 +246,36 @@ function drawNorthPolePost({ context, size, unit, colors }: ArtContext) {
   context.lineWidth = 1.8 * unit;
   context.strokeStyle = colors.accent;
   context.strokeRect(size.width * 0.03, size.height * 0.012, size.width * 0.94, size.height * 0.976);
+
+  if (!layout.isStrip) {
+    const footer = layout.footer;
+    context.strokeStyle = colors.ink;
+    context.globalAlpha = 0.45;
+    context.lineWidth = 1.2 * unit;
+    context.beginPath();
+    context.moveTo(footer.x, footer.y + footer.height * 0.08);
+    context.lineTo(footer.x + footer.width, footer.y + footer.height * 0.08);
+    context.stroke();
+    context.beginPath();
+    const dividerX = footer.x + footer.width * 0.335;
+    context.moveTo(dividerX, footer.y + footer.height * 0.12);
+    context.lineTo(dividerX, footer.y + footer.height * 0.9);
+    context.stroke();
+    context.globalAlpha = 1;
+    context.strokeStyle = colors.accent;
+    const wishlist = getNorthPoleWishlistRect(layout);
+    context.lineWidth = 2.4 * unit;
+    context.strokeRect(wishlist.x, wishlist.y, wishlist.width, wishlist.height);
+    context.lineWidth = 1 * unit;
+    context.strokeRect(
+      wishlist.x + 8 * unit,
+      wishlist.y + 6 * unit,
+      wishlist.width - 16 * unit,
+      wishlist.height - 12 * unit,
+    );
+    context.restore();
+    return;
+  }
 
   context.strokeStyle = colors.ink;
   context.globalAlpha = 0.45;

@@ -27,6 +27,9 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V3 SEO & 404 (tasks 3.14 and 3.15)
 - No new package — page metadata uses Next's built-in `Metadata` API, the Open Graph / Twitter share image uses Next's built-in `next/og` `ImageResponse`, and `robots.txt` / `sitemap.xml` use the built-in `MetadataRoute` file conventions.
 
+## Added for V4 layouts (task 4.2)
+- No new package — layouts, SVG thumbnails, and the change-layout confirmation modal are built with existing React, Tailwind, and Canvas code.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:

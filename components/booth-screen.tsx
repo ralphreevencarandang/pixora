@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { CameraBooth } from "@/components/camera-booth";
+import { BoothFlow } from "@/components/booth-flow";
 import { SoundToggle } from "@/components/sound-toggle";
 
 export function BoothScreen() {
@@ -11,7 +11,7 @@ export function BoothScreen() {
       <div className="flex justify-end">
         <SoundToggle />
       </div>
-      <CameraBooth key={bfcacheId} />
+      <BoothFlow key={bfcacheId} />
     </div>
   );
 }

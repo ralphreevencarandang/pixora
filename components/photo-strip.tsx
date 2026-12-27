@@ -7,8 +7,8 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { FilterId } from "@/lib/filters";
-import { getCanvasSize } from "@/lib/frame-templates/patterns";
 import type { FrameId } from "@/lib/frames";
+import { DEFAULT_LAYOUT_ID, getLayout, type LayoutId } from "@/lib/layouts";
 import { renderStrip } from "@/lib/stitch-strip";
 import { STICKER_SIZE, type PlacedSticker } from "@/lib/stickers";
 import {
@@ -33,6 +33,7 @@ type DragTarget = {
 type PhotoStripProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -59,6 +60,7 @@ function clamp(value: number, min: number, max: number) {
 export function PhotoStrip({
   shots,
   frameId,
+  layoutId = DEFAULT_LAYOUT_ID,
   stickers,
   textOverlays,
   backgroundColor = null,
@@ -80,7 +82,9 @@ export function PhotoStrip({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragTarget | null>(null);
   const hitContextRef = useRef<CanvasRenderingContext2D | null>(null);
-  const { width: canvasWidth, height: canvasHeight } = getCanvasSize();
+  const layout = getLayout(layoutId);
+  const canvasWidth = layout.width;
+  const canvasHeight = layout.height;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -91,6 +95,7 @@ export function PhotoStrip({
     renderStrip(scratch, {
       shots,
       frameId,
+      layoutId,
       stickers,
       textOverlays,
       backgroundColor,
@@ -126,6 +131,7 @@ export function PhotoStrip({
   }, [
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,
@@ -310,7 +316,7 @@ export function PhotoStrip({
       height={canvasHeight}
       role="img"
       tabIndex={0}
-      aria-label="Your four-shot photo strip preview. Drag a sticker or text to move it, or use arrow keys to move the selected item and Delete to remove it."
+      aria-label={`Your ${layout.name} preview. Drag a sticker or text to move it, or use arrow keys to move the selected item and Delete to remove it.`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
@@ -318,7 +324,7 @@ export function PhotoStrip({
       onKeyDown={handleKeyDown}
       className="block h-auto w-full cursor-grab touch-none select-none rounded-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink active:cursor-grabbing"
     >
-      Your four-shot photo strip.
+      Your {layout.name}.
     </canvas>
   );
 }

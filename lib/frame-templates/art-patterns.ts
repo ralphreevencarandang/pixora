@@ -6,6 +6,7 @@ import {
   drawStar,
   drawTulip,
 } from "@/lib/frame-templates/art-shared";
+import type { FrameArtLayout } from "@/lib/frame-templates/frame-layout";
 
 type ArtContext = {
   context: CanvasRenderingContext2D;
@@ -14,6 +15,7 @@ type ArtContext = {
   background: string;
   secondary: string;
   colors: { border: string; ink: string; accent: string; paper?: string };
+  layout: FrameArtLayout;
 };
 
 function drawDenimStars({ context, size, unit, colors }: ArtContext) {
@@ -56,7 +58,7 @@ function drawDenimStars({ context, size, unit, colors }: ArtContext) {
   void colors;
 }
 
-function drawPainterlyMeadow({ context, size, unit, colors }: ArtContext) {
+function drawPainterlyMeadow({ context, size, unit, colors, layout }: ArtContext) {
   const gradient = context.createLinearGradient(0, 0, 0, size.height);
   gradient.addColorStop(0, "#BFDDED");
   gradient.addColorStop(0.52, "#E6F0E8");
@@ -106,8 +108,10 @@ function drawPainterlyMeadow({ context, size, unit, colors }: ArtContext) {
   const tulipColors = ["#FFFDF7", "#FFF6F1", "#FFFDF7", "#F8E9EB"];
   for (let index = 0; index < 9; index++) {
     const x = size.width * (0.06 + index * 0.11 + (random() - 0.5) * 0.03);
-    const baseY = size.height * (0.965 + random() * 0.03);
-    const height = (38 + random() * 26) * unit;
+    const baseY = layout.isStrip
+      ? size.height * (0.965 + random() * 0.03)
+      : size.height - 2 * unit;
+    const height = layout.isStrip ? (38 + random() * 26) * unit : (24 + random() * 14) * unit;
     drawTulip(context, x, baseY, height, "#4F7A5F", tulipColors[index % tulipColors.length]);
   }
   context.save();

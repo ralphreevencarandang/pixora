@@ -5,12 +5,14 @@ import { PrimaryButton } from "@/components/primary-button";
 import { downloadStrip } from "@/lib/download-strip";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
 type DownloadButtonProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -23,6 +25,7 @@ type DownloadButtonProps = {
 type StripSnapshot = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -38,6 +41,7 @@ function isSameStrip(snapshot: StripSnapshot, props: StripSnapshot) {
   return (
     snapshot.shots === props.shots &&
     snapshot.frameId === props.frameId &&
+    snapshot.layoutId === props.layoutId &&
     snapshot.stickers === props.stickers &&
     snapshot.textOverlays === props.textOverlays &&
     snapshot.backgroundColor === props.backgroundColor &&

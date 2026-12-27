@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
@@ -13,6 +14,7 @@ import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 type SaveToGalleryButtonProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -25,6 +27,7 @@ type SaveToGalleryButtonProps = {
 type SaveSnapshot = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays: PlacedTextOverlay[];
   backgroundColor: string | null;
@@ -45,6 +48,7 @@ function isSameSnapshot(snapshot: SaveSnapshot | null, current: SaveSnapshot) {
   return (
     snapshot.shots === current.shots &&
     snapshot.frameId === current.frameId &&
+    snapshot.layoutId === current.layoutId &&
     snapshot.stickers === current.stickers &&
     snapshot.textOverlays === current.textOverlays &&
     snapshot.backgroundColor === current.backgroundColor &&
@@ -58,6 +62,7 @@ function isSameSnapshot(snapshot: SaveSnapshot | null, current: SaveSnapshot) {
 export function SaveToGalleryButton({
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
@@ -75,6 +80,7 @@ export function SaveToGalleryButton({
   const currentSnapshot: SaveSnapshot = {
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,
@@ -99,6 +105,7 @@ export function SaveToGalleryButton({
       const blob = await renderStripBlob({
         shots: snapshot.shots,
         frameId: snapshot.frameId,
+        layoutId: snapshot.layoutId,
         stickers: snapshot.stickers,
         textOverlays: snapshot.textOverlays,
         backgroundColor: snapshot.backgroundColor,

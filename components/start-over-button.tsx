@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
-import { clearSessionShots, requestBoothRestart } from "@/lib/photo-session";
+import { clearSessionShots } from "@/lib/photo-session";
 
 export function StartOverButton() {
   const router = useRouter();
@@ -15,7 +15,6 @@ export function StartOverButton() {
     isResettingRef.current = true;
     setIsResetting(true);
     clearSessionShots();
-    requestBoothRestart();
     router.push("/booth");
   }
 

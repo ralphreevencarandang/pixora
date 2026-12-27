@@ -1,5 +1,6 @@
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import { renderStrip } from "@/lib/stitch-strip";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -14,6 +15,7 @@ export type StripImageOptions = {
   filterId?: FilterId;
   borderText?: string | null;
   showBorderDate?: boolean;
+  layoutId?: LayoutId;
 };
 
 function padNumber(value: number) {
@@ -54,6 +56,7 @@ export async function renderStripBlob(options: StripImageOptions) {
     filterId: options.filterId,
     borderText: options.borderText,
     showBorderDate: options.showBorderDate,
+    layoutId: options.layoutId,
     selectedStickerId: null,
     selectedTextId: null,
   });

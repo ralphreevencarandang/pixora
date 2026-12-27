@@ -30,10 +30,11 @@ import { TextPicker } from "@/components/text-picker";
 import type { FilterId } from "@/lib/filters";
 import { FRAME_BORDER_TEXT_MAX_LENGTH } from "@/lib/frame-templates/types";
 import { getFrame, type FrameId } from "@/lib/frames";
+import { getLayout } from "@/lib/layouts";
 import {
-  SHOTS_PER_STRIP,
-  loadSessionShots,
+  loadBoothSession,
   subscribeSessionShots,
+  type BoothSessionSnapshot,
 } from "@/lib/photo-session";
 import { STICKER_BY_ID } from "@/lib/sticker-sets";
 import {
@@ -65,9 +66,9 @@ type StripEditorProps = {
 };
 
 export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
-  const shots = useSyncExternalStore<string[] | null>(
+  const session = useSyncExternalStore<BoothSessionSnapshot | null>(
     subscribeSessionShots,
-    loadSessionShots,
+    loadBoothSession,
     () => null,
   );
   const [frameId, setFrameId] = useState<FrameId>("double-rule");
@@ -330,7 +331,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setRenderAttempt((attempt) => attempt + 1);
   }
 
-  if (shots === null) {
+  if (session === null) {
     return (
       <div className="flex flex-1 flex-col gap-8">
         {intro}
@@ -345,13 +346,17 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     );
   }
 
-  if (shots.length < SHOTS_PER_STRIP) {
+  const layout = getLayout(session.layoutId);
+  const shots = session.shots;
+  const layoutId = layout.id;
+
+  if (shots.length < layout.shotCount) {
     return (
       <div className="flex flex-1 flex-col gap-8">
         {intro}
         <EmptyState
-          title="No strip yet."
-          message="Take four quick shots in the booth and they will show up here as one strip."
+          title="No photos yet."
+          message="Take your shots in the booth and they will show up here, ready to dress up."
           action={
             <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
               Open the booth
@@ -395,6 +400,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
             <PhotoStrip
               shots={shots}
               frameId={frameId}
+              layoutId={layoutId}
               stickers={stickers}
               textOverlays={textOverlays}
               backgroundColor={backgroundColor}
@@ -420,6 +426,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 <DownloadButton
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
@@ -433,6 +440,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 <InstagramShareButton
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
@@ -447,6 +455,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   isSignedIn={isSignedIn}
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
@@ -484,7 +493,11 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   Pick a collection and choose a frame.
                 </p>
               </div>
-              <FramePicker selectedFrameId={frameId} onSelect={handleSelectFrame} />
+              <FramePicker
+                selectedFrameId={frameId}
+                layoutId={layoutId}
+                onSelect={handleSelectFrame}
+              />
             </section>
             <section className="edit-reveal edit-reveal-delay-3 flex flex-col gap-4 border-t border-line pt-6">
               <div className="flex flex-col gap-1">

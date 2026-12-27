@@ -4,6 +4,7 @@ import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
@@ -11,6 +12,7 @@ type StripAccountActionsProps = {
   isSignedIn: boolean;
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -24,6 +26,7 @@ export function StripAccountActions({
   isSignedIn,
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
@@ -50,6 +53,7 @@ export function StripAccountActions({
       <SaveToGalleryButton
         shots={shots}
         frameId={frameId}
+        layoutId={layoutId}
         stickers={stickers}
         textOverlays={textOverlays}
         backgroundColor={backgroundColor}
@@ -61,6 +65,7 @@ export function StripAccountActions({
       <EmailStripForm
         shots={shots}
         frameId={frameId}
+        layoutId={layoutId}
         stickers={stickers}
         textOverlays={textOverlays}
         backgroundColor={backgroundColor}

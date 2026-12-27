@@ -6,6 +6,7 @@ import { GhostButton } from "@/components/ghost-button";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
@@ -13,6 +14,7 @@ import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 type EmailStripFormProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
@@ -25,6 +27,7 @@ type EmailStripFormProps = {
 export function EmailStripForm({
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
@@ -51,6 +54,7 @@ export function EmailStripForm({
       const blob = await renderStripBlob({
         shots,
         frameId,
+        layoutId,
         stickers,
         textOverlays,
         backgroundColor,

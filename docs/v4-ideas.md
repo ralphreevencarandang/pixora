@@ -18,6 +18,7 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
 ## 2. Layout Selection & Camera-First Flow
 
 ### Feature 4.2: Multi-Layout Support + "Choose Layout First" Flow
+- **Status:** DONE — built and owner-tested 2026-12-27, including aligned frame designs on every layout (see `docs/progress-tracker.md` and `docs/architecture.md`).
 - **New required layouts:**
   1. **Single Picture** (1 shot)
   2. **2 Cuts — Horizontal** (2 shots side-by-side)

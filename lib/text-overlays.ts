@@ -114,12 +114,13 @@ export function measureTextOverlay(
 ): TextOverlayMetrics {
   const family = resolveTextFontFamily(overlay.fontId);
   const text = overlay.text.trim() || " ";
-  let fontSize = TEXT_BASE_SIZE;
+  const scale = Math.max(0.5, stripWidth / 600);
+  let fontSize = TEXT_BASE_SIZE * scale;
   applyTextFont(context, overlay, family, fontSize);
   const naturalWidth = context.measureText(text).width;
   const maxWidth = stripWidth - TEXT_SIDE_MARGIN * 2;
   if (naturalWidth > maxWidth) {
-    fontSize = Math.max(14, (fontSize * maxWidth) / naturalWidth);
+    fontSize = Math.max(14 * scale, (fontSize * maxWidth) / naturalWidth);
     applyTextFont(context, overlay, family, fontSize);
   }
   return {

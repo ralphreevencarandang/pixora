@@ -8,6 +8,7 @@ type CameraViewProps = {
   isMirrored: boolean;
   shotNumber: number;
   totalShots: number;
+  aspectRatio: number;
   onPreviewReady: () => void;
 };
 
@@ -18,10 +19,20 @@ export function CameraView({
   isMirrored,
   shotNumber,
   totalShots,
+  aspectRatio,
   onPreviewReady,
 }: CameraViewProps) {
+  const safeAspect =
+    Number.isFinite(aspectRatio) && aspectRatio > 0 ? aspectRatio : 4 / 3;
+
   return (
-    <div className="relative overflow-hidden border-2 border-ink bg-ink shadow-[4px_4px_0_var(--cream)]">
+    <div
+      className="relative mx-auto w-full overflow-hidden border-2 border-ink bg-ink shadow-[4px_4px_0_var(--cream)]"
+      style={{
+        aspectRatio: `${safeAspect}`,
+        maxWidth: `min(100%, calc(68vh * ${safeAspect}))`,
+      }}
+    >
       <video
         ref={videoRef}
         autoPlay
@@ -29,7 +40,7 @@ export function CameraView({
         muted
         aria-label="Live camera preview"
         onLoadedMetadata={onPreviewReady}
-        className={`block max-h-[68vh] w-full object-contain ${
+        className={`block h-full w-full object-cover ${
           isMirrored ? "scale-x-[-1]" : ""
         }`}
       />
