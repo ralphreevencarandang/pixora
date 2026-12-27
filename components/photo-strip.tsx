@@ -8,7 +8,6 @@ import {
 } from "react";
 import type { FilterId } from "@/lib/filters";
 import { getCanvasSize } from "@/lib/frame-templates/patterns";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip } from "@/lib/stitch-strip";
 import { STICKER_SIZE, type PlacedSticker } from "@/lib/stickers";
@@ -39,7 +38,6 @@ type PhotoStripProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
   selectedStickerId?: number | null;
@@ -66,7 +64,6 @@ export function PhotoStrip({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
   selectedStickerId = null,
@@ -83,7 +80,7 @@ export function PhotoStrip({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragTarget | null>(null);
   const hitContextRef = useRef<CanvasRenderingContext2D | null>(null);
-  const { width: canvasWidth, height: canvasHeight } = getCanvasSize(canvasFormat);
+  const { width: canvasWidth, height: canvasHeight } = getCanvasSize();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -99,7 +96,6 @@ export function PhotoStrip({
       backgroundColor,
       borderColor,
       filterId,
-      canvasFormat,
       borderText,
       showBorderDate,
       selectedStickerId,
@@ -135,7 +131,6 @@ export function PhotoStrip({
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
     selectedStickerId,

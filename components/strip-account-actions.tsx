@@ -3,7 +3,6 @@ import { EmailStripForm } from "@/components/email-strip-form";
 import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -17,7 +16,6 @@ type StripAccountActionsProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -31,7 +29,6 @@ export function StripAccountActions({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: StripAccountActionsProps) {
@@ -58,7 +55,6 @@ export function StripAccountActions({
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}
-        canvasFormat={canvasFormat}
         borderText={borderText}
         showBorderDate={showBorderDate}
       />
@@ -70,7 +66,6 @@ export function StripAccountActions({
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}
-        canvasFormat={canvasFormat}
         borderText={borderText}
         showBorderDate={showBorderDate}
       />

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { InstagramShareModal } from "@/components/instagram-share-modal";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import {
   canUseNativeFileShare,
@@ -23,7 +22,6 @@ type InstagramShareButtonProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -36,7 +34,6 @@ type StripSnapshot = {
   backgroundColor: string | null;
   borderColor: string | null;
   filterId: FilterId;
-  canvasFormat: CanvasFormat;
   borderText: string | null;
   showBorderDate: boolean;
 };
@@ -64,7 +61,6 @@ function isSameStrip(snapshot: StripSnapshot, current: StripSnapshot) {
     snapshot.backgroundColor === current.backgroundColor &&
     snapshot.borderColor === current.borderColor &&
     snapshot.filterId === current.filterId &&
-    snapshot.canvasFormat === current.canvasFormat &&
     snapshot.borderText === current.borderText &&
     snapshot.showBorderDate === current.showBorderDate
   );
@@ -79,7 +75,6 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
     backgroundColor: snapshot.backgroundColor,
     borderColor: snapshot.borderColor,
     filterId: snapshot.filterId,
-    canvasFormat: snapshot.canvasFormat,
     borderText: snapshot.borderText,
     showBorderDate: snapshot.showBorderDate,
   });
@@ -96,7 +91,6 @@ export function InstagramShareButton({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: InstagramShareButtonProps) {
@@ -120,7 +114,6 @@ export function InstagramShareButton({
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
   };
@@ -135,7 +128,6 @@ export function InstagramShareButton({
       backgroundColor,
       borderColor,
       filterId,
-      canvasFormat,
       borderText,
       showBorderDate,
     };
@@ -163,7 +155,6 @@ export function InstagramShareButton({
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
   ]);

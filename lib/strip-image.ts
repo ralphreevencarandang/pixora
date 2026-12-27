@@ -1,5 +1,4 @@
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import { renderStrip } from "@/lib/stitch-strip";
 import type { PlacedSticker } from "@/lib/stickers";
@@ -13,7 +12,6 @@ export type StripImageOptions = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -54,7 +52,6 @@ export async function renderStripBlob(options: StripImageOptions) {
     backgroundColor: options.backgroundColor,
     borderColor: options.borderColor,
     filterId: options.filterId,
-    canvasFormat: options.canvasFormat,
     borderText: options.borderText,
     showBorderDate: options.showBorderDate,
     selectedStickerId: null,

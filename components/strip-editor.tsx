@@ -10,7 +10,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { CanvasFormatToggle } from "@/components/canvas-format-toggle";
 import { DownloadButton } from "@/components/download-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorNotice } from "@/components/error-notice";
@@ -29,10 +28,7 @@ import { StripPrintSlot } from "@/components/strip-print-slot";
 import { StripAccountActions } from "@/components/strip-account-actions";
 import { TextPicker } from "@/components/text-picker";
 import type { FilterId } from "@/lib/filters";
-import {
-  FRAME_BORDER_TEXT_MAX_LENGTH,
-  type CanvasFormat,
-} from "@/lib/frame-templates/types";
+import { FRAME_BORDER_TEXT_MAX_LENGTH } from "@/lib/frame-templates/types";
 import { getFrame, type FrameId } from "@/lib/frames";
 import {
   SHOTS_PER_STRIP,
@@ -77,7 +73,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   const [frameId, setFrameId] = useState<FrameId>("double-rule");
   const [backgroundColor, setBackgroundColor] = useState<string | null>(null);
   const [borderColor, setBorderColor] = useState<string | null>(null);
-  const [canvasFormat, setCanvasFormat] = useState<CanvasFormat>("strip");
   const [borderText, setBorderText] = useState("");
   const [showBorderDate, setShowBorderDate] = useState(true);
   const [filterId, setFilterId] = useState<FilterId>("original");
@@ -168,11 +163,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setErrorMessage(null);
     setBackgroundColor(null);
     setBorderColor(null);
-  }
-
-  function handleChangeCanvasFormat(nextFormat: CanvasFormat) {
-    setErrorMessage(null);
-    setCanvasFormat(nextFormat);
   }
 
   function handleChangeBorderText(nextText: string) {
@@ -410,7 +400,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               backgroundColor={backgroundColor}
               borderColor={borderColor}
               filterId={filterId}
-              canvasFormat={canvasFormat}
               borderText={borderText}
               showBorderDate={showBorderDate}
               selectedStickerId={selectedStickerId}
@@ -436,7 +425,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
@@ -450,7 +438,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
@@ -465,7 +452,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
@@ -495,10 +481,9 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 </p>
                 <h2 className="text-2xl font-black tracking-tight">Choose a frame.</h2>
                 <p className="text-sm text-muted">
-                  Pick a collection, choose a frame, and set the canvas size.
+                  Pick a collection and choose a frame.
                 </p>
               </div>
-              <CanvasFormatToggle value={canvasFormat} onChange={handleChangeCanvasFormat} />
               <FramePicker selectedFrameId={frameId} onSelect={handleSelectFrame} />
             </section>
             <section className="edit-reveal edit-reveal-delay-3 flex flex-col gap-4 border-t border-line pt-6">

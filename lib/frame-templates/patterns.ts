@@ -2,13 +2,12 @@ import type { FrameBorder, FrameBorderPattern } from "@/lib/frame-templates/type
 
 export const CANVAS_FORMATS = {
   strip: { width: 600, height: 1664 },
-  story: { width: 720, height: 1280 },
 } as const;
 
 export type CanvasSize = { width: number; height: number };
 
-export function getCanvasSize(format: "strip" | "story"): CanvasSize {
-  return CANVAS_FORMATS[format];
+export function getCanvasSize(): CanvasSize {
+  return CANVAS_FORMATS.strip;
 }
 
 export function traceRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {

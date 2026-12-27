@@ -173,6 +173,4 @@ export type FrameTemplate = {
   defaultCustomText?: string;
 };
 
-export type CanvasFormat = "strip" | "story";
-
 export const FRAME_BORDER_TEXT_MAX_LENGTH = 26;

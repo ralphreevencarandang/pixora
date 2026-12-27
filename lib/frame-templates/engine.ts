@@ -20,7 +20,6 @@ import {
 } from "@/lib/frame-templates/patterns";
 import {
   FRAME_BORDER_TEXT_MAX_LENGTH,
-  type CanvasFormat,
   type ClipShapeId,
   type FramePhotoSlot,
   type FrameTemplate,
@@ -42,7 +41,6 @@ export type TemplateRenderOptions = {
   width: number;
   height: number;
   template: FrameTemplate;
-  format: CanvasFormat;
   effectiveBackground: string;
   effectiveBorder: string;
   photoSources: (CanvasImageSource | null)[];
@@ -77,51 +75,20 @@ export function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
   return promise;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
 export function resolveTemplateSlots(
   template: FrameTemplate,
   size: CanvasSize,
-  format: CanvasFormat,
 ): ResolvedPhotoSlot[] {
-  const slots = template.photoSlots;
-  if (format === "strip") {
-    return slots.map((slot) => ({
-      centerX: (slot.x + slot.width / 2) * size.width,
-      centerY: (slot.y + slot.height / 2) * size.height,
-      width: slot.width * size.width,
-      height: slot.height * size.height,
-      rotation: slot.rotation ?? 0,
-      clipShape: slot.clipShape ?? "rect",
-      innerBorder: slot.innerBorder ?? null,
-      shadow: slot.shadow === true,
-    }));
-  }
-
-  const minY = Math.min(...slots.map((slot) => slot.y));
-  const top = Math.max(0.145, minY - 0.004);
-  const heightNorm = 0.155;
-  const gapNorm = 0.016;
-  const circleWidthNorm = (heightNorm * size.height) / size.width;
-  return slots.map((slot, index) => {
-    const widthNorm =
-      (slot.clipShape ?? "rect") === "circle" ? circleWidthNorm : Math.min(slot.width, 0.46);
-    const centerXNorm = slot.x + slot.width / 2;
-    const xNorm = clamp(centerXNorm - widthNorm / 2, 0.04, 1 - 0.04 - widthNorm);
-    const yNorm = top + index * (heightNorm + gapNorm);
-    return {
-      centerX: (xNorm + widthNorm / 2) * size.width,
-      centerY: (yNorm + heightNorm / 2) * size.height,
-      width: widthNorm * size.width,
-      height: heightNorm * size.height,
-      rotation: slot.rotation ?? 0,
-      clipShape: slot.clipShape ?? "rect",
-      innerBorder: slot.innerBorder ?? null,
-      shadow: slot.shadow === true,
-    };
-  });
+  return template.photoSlots.map((slot) => ({
+    centerX: (slot.x + slot.width / 2) * size.width,
+    centerY: (slot.y + slot.height / 2) * size.height,
+    width: slot.width * size.width,
+    height: slot.height * size.height,
+    rotation: slot.rotation ?? 0,
+    clipShape: slot.clipShape ?? "rect",
+    innerBorder: slot.innerBorder ?? null,
+    shadow: slot.shadow === true,
+  }));
 }
 
 function drawImageCover(
@@ -329,7 +296,7 @@ export async function renderTemplateFrame(
     });
   }
 
-  const resolvedSlots = resolveTemplateSlots(template, size, options.format);
+  const resolvedSlots = resolveTemplateSlots(template, size);
   resolvedSlots.forEach((slot, index) => {
     drawPhotoSlot(
       context,
@@ -371,7 +338,7 @@ export async function renderTemplateFrame(
 }
 
 export async function renderTemplatePreview(canvas: HTMLCanvasElement, template: FrameTemplate) {
-  const size = getCanvasSize("strip");
+  const size = getCanvasSize();
   const width = 240;
   const height = Math.round((width * size.height) / size.width);
   const context = canvas.getContext("2d");
@@ -383,7 +350,6 @@ export async function renderTemplatePreview(canvas: HTMLCanvasElement, template:
     width,
     height,
     template,
-    format: "strip",
     effectiveBackground: template.colors.background,
     effectiveBorder: template.colors.border,
     photoSources: [null, null, null, null],

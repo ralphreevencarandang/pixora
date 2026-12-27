@@ -2,7 +2,6 @@ import { applyFilterToImageData, type FilterId } from "@/lib/filters";
 import { getContrastTextColor } from "@/lib/frame-colors";
 import { renderTemplateFrame } from "@/lib/frame-templates/engine";
 import { getCanvasSize } from "@/lib/frame-templates/patterns";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import { drawFrame, getFrame, type FrameId } from "@/lib/frames";
 import { SHOTS_PER_STRIP } from "@/lib/photo-session";
 import { PALETTE } from "@/lib/palette";
@@ -42,14 +41,6 @@ export const STRIP_HEIGHT =
   FOOTER_HEIGHT +
   PADDING_BOTTOM;
 
-export const STORY_LAYOUT = {
-  photoWidth: 480,
-  photoHeight: 270,
-  photoGap: 14,
-  paddingTop: 40,
-  sideInset: 120,
-} as const;
-
 export type StripOptions = {
   shots: string[];
   frameId: FrameId;
@@ -58,7 +49,6 @@ export type StripOptions = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
   selectedStickerId?: number | null;
@@ -207,7 +197,7 @@ function drawSelectionRing(
 function drawLegacyPhotos(
   context: CanvasRenderingContext2D,
   photoLayers: HTMLCanvasElement[],
-  layout: typeof STRIP_LAYOUT | typeof STORY_LAYOUT,
+  layout: typeof STRIP_LAYOUT,
   slotBorderColor: string,
   unit: number,
 ) {
@@ -228,7 +218,7 @@ function drawLegacyPhotos(
   });
 }
 
-function getLegacyFooterTop(layout: typeof STRIP_LAYOUT | typeof STORY_LAYOUT) {
+function getLegacyFooterTop(layout: typeof STRIP_LAYOUT) {
   return (
     layout.paddingTop +
     SHOTS_PER_STRIP * layout.photoHeight +
@@ -255,8 +245,7 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
   const textOverlays = options.textOverlays ?? [];
   if (textOverlays.length > 0) await waitForTextFonts(textOverlays);
 
-  const format = options.canvasFormat ?? "strip";
-  const { width, height } = getCanvasSize(format);
+  const { width, height } = getCanvasSize();
   const frame = getFrame(options.frameId);
   const date = new Date();
 
@@ -277,7 +266,6 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
       width,
       height,
       template: frame.template,
-      format,
       effectiveBackground,
       effectiveBorder,
       photoSources: photoLayers,
@@ -292,14 +280,13 @@ export async function renderStrip(canvas: HTMLCanvasElement, options: StripOptio
       : frame.footerColor;
     const slotBorderColor = options.borderColor ?? frame.photoBorderColor;
     const unit = width / 600;
-    const layout = format === "story" ? STORY_LAYOUT : STRIP_LAYOUT;
 
     drawFrame(context, width, height, { ...frame, backgroundColor, footerColor });
     if (options.borderColor) {
       drawOuterBorder(context, width, height, options.borderColor);
     }
-    drawLegacyPhotos(context, photoLayers, layout, slotBorderColor, unit);
-    drawFooter(context, width / 2, getLegacyFooterTop(layout), footerColor, unit);
+    drawLegacyPhotos(context, photoLayers, STRIP_LAYOUT, slotBorderColor, unit);
+    drawFooter(context, width / 2, getLegacyFooterTop(STRIP_LAYOUT), footerColor, unit);
   }
 
   textOverlays.forEach((overlay) => {

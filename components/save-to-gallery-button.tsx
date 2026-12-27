@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -19,7 +18,6 @@ type SaveToGalleryButtonProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -32,7 +30,6 @@ type SaveSnapshot = {
   backgroundColor: string | null;
   borderColor: string | null;
   filterId: FilterId;
-  canvasFormat: CanvasFormat;
   borderText: string | null;
   showBorderDate: boolean;
 };
@@ -53,7 +50,6 @@ function isSameSnapshot(snapshot: SaveSnapshot | null, current: SaveSnapshot) {
     snapshot.backgroundColor === current.backgroundColor &&
     snapshot.borderColor === current.borderColor &&
     snapshot.filterId === current.filterId &&
-    snapshot.canvasFormat === current.canvasFormat &&
     snapshot.borderText === current.borderText &&
     snapshot.showBorderDate === current.showBorderDate
   );
@@ -67,7 +63,6 @@ export function SaveToGalleryButton({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: SaveToGalleryButtonProps) {
@@ -85,7 +80,6 @@ export function SaveToGalleryButton({
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
   };
@@ -110,7 +104,6 @@ export function SaveToGalleryButton({
         backgroundColor: snapshot.backgroundColor,
         borderColor: snapshot.borderColor,
         filterId: snapshot.filterId,
-        canvasFormat: snapshot.canvasFormat,
         borderText: snapshot.borderText,
         showBorderDate: snapshot.showBorderDate,
       });

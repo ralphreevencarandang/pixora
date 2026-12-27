@@ -5,7 +5,6 @@ import { useState, type FormEvent } from "react";
 import { GhostButton } from "@/components/ghost-button";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -19,7 +18,6 @@ type EmailStripFormProps = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -32,7 +30,6 @@ export function EmailStripForm({
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: EmailStripFormProps) {
@@ -59,7 +56,6 @@ export function EmailStripForm({
         backgroundColor,
         borderColor,
         filterId,
-        canvasFormat,
         borderText,
         showBorderDate,
       });
