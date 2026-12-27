@@ -66,7 +66,11 @@ body {
 }
 
 .editor-preview-slot {
-  max-width: min(100%, calc(40dvh * var(--strip-aspect, 0.6)));
+  max-width: min(100%, calc(55dvh * var(--strip-aspect, 0.6)));
+}
+
+.editor-preview-slot-expanded {
+  max-width: min(calc(100vw - 2rem), calc((100dvh - 6rem) * var(--strip-aspect, 0.6)));
 }
 
 @media (min-width: 768px) {

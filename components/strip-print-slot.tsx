@@ -6,6 +6,7 @@ const PRINT_FALLBACK_MS = 3000;
 
 type StripPrintSlotProps = {
   isPrinting: boolean;
+  isExpanded?: boolean;
   onPrintingEnd: () => void;
   rootRef?: Ref<HTMLDivElement>;
   style?: CSSProperties;
@@ -14,6 +15,7 @@ type StripPrintSlotProps = {
 
 export function StripPrintSlot({
   isPrinting,
+  isExpanded = false,
   onPrintingEnd,
   rootRef,
   style,
@@ -36,12 +38,16 @@ export function StripPrintSlot({
       ref={rootRef}
       style={style}
       className={`mx-auto w-full md:mx-0 ${
-        isPrinting ? "max-w-[300px]" : "editor-preview-slot"
+        isPrinting
+          ? "max-w-[300px]"
+          : isExpanded
+            ? "editor-preview-slot-expanded"
+            : "editor-preview-slot"
       }`}
     >
       <div
-        className={`flex items-center justify-between bg-ink px-3 text-paper ${
-          isPrinting ? "h-11" : "h-9 md:h-11"
+        className={`items-center justify-between bg-ink px-3 text-paper ${
+          isPrinting ? "flex h-11" : "hidden h-11 md:flex"
         }`}
       >
         <span className="font-mono text-xs uppercase tracking-widest">Print</span>
@@ -56,10 +62,12 @@ export function StripPrintSlot({
         )}
       </div>
       <div className="relative">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-2 bg-ink"
-        />
+        {isPrinting && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-2 bg-ink"
+          />
+        )}
         <div
           className={`strip-print-window -mx-2 -mb-2 px-2 pb-2 ${
             isPrinting ? "overflow-hidden" : "overflow-visible"
@@ -67,7 +75,7 @@ export function StripPrintSlot({
         >
           <div
             onAnimationEnd={handleAnimationEnd}
-            className={`border border-ink bg-paper-warm p-3 shadow-[4px_4px_0_var(--cream)] ${
+            className={`border border-ink bg-paper-warm p-1.5 shadow-[3px_3px_0_var(--cream)] md:p-3 md:shadow-[4px_4px_0_var(--cream)] ${
               isPrinting ? "strip-print-paper--printing" : ""
             }`}
           >
