@@ -25,11 +25,11 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SecondaryButton | Edit, gallery | Outlined |
 | GhostButton | Edit, gallery | Text-only |
 | Countdown | Booth | 3…2…1… snap |
-| BoothFlow | Booth | Two-step state machine: layout picker first, then camera for the chosen layout; warns before discarding photos from another layout; resets to picker on hide |
-| LayoutPicker | Booth | Five tap-friendly layout cards with visual thumbnails, shot counts, selected state, saved-session discard notice, one primary Start camera button |
+| BoothFlow | Booth | Two-step state machine: layout picker first (shows the page intro), then camera for the chosen layout (intro kept `sr-only` so camera/actions come first); warns before discarding photos from another layout; resets to picker on hide |
+| LayoutPicker | Booth | Five tap-friendly layout cards with visual thumbnails, shot counts, selected state, saved-session discard notice, one primary Start camera button; phones get a sticky safe-area bottom action dock (static from `sm` up) |
 | LayoutThumbnail | LayoutPicker | SVG miniature of a layout's exact slots and footer in paper/ink/mint tokens |
-| ConfirmModal | Booth | Portal alert dialog with focus trap, Escape/backdrop cancel, Keep/Confirm actions for discarding photos on layout change |
-| CameraView | Booth | Live preview framed to the layout's slot aspect ratio + countdown overlay; centered `object-cover` center-crop keeps portrait/landscape phone streams unstretched |
+| ConfirmModal | Booth | Portal alert dialog with focus trap, Escape/backdrop cancel, Keep/Confirm actions for discarding photos on layout change; safe-area padding and max-height scroll on short screens |
+| CameraView | Booth | Live preview framed to the layout's slot aspect ratio + countdown overlay; centered `object-cover` center-crop keeps portrait/landscape phone streams unstretched; dynamic-height cap (`55dvh`, `34dvh` short landscape) keeps shutter controls reachable |
 | CameraBooth | Booth | Camera permission, states, exact layout shot count (1/2/4) countdown capture, instant 1-shot/Snap now/Spacebar capture, Change layout confirmation, stream cleanup and ended-track retry |
 | PhotoStrip | Edit | The stitched layout preview (size depends on `layoutId`, kept at natural ratio via `h-auto w-full`); drag/keyboard placement for stickers and text overlays; PNG snapshot used for download, gallery, and email |
 | StripPrintSlot | Edit | Controlled ink print-slot header + skip control; slides the strip preview down out of the slot, reports when printing ends so the editor UI reveals afterward, and shows it instantly under `prefers-reduced-motion` |
@@ -44,13 +44,13 @@ One place to list every screen and reusable piece. Before you make a new button,
 | StartOverButton | Edit | Clears the session and returns to `/booth` layout picker (label: Start Over); double-click locked |
 | DownloadButton | Edit | Save strip to laptop |
 | InstagramShareButton | Edit | Secondary "Share to Instagram" button below Download strip; native file share on supported phones, helper modal otherwise |
-| InstagramShareModal | Edit | Portal helper dialog with finished strip preview, 3 short steps, 1-click Download, Copy caption with fallback, focus trap, Escape/X/backdrop close |
+| InstagramShareModal | Edit | Portal helper dialog with finished strip preview, 3 short steps, 1-click Download, Copy caption with fallback, focus trap, Escape/X/backdrop close; safe-area padding and max-height scroll on short screens |
 | StripAccountActions | Edit | Login prompt, save to gallery, and email strip actions |
 | SaveToGalleryButton | Edit | Uploads the rendered strip to `/api/photos`; locks per version and handles already-saved/failed states |
 | GalleryDownloadButton | Gallery | Downloads a saved strip via `/api/photos/[id]/download` with clean filename + iOS share fallback |
 | GalleryPhotoList | Gallery | Client list of saved photo cards; removes a card locally after delete and swaps to the "No photos yet." empty state when the last one goes |
 | GalleryPhotoCard | Gallery | One saved strip: image (`h-auto w-full`, keeps each PNG's natural ratio for old strips and new layouts), caption/date, Download + Delete buttons; opens the DeletePhotoModal confirmation and handles delete/error/loading state |
-| DeletePhotoModal | Gallery | Portal centered modal over a dim ink backdrop: "Delete this photo?" with Keep photo (focused first) and Delete buttons, focus trap, Escape/backdrop close, scroll lock, Deleting… loading state, friendly error inside the modal |
+| DeletePhotoModal | Gallery | Portal centered modal over a dim ink backdrop: "Delete this photo?" with Keep photo (focused first) and Delete buttons, focus trap, Escape/backdrop close, scroll lock, Deleting… loading state, friendly error inside the modal; safe-area padding and max-height scroll on short screens |
 | EmailStripForm | Edit | Sends the rendered strip to `/api/email` via Nodemailer + Gmail SMTP |
 | LoginForm | Login | Log in / Sign up with inline validation, SocialLoginButtons on top, First + Last Name on sign-up, Show/Hide password toggles, "Forgot password?" link in Log in mode, friendly server errors, sends sign-up to `/api/otp/start` then `/verify-code`, unverified-login notice with verify link, reset-success notice with prefilled email, redirects back to `?next=` |
 | ForgotPasswordForm | Forgot password | Email field, one "Send reset link" primary button, inline errors (including "No account found with that email"), mint sent notice |
@@ -66,11 +66,11 @@ One place to list every screen and reusable piece. Before you make a new button,
 | SpaceCue | Booth | Desktop-only `Space` keycap badge + state-aware shot hint (active vs paused); hidden on touch-only screens |
 | SoundToggle | Booth | 44px secondary toggle above the camera card: speaker / slashed-speaker icon + "Sound On" or "Muted"; remembers the choice and unlocks audio on first interaction |
 | Spinner | Buttons, loading | Loading indicator |
-| PageIntro | Booth, Edit, Gallery, Login, About | Shared editorial page header: mono kicker, single `<h1>`, short description, ink top rule |
+| PageIntro | Booth, Edit, Gallery, Login, About | Shared editorial page header: mono kicker, single fluid `clamp()` `<h1>`, short description, ink top rule |
 | BoothPoster | Landing | Decorative 4-frame photo-strip poster with awning stripes and ticket tag |
-| SiteHeader | All screens (layout) | Awning stripe, text-only PIXORA wordmark + Booth / Saved Photos / About-FAQ links with active state; mobile Menu toggle; profile menu slot when signed in |
+| SiteHeader | All screens (layout) | Awning stripe, text-only PIXORA wordmark + Booth / Saved Photos / About-FAQ links with active state; mobile Menu toggle that auto-closes on navigation; safe-top notch padding; profile menu slot when signed in |
 | HeaderProfile | All screens (layout, server) | Streams signed-in user's name/email + photo or initials into the header profile trigger; renders nothing when signed out |
-| HeaderProfileMenu | Header | Avatar/initials + name trigger; dropdown with My Account and Logout; click/tap/Escape/outside close; loading/error states on logout |
+| HeaderProfileMenu | Header | Avatar/initials + name trigger (name truncates on phones, full width from `sm` up); dropdown with My Account and Logout; full-width safe panel inside 320px screens on phones, right-aligned `w-60` from `sm` up; click/tap/Escape/outside close; loading/error states on logout |
 | Avatar | Header, My Account | Ink-bordered square avatar with photo or initials fallback (`sm`/`lg` sizes) |
 | AccountPanel | My Account | Personal Information grid + sign-in method chips; composes profile picture and password sections |
 | AccountProfilePicture | My Account | File type + 2 MB validation, live blob preview, initials fallback, Save photo primary action, success/error notices |

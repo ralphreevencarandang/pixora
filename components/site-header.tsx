@@ -15,15 +15,22 @@ type SiteHeaderProps = {
 
 export function SiteHeader({ profileMenu }: SiteHeaderProps) {
   const pathname = usePathname();
+  const [menuPathname, setMenuPathname] = useState(pathname);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setIsMenuOpen(false);
+  }
+
   return (
-    <header className="border-b border-ink bg-paper">
+    <header className="safe-top border-b border-ink bg-paper">
       <div className="awning-stripes h-1" aria-hidden="true" />
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6">
+      <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:gap-3 sm:px-6">
         <Link
           href="/"
           aria-label="Pixora home"
+          onClick={() => setIsMenuOpen(false)}
           className="inline-flex h-11 shrink-0 items-center gap-2 rounded-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           <span className="font-display text-xl font-black leading-none tracking-tighter sm:text-2xl">
@@ -90,7 +97,7 @@ export function SiteHeader({ profileMenu }: SiteHeaderProps) {
           aria-label="Mobile menu"
           className="border-t border-line bg-paper md:hidden"
         >
-          <ul className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-6 py-2">
+          <ul className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-4 py-2 sm:px-6">
             {NAV_LINKS.map((link) => {
               const isActive = isActiveLink(pathname, link.href);
               return (

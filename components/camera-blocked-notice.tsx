@@ -9,7 +9,7 @@ type CameraBlockedNoticeProps = {
 
 export function CameraBlockedNotice({ onRetry, isRetrying = false }: CameraBlockedNoticeProps) {
   return (
-    <div className="flex flex-col items-start gap-4 border border-line border-l-4 border-l-accent bg-paper-warm p-6">
+    <div className="flex flex-col items-start gap-4 border border-line border-l-4 border-l-accent bg-paper-warm p-4 sm:p-6">
       <p className="font-display text-2xl font-black tracking-tight">Camera access is off.</p>
       <p role="alert" className="text-muted">
         We need your camera to run the booth. Allow camera access in your browser, then tap Try

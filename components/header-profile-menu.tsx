@@ -89,7 +89,7 @@ export function HeaderProfileMenu({
   }
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="sm:relative">
       <button
         ref={triggerRef}
         type="button"
@@ -107,7 +107,7 @@ export function HeaderProfileMenu({
         }`}
       >
         <Avatar imageUrl={avatarUrl} initials={initials} size="sm" />
-        <span className="max-w-[5rem] truncate sm:max-w-[10rem] lg:max-w-[14rem]">
+        <span className="max-w-[3.25rem] truncate min-[360px]:max-w-[5rem] sm:max-w-[10rem] lg:max-w-[14rem]">
           {displayName}
         </span>
         <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3 shrink-0">
@@ -127,7 +127,7 @@ export function HeaderProfileMenu({
           id={menuId}
           role="menu"
           aria-label="Account menu"
-          className="absolute right-0 top-full z-50 mt-2 w-60 rounded-[2px] border border-ink bg-paper p-1 shadow-[4px_4px_0_var(--mint)]"
+          className="absolute left-4 right-4 top-full z-50 mt-1 max-h-[calc(100dvh-5rem)] w-auto overflow-y-auto rounded-[2px] border border-ink bg-paper p-1 shadow-[4px_4px_0_var(--mint)] sm:left-auto sm:right-0 sm:mt-2 sm:w-60"
         >
           <div className="border-b border-line px-3 pb-2 pt-1">
             <p className="truncate text-sm font-semibold">{displayName}</p>

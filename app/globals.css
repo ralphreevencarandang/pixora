@@ -32,10 +32,47 @@
   --font-display: var(--font-inter-tight);
 }
 
+html {
+  background: var(--paper);
+}
+
 body {
+  min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-modal {
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(1rem, env(safe-area-inset-left));
+}
+
+.camera-frame {
+  max-width: min(100%, calc(55dvh * var(--camera-aspect, 1.3333)));
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .booth-main {
+    padding-top: 0.5rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .camera-frame {
+    max-width: min(100%, calc(34dvh * var(--camera-aspect, 1.3333)));
+  }
 }
 
 .editorial-gradient {

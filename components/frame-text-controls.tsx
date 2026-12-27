@@ -34,7 +34,7 @@ export function FrameTextControls({
           maxLength={FRAME_BORDER_TEXT_MAX_LENGTH}
           onChange={(event) => onChangeBorderText(event.target.value)}
           placeholder="Leave blank for the frame's own wording"
-          className="h-11 rounded-[2px] border border-ink bg-paper px-3 text-base font-normal focus:bg-paper-warm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="h-11 w-full rounded-[2px] border border-ink bg-paper px-3 text-base font-normal focus:bg-paper-warm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         />
       </label>
       <p className="text-xs text-muted">

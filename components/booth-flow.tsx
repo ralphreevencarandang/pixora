@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { CameraBooth } from "@/components/camera-booth";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { LayoutPicker } from "@/components/layout-picker";
+import { SoundToggle } from "@/components/sound-toggle";
 import { DEFAULT_LAYOUT_ID, getLayout, type LayoutId } from "@/lib/layouts";
 import {
   clearSessionShots,
@@ -14,7 +15,11 @@ import {
 
 type BoothStep = "pick" | "camera";
 
-export function BoothFlow() {
+type BoothFlowProps = {
+  intro: ReactNode;
+};
+
+export function BoothFlow({ intro }: BoothFlowProps) {
   const session = useSyncExternalStore<BoothSessionSnapshot | null>(
     subscribeSessionShots,
     loadBoothSession,
@@ -62,6 +67,10 @@ export function BoothFlow() {
     const pendingLayout = pendingLayoutId ? getLayout(pendingLayoutId) : null;
     return (
       <div className="flex flex-col gap-6">
+        {intro}
+        <div className="flex justify-end">
+          <SoundToggle />
+        </div>
         <LayoutPicker
           selectedLayoutId={selectedLayoutId}
           onSelect={setSelectedLayoutId}
@@ -87,10 +96,16 @@ export function BoothFlow() {
   }
 
   return (
-    <CameraBooth
-      key={selectedLayout.id}
-      layout={selectedLayout}
-      onChangeLayout={() => setStep("pick")}
-    />
+    <div className="flex flex-col gap-4">
+      <div className="sr-only">{intro}</div>
+      <div className="flex justify-end">
+        <SoundToggle />
+      </div>
+      <CameraBooth
+        key={selectedLayout.id}
+        layout={selectedLayout}
+        onChangeLayout={() => setStep("pick")}
+      />
+    </div>
   );
 }

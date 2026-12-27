@@ -382,14 +382,14 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
         className={
           isPrinting
             ? "flex flex-1 flex-col items-center justify-center"
-            : "grid gap-8 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start"
+            : "grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start md:gap-8"
         }
       >
         <div
           className={
             isPrinting
               ? "flex w-full flex-col items-center"
-              : "flex flex-col gap-3 md:sticky md:top-8"
+              : "flex min-w-0 flex-col gap-3 md:sticky md:top-8"
           }
         >
           <StripPrintSlot
@@ -422,7 +422,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
           </StripPrintSlot>
           {!isPrinting && (
             <div className="edit-reveal edit-reveal-delay-1 flex flex-col gap-3">
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <DownloadButton
                   shots={shots}
                   frameId={frameId}
@@ -436,7 +436,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <InstagramShareButton
                   shots={shots}
                   frameId={frameId}
@@ -450,7 +450,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <StripAccountActions
                   isSignedIn={isSignedIn}
                   shots={shots}
@@ -465,7 +465,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <p className="max-w-[300px] text-sm text-muted">
+              <p className="mx-auto w-full max-w-[300px] text-sm text-muted md:mx-0">
                 Drag stickers or text on the strip to move them. Use the controls to resize and
                 rotate stickers, and arrow keys nudge the selected item. Delete removes it.
               </p>
@@ -473,7 +473,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
           )}
         </div>
         {!isPrinting && (
-          <div className="flex flex-col gap-8">
+          <div className="flex min-w-0 flex-col gap-8">
             {errorMessage && (
               <div className="edit-reveal edit-reveal-delay-1">
                 <ErrorNotice

@@ -43,7 +43,7 @@ const FAQ_ITEMS = [
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-6 py-10 sm:py-12">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-10 px-4 py-8 sm:px-6 sm:py-12">
       <PageIntro
         kicker="Pixora / About"
         title="About and FAQ."
@@ -53,7 +53,7 @@ export default function AboutPage() {
         {FAQ_ITEMS.map((item, index) => (
           <div
             key={item.question}
-            className="grid gap-2 py-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6"
+            className="grid grid-cols-1 gap-2 py-6 md:grid-cols-[64px_minmax(0,1fr)] md:gap-6"
           >
             <span className="font-mono text-xs uppercase tracking-widest text-booth-green">
               {String(index + 1).padStart(2, "0")}

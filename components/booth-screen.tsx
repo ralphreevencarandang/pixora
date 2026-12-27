@@ -1,17 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { BoothFlow } from "@/components/booth-flow";
-import { SoundToggle } from "@/components/sound-toggle";
 
-export function BoothScreen() {
+type BoothScreenProps = {
+  intro: ReactNode;
+};
+
+export function BoothScreen({ intro }: BoothScreenProps) {
   const { bfcacheId } = useRouter();
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
-        <SoundToggle />
-      </div>
-      <BoothFlow key={bfcacheId} />
-    </div>
-  );
+  return <BoothFlow key={bfcacheId} intro={intro} />;
 }

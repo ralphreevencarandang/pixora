@@ -83,7 +83,7 @@ function ColorRow({ label, value, frameDefault, presets, onChange }: ColorRowPro
             value={inputValue}
             onChange={(event) => onChange(event.target.value.toUpperCase())}
             aria-label={`Custom ${label.toLowerCase()} color`}
-            className="size-7 cursor-pointer rounded-[2px] border border-line bg-transparent p-0"
+            className="h-11 w-11 shrink-0 cursor-pointer rounded-[2px] border border-line bg-transparent p-0"
           />
         </span>
       </label>

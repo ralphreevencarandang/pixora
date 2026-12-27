@@ -30,7 +30,7 @@ export function StripPrintSlot({
   }
 
   return (
-    <div ref={rootRef} className="w-full max-w-[300px]">
+    <div ref={rootRef} className="mx-auto w-full max-w-[300px] md:mx-0">
       <div className="flex h-11 items-center justify-between bg-ink px-3 text-paper">
         <span className="font-mono text-xs uppercase tracking-widest">Print</span>
         {isPrinting && (

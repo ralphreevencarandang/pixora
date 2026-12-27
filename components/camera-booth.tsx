@@ -459,7 +459,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
 
   if (status === "idle") {
     return (
-      <div className="flex flex-col items-start gap-4 border border-ink bg-paper-warm p-6 shadow-[4px_4px_0_var(--cream)]">
+      <div className="flex flex-col items-start gap-4 border border-ink bg-paper-warm p-4 shadow-[4px_4px_0_var(--cream)] sm:p-6">
         <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
           {layout.name} · {layout.shotLabel}
         </p>
@@ -489,7 +489,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
       <div className="flex flex-col items-start gap-3">
         <div
           role="status"
-          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
+          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-4 sm:p-6"
         >
           <Spinner />
           <p className="text-muted">Starting the camera… Your browser may ask for permission.</p>

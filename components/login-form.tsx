@@ -177,7 +177,7 @@ export function LoginForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-col gap-4 border border-ink bg-paper p-6 shadow-[4px_4px_0_var(--mint)]"
+      className="flex flex-col gap-4 border border-ink bg-paper p-4 shadow-[4px_4px_0_var(--mint)] sm:p-6"
     >
       {notice && (
         <p
@@ -198,7 +198,7 @@ export function LoginForm({
       <AuthModeTabs isSignUp={isSignUp} disabled={isBusy} onChange={handleModeChange} />
 
       {isSignUp && (
-        <div className="grid gap-4 sm:grid-cols-2 sm:gap-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
           <AuthField
             id="firstName"
             name="firstName"
@@ -255,7 +255,7 @@ export function LoginForm({
       {!isSignUp && (
         <Link
           href="/forgot-password"
-          className="-mt-2 self-end text-sm font-semibold text-booth-green underline underline-offset-2 transition-colors hover:text-ink"
+          className="-mt-2 inline-flex min-h-11 items-center self-end text-sm font-semibold text-booth-green underline underline-offset-2 transition-colors hover:text-ink"
         >
           Forgot password?
         </Link>

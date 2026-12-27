@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import { Countdown } from "@/components/countdown";
 
 type CameraViewProps = {
@@ -27,11 +27,13 @@ export function CameraView({
 
   return (
     <div
-      className="relative mx-auto w-full overflow-hidden border-2 border-ink bg-ink shadow-[4px_4px_0_var(--cream)]"
-      style={{
-        aspectRatio: `${safeAspect}`,
-        maxWidth: `min(100%, calc(68vh * ${safeAspect}))`,
-      }}
+      className="camera-frame relative mx-auto w-full overflow-hidden border-2 border-ink bg-ink shadow-[4px_4px_0_var(--cream)]"
+      style={
+        {
+          aspectRatio: `${safeAspect}`,
+          "--camera-aspect": `${safeAspect}`,
+        } as CSSProperties
+      }
     >
       <video
         ref={videoRef}

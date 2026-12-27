@@ -71,7 +71,7 @@ export function ForgotPasswordForm() {
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="flex flex-col gap-4 border border-ink bg-paper p-6 shadow-[4px_4px_0_var(--mint)]"
+      className="flex flex-col gap-4 border border-ink bg-paper p-4 shadow-[4px_4px_0_var(--mint)] sm:p-6"
     >
       {notice && (
         <div

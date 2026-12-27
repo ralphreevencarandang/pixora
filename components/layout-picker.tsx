@@ -87,12 +87,12 @@ export function LayoutPicker({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-3 border-t border-ink bg-paper px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:static sm:mx-0 sm:border-line sm:px-0 sm:pb-0 sm:pt-4">
         <PrimaryButton onClick={onContinue}>Start camera</PrimaryButton>
         <Link href="/" className={GHOST_BUTTON_CLASSES}>
           Back to home
         </Link>
-        <p className="text-sm text-muted">
+        <p className="w-full text-xs text-muted sm:w-auto sm:text-sm">
           Selected: <span className="font-semibold text-ink">{selectedLayout.name}</span> ·{" "}
           {selectedLayout.shotLabel}
         </p>

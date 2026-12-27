@@ -38,13 +38,13 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <section className="editorial-gradient border-b border-line">
-        <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-10 sm:py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-12">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-8 px-4 py-8 sm:gap-10 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-center lg:gap-12">
           <div className="flex flex-col items-start gap-5">
             <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-booth-green">
               <span aria-hidden="true" className="inline-block size-2 bg-accent" />
               Retro mall photo booth · Open in your browser
             </p>
-            <h1 className="max-w-2xl text-5xl font-black leading-[0.92] tracking-tighter sm:text-6xl lg:text-7xl">
+            <h1 className="max-w-2xl break-words text-[clamp(2.25rem,8vw,4.5rem)] font-black leading-[0.92] tracking-tighter">
               Step in. Strike a pose. Take the strip.
             </h1>
             <p className="max-w-lg text-base leading-relaxed text-muted sm:text-lg">
@@ -69,7 +69,7 @@ export default function Home() {
       </section>
 
       <section aria-label="Booth facts" className="border-b border-ink bg-booth-green text-booth-green-ink">
-        <ul className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-6 py-3 font-mono text-xs uppercase tracking-widest">
+        <ul className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-3 font-mono text-xs uppercase tracking-widest sm:px-6">
           {BOOTH_FACTS.map((fact) => (
             <li key={fact} className="flex items-center gap-2">
               <span aria-hidden="true" className="inline-block size-1.5 bg-cream" />
@@ -82,7 +82,7 @@ export default function Home() {
       <section
         id="how-it-works"
         aria-labelledby="how-it-works-heading"
-        className="mx-auto w-full max-w-6xl px-6 py-12 sm:py-16"
+        className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-16"
       >
         <div className="flex flex-wrap items-end justify-between gap-4 border-t-2 border-ink pt-4">
           <div className="flex flex-col gap-2">
@@ -100,7 +100,7 @@ export default function Home() {
             Read the FAQ
           </Link>
         </div>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3">
+        <ol className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
           {STEPS.map((step, index) => (
             <li key={step.title} className="flex flex-col gap-3 border-t border-line pt-4">
               <span className="font-mono text-xs uppercase tracking-widest text-booth-green">

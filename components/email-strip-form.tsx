@@ -103,7 +103,7 @@ export function EmailStripForm({
               type="email"
               required
               autoComplete="email"
-              className="h-11 rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="h-11 w-full rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           </label>
           <div className="flex items-center gap-2">

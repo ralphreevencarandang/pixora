@@ -95,7 +95,7 @@ export function ConfirmModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-4"
+      className="safe-modal fixed inset-0 z-[100] flex items-center justify-center bg-ink/60"
       onPointerDown={handleBackdropPointerDown}
     >
       <div
@@ -105,7 +105,7 @@ export function ConfirmModal({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-[2px] border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--mint)] focus:outline-none sm:p-6"
+        className="flex max-h-full w-full max-w-sm flex-col gap-4 overflow-y-auto rounded-[2px] border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--mint)] focus:outline-none sm:p-6"
       >
         <div className="flex flex-col gap-1">
           <h2 id={titleId} className="font-display text-2xl font-black tracking-tight">

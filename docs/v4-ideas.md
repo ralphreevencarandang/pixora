@@ -55,6 +55,7 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
   - Hold a round object (or cup/circle) in front of the phone camera in portrait AND landscape — it looks round (not oval) in the live preview, inside EVERY layout slot, in the saved gallery, AND in the downloaded PNG.
 
 ### Feature 4.4: Mobile-First Responsive Layout Across Any Screen Size
+- **Status:** DONE — built and verified 2026-12-27; owner confirmed the test passed 2026-12-27 (see `docs/progress-tracker.md` and `docs/architecture.md`).
 - **Goal:** Build mobile-first from small phones up so every screen feels intentional on any device:
   - Small phones (`320px–360px`), standard phones (`375px–430px`), tablets (`768px–1024px`), laptops (`1280px–1440px`), and wide desktops (`1600px+`), in both portrait and landscape.
 - **Technical watch-outs for the AI agent:**
