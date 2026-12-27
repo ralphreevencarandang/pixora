@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 import { GhostButton } from "@/components/ghost-button";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
@@ -14,12 +14,12 @@ import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 type EmailStripFormProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -27,12 +27,12 @@ type EmailStripFormProps = {
 export function EmailStripForm({
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: EmailStripFormProps) {
@@ -54,12 +54,12 @@ export function EmailStripForm({
       const blob = await renderStripBlob({
         shots,
         frameId,
+        layoutId,
         stickers,
         textOverlays,
         backgroundColor,
         borderColor,
         filterId,
-        canvasFormat,
         borderText,
         showBorderDate,
       });
@@ -103,7 +103,7 @@ export function EmailStripForm({
               type="email"
               required
               autoComplete="email"
-              className="h-11 rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="h-11 w-full rounded-[2px] border border-line bg-paper px-3 text-base focus:border-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           </label>
           <div className="flex items-center gap-2">

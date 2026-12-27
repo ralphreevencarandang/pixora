@@ -10,8 +10,8 @@ async function CurrentYear() {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-ink bg-booth-green text-booth-green-ink">
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-6 py-6 md:flex-row md:items-center md:justify-between">
+    <footer className="safe-bottom mt-auto border-t border-ink bg-booth-green text-booth-green-ink">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col gap-1">
           <p className="font-display text-xl font-black leading-none tracking-tight">PIXORA</p>
           <p className="text-sm text-paper">

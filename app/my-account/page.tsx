@@ -38,7 +38,7 @@ async function AccountContent() {
 
 export default function MyAccountPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-6 py-10 sm:py-12">
+    <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12">
       <PageIntro
         kicker="Your account"
         title="My account."

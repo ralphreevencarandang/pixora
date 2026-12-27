@@ -35,7 +35,7 @@ export default function VerifyCodePage({
   const minutes = Math.round(OTP_TTL_SECONDS / 60);
 
   return (
-    <main className="mx-auto grid w-full max-w-5xl flex-1 gap-8 px-6 py-10 sm:py-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-10">
+    <main className="mx-auto grid w-full max-w-5xl flex-1 grid-cols-1 gap-8 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-10">
       <div className="flex flex-col gap-6">
         <PageIntro
           kicker="Verify email"

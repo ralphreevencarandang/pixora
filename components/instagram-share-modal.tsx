@@ -139,7 +139,7 @@ export function InstagramShareModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/60 p-4"
+      className="safe-modal fixed inset-0 z-[100] flex items-center justify-center bg-ink/60"
       onPointerDown={handleBackdropPointerDown}
     >
       <div
@@ -149,7 +149,7 @@ export function InstagramShareModal({
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
         tabIndex={-1}
-        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-[2px] border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--mint)] focus:outline-none sm:p-6"
+        className="flex max-h-full w-full max-w-md flex-col gap-4 overflow-y-auto rounded-[2px] border-2 border-ink bg-paper p-5 shadow-[4px_4px_0_var(--mint)] focus:outline-none sm:p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">

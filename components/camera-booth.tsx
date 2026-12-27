@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CameraBlockedNotice } from "@/components/camera-blocked-notice";
 import { CameraView } from "@/components/camera-view";
+import { ConfirmModal } from "@/components/confirm-modal";
 import { ErrorNotice } from "@/components/error-notice";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { PrimaryButton } from "@/components/primary-button";
@@ -20,7 +21,8 @@ import {
   requestCameraStream,
   stopCameraStream,
 } from "@/lib/camera";
-import { SHOTS_PER_STRIP, consumeBoothRestart, saveSessionShots } from "@/lib/photo-session";
+import type { LayoutDefinition } from "@/lib/layouts";
+import { saveSessionShots } from "@/lib/photo-session";
 
 type BoothStatus =
   | "idle"
@@ -31,6 +33,11 @@ type BoothStatus =
   | "blocked"
   | "unavailable"
   | "error";
+
+type CameraBoothProps = {
+  layout: LayoutDefinition;
+  onChangeLayout: () => void;
+};
 
 const COUNTDOWN_SECONDS = 3;
 const COUNTDOWN_STEP_MS = 1000;
@@ -43,21 +50,33 @@ function wait(ms: number) {
   });
 }
 
-function getSpaceCue(status: BoothStatus, isPreviewReady: boolean, isManualShotBusy: boolean) {
+function getCapturedCue(shotCount: number) {
+  if (shotCount === 1) return "Your photo is ready";
+  if (shotCount === 2) return "Both shots taken";
+  return "All four shots taken";
+}
+
+function getSpaceCue(
+  status: BoothStatus,
+  isPreviewReady: boolean,
+  isManualShotBusy: boolean,
+  shotCount: number,
+) {
   if (status === "idle") return { isActive: false, label: "Start the booth to use Space" };
   if (status === "starting") return { isActive: false, label: "Camera starting — Space is paused" };
   if (status === "blocked") return { isActive: false, label: "Allow camera access to use Space" };
   if (status === "unavailable") return { isActive: false, label: "No camera — Space is off" };
   if (status === "error") return { isActive: false, label: "Camera error — Space is paused" };
-  if (status === "captured") return { isActive: false, label: "All four shots taken" };
+  if (status === "captured") return { isActive: false, label: getCapturedCue(shotCount) };
   if (status === "counting") return { isActive: false, label: "Countdown running — Space is paused" };
   if (!isPreviewReady) return { isActive: false, label: "Getting ready — Space is paused" };
   if (isManualShotBusy) return { isActive: false, label: "Taking photo — Space is paused" };
   return { isActive: true, label: "Press Space to take a shot" };
 }
 
-export function CameraBooth() {
+export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
   const router = useRouter();
+  const totalShots = layout.shotCount;
   const [status, setStatus] = useState<BoothStatus>("idle");
   const [shots, setShots] = useState<string[]>([]);
   const [countdownValue, setCountdownValue] = useState<number | null>(null);
@@ -65,8 +84,9 @@ export function CameraBooth() {
   const [isPreviewReady, setIsPreviewReady] = useState(false);
   const [isPreviewMirrored, setIsPreviewMirrored] = useState(true);
   const [isManualShotBusy, setIsManualShotBusy] = useState(false);
+  const [isChangeLayoutConfirmOpen, setIsChangeLayoutConfirmOpen] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const spaceCue = getSpaceCue(status, isPreviewReady, isManualShotBusy);
+  const spaceCue = getSpaceCue(status, isPreviewReady, isManualShotBusy, totalShots);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -75,7 +95,6 @@ export function CameraBooth() {
   const isManualBusyRef = useRef(false);
   const runIdRef = useRef(0);
   const isUnmountedRef = useRef(false);
-  const hasAutoStartedRef = useRef(false);
 
   const releaseStream = useCallback(() => {
     trackEndedCleanupRef.current?.();
@@ -170,6 +189,7 @@ export function CameraBooth() {
       setIsFlashing(false);
       setIsPreviewReady(false);
       setIsPreviewMirrored(true);
+      setIsChangeLayoutConfirmOpen(false);
       setErrorMessage(null);
     };
   }, [releaseStream]);
@@ -218,12 +238,12 @@ export function CameraBooth() {
     });
   }, [status, handleStartCamera, failCamera]);
 
+  // CameraBooth only mounts after the visitor chooses a layout and taps Start camera.
   useEffect(() => {
-    if (!hasAutoStartedRef.current) {
-      if (!consumeBoothRestart()) return;
-      hasAutoStartedRef.current = true;
-    }
-    void handleStartCamera();
+    const timer = window.setTimeout(() => {
+      void handleStartCamera();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [handleStartCamera]);
 
   useEffect(() => {
@@ -238,20 +258,21 @@ export function CameraBooth() {
       failCamera("The camera stopped. Check that it is still connected, then try again.");
       return;
     }
+    const existingShots = shotsRef.current.slice(0, totalShots);
+    const remainingShots = totalShots - existingShots.length;
+    if (remainingShots <= 0) return;
     unlockBoothAudio();
 
     const runId = runIdRef.current + 1;
     runIdRef.current = runId;
     setErrorMessage(null);
-    shotsRef.current = [];
-    setShots([]);
     setStatus("counting");
 
-    const captured: string[] = [];
+    const captured = [...existingShots];
     const isMirrored = isFrontFacingStream(streamRef.current);
 
     try {
-      for (let shotIndex = 0; shotIndex < SHOTS_PER_STRIP; shotIndex++) {
+      for (let shotIndex = 0; shotIndex < remainingShots; shotIndex++) {
         for (let count = COUNTDOWN_SECONDS; count >= 1; count--) {
           if (runIdRef.current !== runId) return;
           setCountdownValue(count);
@@ -262,7 +283,7 @@ export function CameraBooth() {
 
         setCountdownValue(null);
         setIsFlashing(true);
-        captured.push(captureVideoFrame(video, isMirrored));
+        captured.push(captureVideoFrame(video, isMirrored, layout.previewAspect));
         playShutterSound();
         shotsRef.current = [...captured];
         setShots([...captured]);
@@ -270,14 +291,14 @@ export function CameraBooth() {
         if (runIdRef.current !== runId) return;
 
         setIsFlashing(false);
-        if (shotIndex < SHOTS_PER_STRIP - 1) {
+        if (shotIndex < remainingShots - 1) {
           await wait(BETWEEN_SHOTS_MS);
         }
       }
       if (runIdRef.current !== runId) return;
 
       releaseStream();
-      saveSessionShots(captured);
+      saveSessionShots(captured, layout.id);
       setShots(captured);
       setStatus("captured");
     } catch (error) {
@@ -309,7 +330,11 @@ export function CameraBooth() {
     const runId = runIdRef.current;
 
     try {
-      const shot = captureVideoFrame(video, isFrontFacingStream(stream));
+      const shot = captureVideoFrame(
+        video,
+        isFrontFacingStream(stream),
+        layout.previewAspect,
+      );
       if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
       playShutterSound();
@@ -321,9 +346,9 @@ export function CameraBooth() {
       if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
       setIsFlashing(false);
-      if (captured.length >= SHOTS_PER_STRIP) {
+      if (captured.length >= totalShots) {
         releaseStream();
-        saveSessionShots(captured);
+        saveSessionShots(captured, layout.id);
         setStatus("captured");
       }
     } catch (error) {
@@ -337,7 +362,15 @@ export function CameraBooth() {
       isManualBusyRef.current = false;
       if (!isUnmountedRef.current) setIsManualShotBusy(false);
     }
-  }, [status, isPreviewReady, failCamera, releaseStream]);
+  }, [
+    status,
+    isPreviewReady,
+    failCamera,
+    releaseStream,
+    totalShots,
+    layout.id,
+    layout.previewAspect,
+  ]);
 
   useEffect(() => {
     if (status !== "ready" || !isPreviewReady) return;
@@ -368,23 +401,81 @@ export function CameraBooth() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [status, isPreviewReady, handleManualShot]);
 
+  function stopAndResetForLayoutChange() {
+    runIdRef.current += 1;
+    releaseStream();
+    isManualBusyRef.current = false;
+    shotsRef.current = [];
+    setShots([]);
+    setIsManualShotBusy(false);
+    setCountdownValue(null);
+    setIsFlashing(false);
+    setIsChangeLayoutConfirmOpen(false);
+  }
+
+  function handleChangeLayoutClick() {
+    const isMidCountdown = status === "counting";
+    if (isMidCountdown) {
+      runIdRef.current += 1;
+      setCountdownValue(null);
+      setIsFlashing(false);
+      setStatus("ready");
+    }
+    if (isManualBusyRef.current) {
+      runIdRef.current += 1;
+      isManualBusyRef.current = false;
+      setIsManualShotBusy(false);
+    }
+    if (shotsRef.current.length > 0) {
+      setIsChangeLayoutConfirmOpen(true);
+      return;
+    }
+    stopAndResetForLayoutChange();
+    onChangeLayout();
+  }
+
+  function handleConfirmChangeLayout() {
+    stopAndResetForLayoutChange();
+    onChangeLayout();
+  }
+
+  const changeLayoutDialog = isChangeLayoutConfirmOpen ? (
+    <ConfirmModal
+      title="Change layout?"
+      description="Your shots from this layout will be discarded and the camera will turn off."
+      cancelLabel="Keep shooting"
+      confirmLabel="Change layout"
+      onCancel={() => setIsChangeLayoutConfirmOpen(false)}
+      onConfirm={handleConfirmChangeLayout}
+    />
+  ) : null;
+
+  const changeLayoutControls = (
+    <>
+      <SecondaryButton onClick={handleChangeLayoutClick}>Change layout</SecondaryButton>
+      {changeLayoutDialog}
+    </>
+  );
+
   if (status === "idle") {
     return (
-      <div className="flex flex-col items-start gap-4 border border-ink bg-paper-warm p-6 shadow-[4px_4px_0_var(--cream)]">
+      <div className="flex flex-col items-start gap-4 border border-ink bg-paper-warm p-4 shadow-[4px_4px_0_var(--cream)] sm:p-6">
+        <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+          {layout.name} · {layout.shotLabel}
+        </p>
         <p className="font-display text-2xl font-black tracking-tight">Ready when you are.</p>
         <p className="text-muted">
-          Pixora needs your laptop camera for four quick shots. Your photos stay on this laptop
-          until you choose to save or email them.
+          Pixora needs your laptop camera for{" "}
+          {totalShots === 1 ? "one quick photo" : `${totalShots} quick shots`}. Your photos stay on
+          this laptop until you choose to save or email them.
         </p>
         <p className="text-muted">
           Tap Start the booth and your browser will ask for camera permission.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <PrimaryButton onClick={() => void handleStartCamera()}>Start the booth</PrimaryButton>
-          <Link
-            href="/"
-            className={GHOST_BUTTON_CLASSES}
-          >
+          {changeLayoutControls}
+          <Link href="/" className={GHOST_BUTTON_CLASSES}>
             Back to home
           </Link>
         </div>
@@ -398,11 +489,12 @@ export function CameraBooth() {
       <div className="flex flex-col items-start gap-3">
         <div
           role="status"
-          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-6"
+          className="flex items-center gap-3 border border-line border-l-4 border-l-booth-green bg-paper-warm p-4 sm:p-6"
         >
           <Spinner />
           <p className="text-muted">Starting the camera… Your browser may ask for permission.</p>
         </div>
+        <div className="flex flex-wrap items-center gap-3">{changeLayoutControls}</div>
         <SpaceCue {...spaceCue} />
       </div>
     );
@@ -412,6 +504,7 @@ export function CameraBooth() {
     return (
       <div className="flex flex-col items-start gap-3">
         <CameraBlockedNotice onRetry={() => void handleStartCamera()} />
+        <div className="flex flex-wrap items-center gap-3">{changeLayoutControls}</div>
         <SpaceCue {...spaceCue} />
       </div>
     );
@@ -421,12 +514,12 @@ export function CameraBooth() {
     return (
       <div className="flex flex-col items-start gap-4">
         <ErrorNotice message="No camera found on this laptop." />
-        <Link
-          href="/"
-          className={GHOST_BUTTON_CLASSES}
-        >
-          Back to home
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {changeLayoutControls}
+          <Link href="/" className={GHOST_BUTTON_CLASSES}>
+            Back to home
+          </Link>
+        </div>
         <SpaceCue {...spaceCue} />
       </div>
     );
@@ -439,12 +532,12 @@ export function CameraBooth() {
           message={errorMessage ?? "Something went wrong with the camera. Please try again."}
           onRetry={() => void handleStartCamera()}
         />
-        <Link
-          href="/"
-          className={GHOST_BUTTON_CLASSES}
-        >
-          Back to home
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          {changeLayoutControls}
+          <Link href="/" className={GHOST_BUTTON_CLASSES}>
+            Back to home
+          </Link>
+        </div>
         <SpaceCue {...spaceCue} />
       </div>
     );
@@ -455,28 +548,59 @@ export function CameraBooth() {
       <div role="status" className="flex flex-col items-start gap-4">
         <div className="flex items-center gap-3">
           <Spinner />
-          <p className="text-muted">All four shots are ready. Opening your strip…</p>
+          <p className="text-muted">
+            {totalShots === 1
+              ? "Your photo is ready. Opening the editor…"
+              : totalShots === 2
+                ? "Both shots are ready. Opening your photos…"
+                : "All four shots are ready. Opening your strip…"}
+          </p>
         </div>
         <Link href="/edit" className={GHOST_BUTTON_CLASSES}>
-          Open your strip
+          Open your photos
         </Link>
         <SpaceCue {...spaceCue} />
       </div>
     );
   }
 
-  const currentShotNumber = Math.min(shots.length + 1, SHOTS_PER_STRIP);
+  const remainingShots = Math.max(0, totalShots - shots.length);
   const isCounting = status === "counting";
+  const currentShotNumber = Math.min(shots.length + 1, totalShots);
+  const primaryShotLabel =
+    shots.length === 0
+      ? totalShots === 1
+        ? "Take photo"
+        : `Take ${totalShots} shots`
+      : remainingShots === 1
+        ? totalShots === 1
+          ? "Take photo"
+          : "Take last shot"
+        : `Take ${remainingShots} more shots`;
+  const manualShotLabel = totalShots === 1 ? "Snap now" : "Take 1 shot";
+  const captureHint =
+    totalShots === 1
+      ? "Take a photo with the 3…2…1 countdown, or use Snap now (or press Space) for an instant photo."
+      : `Use the countdown button for a 3…2…1 timer, or ${manualShotLabel} (or press Space) for an instant photo. After ${totalShots} shots, your photos open in the editor.`;
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono text-xs uppercase tracking-widest text-booth-green">
+          {layout.name} · {layout.shotLabel}
+        </p>
+        <p className="text-sm text-muted">
+          {shots.length} of {totalShots} taken
+        </p>
+      </div>
       <CameraView
         videoRef={videoRef}
         countdownValue={countdownValue}
         isFlashing={isFlashing}
         isMirrored={isPreviewMirrored}
         shotNumber={currentShotNumber}
-        totalShots={SHOTS_PER_STRIP}
+        totalShots={totalShots}
+        aspectRatio={layout.previewAspect}
         onPreviewReady={() => setIsPreviewReady(true)}
       />
       <div className="flex flex-wrap items-center gap-3">
@@ -487,7 +611,7 @@ export function CameraBooth() {
             isManualShotBusy ? "Taking photo…" : isCounting ? "Taking photos…" : "Starting preview…"
           }
         >
-          Take 4 shots
+          {primaryShotLabel}
         </PrimaryButton>
         <SecondaryButton
           onClick={() => void handleManualShot()}
@@ -496,20 +620,15 @@ export function CameraBooth() {
           loadingLabel="Taking photo…"
           aria-keyshortcuts="Space"
         >
-          Take 1 shot
+          {manualShotLabel}
         </SecondaryButton>
-        <Link
-          href="/"
-          className={GHOST_BUTTON_CLASSES}
-        >
+        {changeLayoutControls}
+        <Link href="/" className={GHOST_BUTTON_CLASSES}>
           Back to home
         </Link>
       </div>
       <SpaceCue {...spaceCue} />
-      <p className="text-sm text-muted">
-        Take 4 shots for the countdown, or use Take 1 shot (or press Space) for an instant photo.
-        After four shots, your strip opens.
-      </p>
+      <p className="text-sm text-muted">{captureHint}</p>
     </div>
   );
 }

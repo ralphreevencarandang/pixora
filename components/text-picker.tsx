@@ -94,7 +94,7 @@ export function TextPicker({
             disabled={isFull}
             placeholder="e.g. Best friends forever"
             onChange={(event) => setDraft(sanitizeText(event.target.value))}
-            className="h-11 rounded-[2px] border border-ink bg-paper px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:bg-paper-warm disabled:opacity-50"
+            className="h-11 w-full rounded-[2px] border border-ink bg-paper px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:bg-paper-warm disabled:opacity-50"
           />
         </label>
         <div className="flex flex-wrap items-center gap-3">
@@ -124,7 +124,7 @@ export function TextPicker({
               value={selectedText.text}
               maxLength={MAX_TEXT_LENGTH}
               onChange={(event) => onChangeText(sanitizeText(event.target.value))}
-              className="h-11 rounded-[2px] border border-ink bg-paper px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              className="h-11 w-full rounded-[2px] border border-ink bg-paper px-3 text-base focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
             />
           </label>
 
@@ -206,7 +206,7 @@ export function TextPicker({
                   value={selectedText.color}
                   onChange={(event) => onChangeColor(event.target.value.toUpperCase())}
                   aria-label="Custom text color"
-                  className="size-7 cursor-pointer rounded-[2px] border border-line bg-transparent p-0"
+                  className="h-11 w-11 shrink-0 cursor-pointer rounded-[2px] border border-line bg-transparent p-0"
                 />
               </span>
             </label>
@@ -217,7 +217,7 @@ export function TextPicker({
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="max-w-xs text-sm text-muted">
           {selectedText
-            ? "Drag the text on the strip to move it. Arrow keys nudge; Delete removes the selected text."
+            ? "Drag the text to move it. Drag a corner to resize, the top handle to rotate, or pinch with two fingers. Delete removes it."
             : "Add text, then drag it anywhere on the strip."}
         </p>
         <div className="flex flex-wrap items-center gap-1">

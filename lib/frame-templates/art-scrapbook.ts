@@ -1,6 +1,7 @@
 import type { CanvasSize } from "@/lib/frame-templates/patterns";
 import { drawPaperGrain, hexToRgba } from "@/lib/frame-templates/patterns";
 import { createSeededRandom, drawHeart, drawSprig } from "@/lib/frame-templates/art-shared";
+import { getPinkEnvelopeFlap, type FrameArtLayout } from "@/lib/frame-templates/frame-layout";
 
 type ArtContext = {
   context: CanvasRenderingContext2D;
@@ -9,9 +10,10 @@ type ArtContext = {
   background: string;
   secondary: string;
   colors: { border: string; ink: string; accent: string; paper?: string };
+  layout: FrameArtLayout;
 };
 
-function drawCraftPaper({ context, size, unit, background, colors }: ArtContext) {
+function drawCraftPaper({ context, size, unit, background, colors, layout }: ArtContext) {
   context.fillStyle = background;
   context.fillRect(0, 0, size.width, size.height);
 
@@ -48,11 +50,33 @@ function drawCraftPaper({ context, size, unit, background, colors }: ArtContext)
 
   drawPaperGrain(context, size.width, size.height, colors.ink, 0.16, unit);
 
+  if (!layout.isStrip) {
+    const header = layout.header;
+    const footer = layout.footer;
+    drawSprig(
+      context,
+      footer.x + footer.width * 0.98,
+      footer.y + footer.height * 0.74,
+      34 * unit,
+      hexToRgba(colors.ink, 0.26),
+      -0.5,
+    );
+    drawSprig(
+      context,
+      header.x + header.width * 0.03,
+      header.y + header.height * 0.82,
+      28 * unit,
+      hexToRgba(colors.ink, 0.22),
+      0.35,
+    );
+    return;
+  }
+
   drawSprig(context, size.width * 0.84, size.height * 0.925, 72 * unit, hexToRgba(colors.ink, 0.28), -0.5);
   drawSprig(context, size.width * 0.1, size.height * 0.075, 56 * unit, hexToRgba(colors.ink, 0.22), 0.35);
 }
 
-function drawPinkEnvelope({ context, size, unit, colors }: ArtContext) {
+function drawPinkEnvelope({ context, size, unit, colors, layout }: ArtContext) {
   context.fillStyle = "#F6D9DE";
   context.fillRect(0, 0, size.width, size.height);
 
@@ -69,24 +93,27 @@ function drawPinkEnvelope({ context, size, unit, colors }: ArtContext) {
   }
   context.restore();
 
+  const flap = getPinkEnvelopeFlap(layout);
+  const flapSideY = layout.isStrip ? size.height * 0.088 : flap.sideY;
+  const flapTipY = layout.isStrip ? size.height * 0.108 : flap.tipY;
+  const sealX = layout.isStrip ? size.width / 2 : flap.sealX;
+  const sealY = layout.isStrip ? size.height * 0.063 : flap.sealY;
+  const sealRadius = layout.isStrip ? size.width * 0.046 : flap.sealRadius;
+
   context.save();
   context.fillStyle = "#F9E4E8";
   context.beginPath();
   context.moveTo(0, 0);
   context.lineTo(size.width, 0);
-  context.lineTo(size.width, size.height * 0.088);
-  context.lineTo(size.width / 2, size.height * 0.108);
-  context.lineTo(0, size.height * 0.088);
+  context.lineTo(size.width, flapSideY);
+  context.lineTo(size.width / 2, flapTipY);
+  context.lineTo(0, flapSideY);
   context.closePath();
   context.fill();
   context.strokeStyle = "rgba(201, 75, 89, 0.28)";
   context.lineWidth = 1.6 * unit;
   context.stroke();
   context.restore();
-
-  const sealX = size.width / 2;
-  const sealY = size.height * 0.063;
-  const sealRadius = size.width * 0.046;
   context.save();
   context.fillStyle = "rgba(120, 30, 42, 0.18)";
   context.beginPath();
@@ -108,10 +135,13 @@ function drawPinkEnvelope({ context, size, unit, colors }: ArtContext) {
   context.globalAlpha = 0.24;
   const random = createSeededRandom(23);
   for (let index = 0; index < 14; index++) {
+    const y = layout.isStrip
+      ? size.height * (0.14 + random() * 0.84)
+      : layout.footer.y + layout.footer.height * (0.1 + random() * 0.8);
     drawHeart(
       context,
       random() * size.width,
-      size.height * (0.14 + random() * 0.84),
+      y,
       (8 + random() * 8) * unit,
       "#D98A9B",
       (random() - 0.5) * 50,

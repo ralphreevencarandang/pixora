@@ -5,12 +5,17 @@ import { SCRAPBOOK_BACKGROUNDS } from "@/lib/frame-templates/art-scrapbook";
 import { CHRISTMAS_BACKGROUNDS } from "@/lib/frame-templates/art-christmas";
 import { drawForegroundOverlay, type RectSlot } from "@/lib/frame-templates/art-overlays";
 import { createClipPath } from "@/lib/frame-templates/clip-shapes";
+import { createFrameArtLayout } from "@/lib/frame-templates/frame-layout";
 import {
   getFrameFontWeight,
   resolveFrameFontFamily,
   resolveFrameText,
   waitForFrameFonts,
 } from "@/lib/frame-templates/fonts";
+import {
+  buildCompactTextItems,
+  type CompactTextItem,
+} from "@/lib/frame-templates/layout-text";
 import {
   drawFrameBorder,
   drawPaperGrain,
@@ -20,12 +25,12 @@ import {
 } from "@/lib/frame-templates/patterns";
 import {
   FRAME_BORDER_TEXT_MAX_LENGTH,
-  type CanvasFormat,
   type ClipShapeId,
   type FramePhotoSlot,
   type FrameTemplate,
   type FrameTextLayer,
 } from "@/lib/frame-templates/types";
+import { DEFAULT_LAYOUT_ID, getLayout, getNormalizedLayoutSlots, type LayoutId } from "@/lib/layouts";
 
 export type ResolvedPhotoSlot = {
   centerX: number;
@@ -42,13 +47,13 @@ export type TemplateRenderOptions = {
   width: number;
   height: number;
   template: FrameTemplate;
-  format: CanvasFormat;
   effectiveBackground: string;
   effectiveBorder: string;
   photoSources: (CanvasImageSource | null)[];
   borderText?: string | null;
   showBorderDate?: boolean;
   date: Date;
+  layoutId?: LayoutId;
 };
 
 const BACKGROUND_ART = {
@@ -77,51 +82,38 @@ export function loadFrameImage(url: string): Promise<HTMLImageElement | null> {
   return promise;
 }
 
-function clamp(value: number, min: number, max: number) {
-  return Math.min(max, Math.max(min, value));
-}
-
 export function resolveTemplateSlots(
   template: FrameTemplate,
   size: CanvasSize,
-  format: CanvasFormat,
+  layoutId: LayoutId = DEFAULT_LAYOUT_ID,
 ): ResolvedPhotoSlot[] {
-  const slots = template.photoSlots;
-  if (format === "strip") {
-    return slots.map((slot) => ({
-      centerX: (slot.x + slot.width / 2) * size.width,
-      centerY: (slot.y + slot.height / 2) * size.height,
-      width: slot.width * size.width,
-      height: slot.height * size.height,
-      rotation: slot.rotation ?? 0,
-      clipShape: slot.clipShape ?? "rect",
-      innerBorder: slot.innerBorder ?? null,
-      shadow: slot.shadow === true,
-    }));
+  if (layoutId !== "strip-4") {
+    const slotTemplates = template.photoSlots;
+    return getNormalizedLayoutSlots(layoutId).map((slot, index) => {
+      const source = slotTemplates[index % slotTemplates.length];
+      return {
+        centerX: (slot.x + slot.width / 2) * size.width,
+        centerY: (slot.y + slot.height / 2) * size.height,
+        width: slot.width * size.width,
+        height: slot.height * size.height,
+        rotation: 0,
+        clipShape: source?.clipShape ?? "rect",
+        innerBorder: source?.innerBorder ?? null,
+        shadow: source?.shadow === true,
+      };
+    });
   }
 
-  const minY = Math.min(...slots.map((slot) => slot.y));
-  const top = Math.max(0.145, minY - 0.004);
-  const heightNorm = 0.155;
-  const gapNorm = 0.016;
-  const circleWidthNorm = (heightNorm * size.height) / size.width;
-  return slots.map((slot, index) => {
-    const widthNorm =
-      (slot.clipShape ?? "rect") === "circle" ? circleWidthNorm : Math.min(slot.width, 0.46);
-    const centerXNorm = slot.x + slot.width / 2;
-    const xNorm = clamp(centerXNorm - widthNorm / 2, 0.04, 1 - 0.04 - widthNorm);
-    const yNorm = top + index * (heightNorm + gapNorm);
-    return {
-      centerX: (xNorm + widthNorm / 2) * size.width,
-      centerY: (yNorm + heightNorm / 2) * size.height,
-      width: widthNorm * size.width,
-      height: heightNorm * size.height,
-      rotation: slot.rotation ?? 0,
-      clipShape: slot.clipShape ?? "rect",
-      innerBorder: slot.innerBorder ?? null,
-      shadow: slot.shadow === true,
-    };
-  });
+  return template.photoSlots.map((slot) => ({
+    centerX: (slot.x + slot.width / 2) * size.width,
+    centerY: (slot.y + slot.height / 2) * size.height,
+    width: slot.width * size.width,
+    height: slot.height * size.height,
+    rotation: slot.rotation ?? 0,
+    clipShape: slot.clipShape ?? "rect",
+    innerBorder: slot.innerBorder ?? null,
+    shadow: slot.shadow === true,
+  }));
 }
 
 function drawImageCover(
@@ -262,14 +254,46 @@ function drawFrameTextLayer(
   context.restore();
 }
 
+function drawCompactTextItem(context: CanvasRenderingContext2D, item: CompactTextItem) {
+  const family = resolveFrameFontFamily(item.font);
+  const weight = getFrameFontWeight(item.font, item.weight);
+  let fontSize = item.size;
+  const lines = item.text.split("\n");
+  const spacingContext = context as CanvasRenderingContext2D & { letterSpacing?: string };
+  const applyFont = () => {
+    context.font = `${weight} ${fontSize}px ${family}`;
+    if ("letterSpacing" in context) {
+      spacingContext.letterSpacing = `${item.letterSpacing * fontSize}px`;
+    }
+  };
+
+  context.save();
+  applyFont();
+  const widestLine = Math.max(...lines.map((line) => context.measureText(line).width));
+  if (widestLine > item.maxWidth && widestLine > 0) {
+    fontSize = Math.max(6, (fontSize * item.maxWidth) / widestLine);
+    applyFont();
+  }
+  context.fillStyle = item.color;
+  context.textBaseline = "middle";
+  context.textAlign = item.align;
+  const lineHeightPx = fontSize * item.lineHeight;
+  const startCenterY = item.y - ((lines.length - 1) * lineHeightPx) / 2;
+  lines.forEach((line, index) => {
+    context.fillText(line, item.x, startCenterY + index * lineHeightPx);
+  });
+  context.restore();
+}
+
 export async function renderTemplateFrame(
   context: CanvasRenderingContext2D,
   options: TemplateRenderOptions,
 ) {
   const { width, height, template, effectiveBackground, effectiveBorder } = options;
   const size = { width, height };
-  const unit = width / 600;
   const date = options.date;
+  const layoutId = options.layoutId ?? DEFAULT_LAYOUT_ID;
+  const isStripLayout = layoutId === "strip-4";
 
   await waitForFrameFonts(template, date, options.borderText);
 
@@ -279,6 +303,17 @@ export async function renderTemplateFrame(
   const foregroundImage = template.foregroundOverlay?.imageUrl
     ? await loadFrameImage(template.foregroundOverlay.imageUrl)
     : null;
+
+  const resolvedSlots = resolveTemplateSlots(template, size, layoutId);
+  const rectSlots: RectSlot[] = resolvedSlots.map((slot) => ({
+    x: slot.centerX - slot.width / 2,
+    y: slot.centerY - slot.height / 2,
+    width: slot.width,
+    height: slot.height,
+    rotation: slot.rotation,
+  }));
+  const frameLayout = createFrameArtLayout(width, height, layoutId, rectSlots);
+  const artUnit = frameLayout.scale;
 
   context.save();
   context.fillStyle = template.recolorable ? effectiveBackground : template.colors.background;
@@ -292,13 +327,14 @@ export async function renderTemplateFrame(
       art({
         context,
         size,
-        unit,
+        unit: artUnit,
         background: template.recolorable ? effectiveBackground : template.background.baseColor,
         secondary: template.background.secondaryColor ?? template.colors.paper ?? "#FFFFFF",
         colors: template.colors,
+        layout: frameLayout,
       });
     } else {
-      drawPaperGrain(context, width, height, template.colors.ink, 0.1, unit);
+      drawPaperGrain(context, width, height, template.colors.ink, 0.1, artUnit);
     }
   }
 
@@ -319,43 +355,35 @@ export async function renderTemplateFrame(
     const borderText =
       (options.borderText?.trim().slice(0, FRAME_BORDER_TEXT_MAX_LENGTH) || template.border.text) ??
       "";
-    const borderUnit = width / 600;
     drawTextBorder(context, width, height, borderText, {
       fontFamily: resolveFrameFontFamily(template.border.font ?? "inter"),
       fontWeight: getFrameFontWeight(template.border.font ?? "inter", 600),
-      fontSize: Math.max(10, (template.border.size ?? 20) * borderUnit),
+      fontSize: Math.max(10, (template.border.size ?? 20) * artUnit),
       color: template.recolorable ? effectiveBorder : template.border.color ?? effectiveBorder,
       inset: (template.border.inset ?? 0.03) * width,
     });
   }
 
-  const resolvedSlots = resolveTemplateSlots(template, size, options.format);
   resolvedSlots.forEach((slot, index) => {
     drawPhotoSlot(
       context,
       slot,
       options.photoSources[index] ?? null,
-      unit,
+      artUnit,
       effectiveBorder,
       template.colors.border,
     );
   });
 
-  const rectSlots: RectSlot[] = resolvedSlots.map((slot) => ({
-    x: slot.centerX - slot.width / 2,
-    y: slot.centerY - slot.height / 2,
-    width: slot.width,
-    height: slot.height,
-    rotation: slot.rotation,
-  }));
   if (foregroundImage) {
     drawImageCover(context, foregroundImage, 0, 0, width, height);
   }
   drawForegroundOverlay(template.foregroundOverlay?.artStyle, {
     context,
     size,
-    unit,
+    unit: artUnit,
     slots: rectSlots,
+    layout: frameLayout,
     colors: {
       border: effectiveBorder,
       ink: template.colors.ink,
@@ -364,14 +392,28 @@ export async function renderTemplateFrame(
     },
   });
 
-  for (const layer of template.textLayers) {
-    drawFrameTextLayer(context, layer, options);
+  if (isStripLayout) {
+    for (const layer of template.textLayers) {
+      drawFrameTextLayer(context, layer, options);
+    }
+  } else {
+    const compactItems = buildCompactTextItems(template, frameLayout, {
+      date,
+      borderText: options.borderText,
+      showBorderDate: options.showBorderDate,
+      effectiveBackground,
+    });
+    compactItems.forEach((item) => drawCompactTextItem(context, item));
   }
   context.restore();
 }
 
-export async function renderTemplatePreview(canvas: HTMLCanvasElement, template: FrameTemplate) {
-  const size = getCanvasSize("strip");
+export async function renderTemplatePreview(
+  canvas: HTMLCanvasElement,
+  template: FrameTemplate,
+  layoutId: LayoutId = DEFAULT_LAYOUT_ID,
+) {
+  const size = getCanvasSize(layoutId);
   const width = 240;
   const height = Math.round((width * size.height) / size.width);
   const context = canvas.getContext("2d");
@@ -379,16 +421,17 @@ export async function renderTemplatePreview(canvas: HTMLCanvasElement, template:
   canvas.width = width;
   canvas.height = height;
   context.clearRect(0, 0, width, height);
+  const shotCount = getLayout(layoutId).shotCount;
   await renderTemplateFrame(context, {
     width,
     height,
     template,
-    format: "strip",
     effectiveBackground: template.colors.background,
     effectiveBorder: template.colors.border,
-    photoSources: [null, null, null, null],
+    photoSources: Array.from({ length: shotCount }, () => null),
     borderText: null,
     showBorderDate: true,
     date: new Date(),
+    layoutId,
   });
 }

@@ -3,8 +3,8 @@ import { EmailStripForm } from "@/components/email-strip-form";
 import { SaveToGalleryButton } from "@/components/save-to-gallery-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
@@ -12,12 +12,12 @@ type StripAccountActionsProps = {
   isSignedIn: boolean;
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -26,12 +26,12 @@ export function StripAccountActions({
   isSignedIn,
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: StripAccountActionsProps) {
@@ -53,24 +53,24 @@ export function StripAccountActions({
       <SaveToGalleryButton
         shots={shots}
         frameId={frameId}
+        layoutId={layoutId}
         stickers={stickers}
         textOverlays={textOverlays}
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}
-        canvasFormat={canvasFormat}
         borderText={borderText}
         showBorderDate={showBorderDate}
       />
       <EmailStripForm
         shots={shots}
         frameId={frameId}
+        layoutId={layoutId}
         stickers={stickers}
         textOverlays={textOverlays}
         backgroundColor={backgroundColor}
         borderColor={borderColor}
         filterId={filterId}
-        canvasFormat={canvasFormat}
         borderText={borderText}
         showBorderDate={showBorderDate}
       />

@@ -10,7 +10,6 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { CanvasFormatToggle } from "@/components/canvas-format-toggle";
 import { DownloadButton } from "@/components/download-button";
 import { EmptyState } from "@/components/empty-state";
 import { ErrorNotice } from "@/components/error-notice";
@@ -20,7 +19,7 @@ import { FramePicker } from "@/components/frame-picker";
 import { FrameTextControls } from "@/components/frame-text-controls";
 import { GHOST_BUTTON_CLASSES } from "@/components/ghost-button";
 import { InstagramShareButton } from "@/components/instagram-share-button";
-import { PhotoStrip } from "@/components/photo-strip";
+import { PhotoStrip, type StickerTransformPatch, type TextTransformPatch } from "@/components/photo-strip";
 import { PRIMARY_BUTTON_CLASSES } from "@/components/primary-button";
 import { Spinner } from "@/components/spinner";
 import { StartOverButton } from "@/components/start-over-button";
@@ -29,21 +28,20 @@ import { StripPrintSlot } from "@/components/strip-print-slot";
 import { StripAccountActions } from "@/components/strip-account-actions";
 import { TextPicker } from "@/components/text-picker";
 import type { FilterId } from "@/lib/filters";
-import {
-  FRAME_BORDER_TEXT_MAX_LENGTH,
-  type CanvasFormat,
-} from "@/lib/frame-templates/types";
+import { FRAME_BORDER_TEXT_MAX_LENGTH } from "@/lib/frame-templates/types";
 import { getFrame, type FrameId } from "@/lib/frames";
+import { getLayout } from "@/lib/layouts";
 import {
-  SHOTS_PER_STRIP,
-  loadSessionShots,
+  loadBoothSession,
   subscribeSessionShots,
+  type BoothSessionSnapshot,
 } from "@/lib/photo-session";
+import { normalizeRotation } from "@/lib/overlay-transform";
 import { STICKER_BY_ID } from "@/lib/sticker-sets";
 import {
   MAX_STICKERS,
-  MAX_STICKER_SCALE,
-  MIN_STICKER_SCALE,
+  clampStickerPosition,
+  clampStickerScale,
   getStickerPlacement,
   type PlacedSticker,
   type StickerId,
@@ -53,6 +51,8 @@ import {
   DEFAULT_TEXT_FONT,
   MAX_TEXT_LENGTH,
   MAX_TEXT_OVERLAYS,
+  clampTextRotation,
+  clampTextScale,
   getTextPlacement,
   sanitizeText,
   type PlacedTextOverlay,
@@ -69,15 +69,14 @@ type StripEditorProps = {
 };
 
 export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
-  const shots = useSyncExternalStore<string[] | null>(
+  const session = useSyncExternalStore<BoothSessionSnapshot | null>(
     subscribeSessionShots,
-    loadSessionShots,
+    loadBoothSession,
     () => null,
   );
   const [frameId, setFrameId] = useState<FrameId>("double-rule");
   const [backgroundColor, setBackgroundColor] = useState<string | null>(null);
   const [borderColor, setBorderColor] = useState<string | null>(null);
-  const [canvasFormat, setCanvasFormat] = useState<CanvasFormat>("strip");
   const [borderText, setBorderText] = useState("");
   const [showBorderDate, setShowBorderDate] = useState(true);
   const [filterId, setFilterId] = useState<FilterId>("original");
@@ -170,11 +169,6 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setBorderColor(null);
   }
 
-  function handleChangeCanvasFormat(nextFormat: CanvasFormat) {
-    setErrorMessage(null);
-    setCanvasFormat(nextFormat);
-  }
-
   function handleChangeBorderText(nextText: string) {
     setErrorMessage(null);
     setBorderText(nextText.slice(0, FRAME_BORDER_TEXT_MAX_LENGTH));
@@ -222,34 +216,36 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setSelectedStickerId(null);
   }
 
+  function handleTransformSticker(instanceId: number, patch: StickerTransformPatch) {
+    setStickers((current) =>
+      current.map((sticker) => {
+        if (sticker.instanceId !== instanceId) return sticker;
+        const nextX = patch.x ?? sticker.x;
+        const nextY = patch.y ?? sticker.y;
+        const position = clampStickerPosition(nextX, nextY);
+        return {
+          ...sticker,
+          x: position.x,
+          y: position.y,
+          scale:
+            patch.scale === undefined ? sticker.scale : clampStickerScale(patch.scale),
+          rotation:
+            patch.rotation === undefined
+              ? sticker.rotation
+              : normalizeRotation(patch.rotation),
+        };
+      }),
+    );
+  }
+
   function handleChangeSelectedScale(scale: number) {
     if (selectedStickerId === null) return;
-    const clampedScale = Math.min(MAX_STICKER_SCALE, Math.max(MIN_STICKER_SCALE, scale));
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === selectedStickerId ? { ...sticker, scale: clampedScale } : sticker,
-      ),
-    );
+    handleTransformSticker(selectedStickerId, { scale });
   }
 
   function handleChangeSelectedRotation(rotation: number) {
     if (selectedStickerId === null) return;
-    const clampedRotation = Math.max(-180, Math.min(180, rotation));
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === selectedStickerId
-          ? { ...sticker, rotation: clampedRotation }
-          : sticker,
-      ),
-    );
-  }
-
-  function handleMoveSticker(instanceId: number, x: number, y: number) {
-    setStickers((current) =>
-      current.map((sticker) =>
-        sticker.instanceId === instanceId ? { ...sticker, x, y } : sticker,
-      ),
-    );
+    handleTransformSticker(selectedStickerId, { rotation });
   }
 
   function handleSelectSticker(instanceId: number | null) {
@@ -278,6 +274,8 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
         y: placement.y,
         color: DEFAULT_TEXT_COLOR,
         fontId: DEFAULT_TEXT_FONT,
+        scale: placement.scale,
+        rotation: placement.rotation,
       },
     ]);
     setSelectedTextId(instanceId);
@@ -327,11 +325,22 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setSelectedTextId(null);
   }
 
-  function handleMoveText(instanceId: number, x: number, y: number) {
+  function handleTransformText(instanceId: number, patch: TextTransformPatch) {
     setTextOverlays((current) =>
-      current.map((overlay) =>
-        overlay.instanceId === instanceId ? { ...overlay, x, y } : overlay,
-      ),
+      current.map((overlay) => {
+        if (overlay.instanceId !== instanceId) return overlay;
+        return {
+          ...overlay,
+          x: patch.x ?? overlay.x,
+          y: patch.y ?? overlay.y,
+          scale:
+            patch.scale === undefined ? overlay.scale : clampTextScale(patch.scale),
+          rotation:
+            patch.rotation === undefined
+              ? overlay.rotation
+              : clampTextRotation(patch.rotation),
+        };
+      }),
     );
   }
 
@@ -340,7 +349,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     setRenderAttempt((attempt) => attempt + 1);
   }
 
-  if (shots === null) {
+  if (session === null) {
     return (
       <div className="flex flex-1 flex-col gap-8">
         {intro}
@@ -355,13 +364,17 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     );
   }
 
-  if (shots.length < SHOTS_PER_STRIP) {
+  const layout = getLayout(session.layoutId);
+  const shots = session.shots;
+  const layoutId = layout.id;
+
+  if (shots.length < layout.shotCount) {
     return (
       <div className="flex flex-1 flex-col gap-8">
         {intro}
         <EmptyState
-          title="No strip yet."
-          message="Take four quick shots in the booth and they will show up here as one strip."
+          title="No photos yet."
+          message="Take your shots in the booth and they will show up here, ready to dress up."
           action={
             <Link href="/booth" className={PRIMARY_BUTTON_CLASSES}>
               Open the booth
@@ -387,14 +400,14 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
         className={
           isPrinting
             ? "flex flex-1 flex-col items-center justify-center"
-            : "grid gap-8 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start"
+            : "grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,300px)_minmax(0,1fr)] md:items-start md:gap-8"
         }
       >
         <div
           className={
             isPrinting
               ? "flex w-full flex-col items-center"
-              : "flex flex-col gap-3 md:sticky md:top-8"
+              : "flex min-w-0 flex-col gap-3 md:sticky md:top-8"
           }
         >
           <StripPrintSlot
@@ -405,12 +418,12 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
             <PhotoStrip
               shots={shots}
               frameId={frameId}
+              layoutId={layoutId}
               stickers={stickers}
               textOverlays={textOverlays}
               backgroundColor={backgroundColor}
               borderColor={borderColor}
               filterId={filterId}
-              canvasFormat={canvasFormat}
               borderText={borderText}
               showBorderDate={showBorderDate}
               selectedStickerId={selectedStickerId}
@@ -418,67 +431,67 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               renderAttempt={renderAttempt}
               onError={setErrorMessage}
               onSelectSticker={handleSelectSticker}
-              onMoveSticker={handleMoveSticker}
+              onTransformSticker={handleTransformSticker}
               onRemoveSelectedSticker={handleRemoveSelected}
               onSelectText={handleSelectText}
-              onMoveText={handleMoveText}
+              onTransformText={handleTransformText}
               onRemoveSelectedText={handleRemoveSelectedText}
             />
           </StripPrintSlot>
           {!isPrinting && (
             <div className="edit-reveal edit-reveal-delay-1 flex flex-col gap-3">
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <DownloadButton
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <InstagramShareButton
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <div className="max-w-[300px]">
+              <div className="mx-auto w-full max-w-[300px] md:mx-0">
                 <StripAccountActions
                   isSignedIn={isSignedIn}
                   shots={shots}
                   frameId={frameId}
+                  layoutId={layoutId}
                   stickers={stickers}
                   textOverlays={textOverlays}
                   backgroundColor={backgroundColor}
                   borderColor={borderColor}
                   filterId={filterId}
-                  canvasFormat={canvasFormat}
                   borderText={borderText}
                   showBorderDate={showBorderDate}
                 />
               </div>
-              <p className="max-w-[300px] text-sm text-muted">
-                Drag stickers or text on the strip to move them. Use the controls to resize and
-                rotate stickers, and arrow keys nudge the selected item. Delete removes it.
+              <p className="mx-auto w-full max-w-[300px] text-sm text-muted md:mx-0">
+                Drag stickers or text to move them. Use the corner handles to resize, the top
+                handle to rotate, or pinch with two fingers. Tap empty strip space to deselect.
               </p>
             </div>
           )}
         </div>
         {!isPrinting && (
-          <div className="flex flex-col gap-8">
+          <div className="flex min-w-0 flex-col gap-8">
             {errorMessage && (
               <div className="edit-reveal edit-reveal-delay-1">
                 <ErrorNotice
@@ -495,11 +508,14 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
                 </p>
                 <h2 className="text-2xl font-black tracking-tight">Choose a frame.</h2>
                 <p className="text-sm text-muted">
-                  Pick a collection, choose a frame, and set the canvas size.
+                  Pick a collection and choose a frame.
                 </p>
               </div>
-              <CanvasFormatToggle value={canvasFormat} onChange={handleChangeCanvasFormat} />
-              <FramePicker selectedFrameId={frameId} onSelect={handleSelectFrame} />
+              <FramePicker
+                selectedFrameId={frameId}
+                layoutId={layoutId}
+                onSelect={handleSelectFrame}
+              />
             </section>
             <section className="edit-reveal edit-reveal-delay-3 flex flex-col gap-4 border-t border-line pt-6">
               <div className="flex flex-col gap-1">

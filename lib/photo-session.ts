@@ -1,11 +1,25 @@
-export const SHOTS_PER_STRIP = 4;
+import { DEFAULT_LAYOUT_ID, isLayoutId, type LayoutId } from "@/lib/layouts";
 
 const SESSION_KEY = "pixora.shots";
-const RESTART_KEY = "pixora.booth-restart";
+const LAYOUT_KEY = "pixora.layout";
 const EMPTY_SHOTS: string[] = [];
 
-let cachedRaw: string | null | undefined;
+export type BoothSessionSnapshot = {
+  shots: string[];
+  layoutId: LayoutId;
+};
+
+const EMPTY_SESSION: BoothSessionSnapshot = {
+  shots: EMPTY_SHOTS,
+  layoutId: DEFAULT_LAYOUT_ID,
+};
+
+let cachedRawShots: string | null | undefined;
+let cachedRawLayout: string | null | undefined;
 let cachedShots: string[] = EMPTY_SHOTS;
+let cachedLayoutId: LayoutId = DEFAULT_LAYOUT_ID;
+let cachedSnapshot: BoothSessionSnapshot = EMPTY_SESSION;
+
 const sessionListeners = new Set<() => void>();
 
 function notifySessionChange() {
@@ -21,46 +35,73 @@ export function subscribeSessionShots(listener: () => void) {
   };
 }
 
-export function saveSessionShots(shots: string[]) {
+export function saveSessionShots(shots: string[], layoutId: LayoutId = DEFAULT_LAYOUT_ID) {
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(shots));
-    cachedRaw = undefined;
+    sessionStorage.setItem(LAYOUT_KEY, layoutId);
+    cachedRawShots = undefined;
+    cachedRawLayout = undefined;
     notifySessionChange();
   } catch (error) {
     console.error("Could not save shots for editing.", error);
   }
 }
 
-export function loadSessionShots(): string[] {
-  if (typeof window === "undefined") return EMPTY_SHOTS;
+export function loadBoothSession(): BoothSessionSnapshot {
+  if (typeof window === "undefined") return EMPTY_SESSION;
   try {
-    const raw = sessionStorage.getItem(SESSION_KEY);
-    if (raw === cachedRaw) return cachedShots;
-    if (!raw) {
-      cachedRaw = raw;
-      cachedShots = EMPTY_SHOTS;
-      return cachedShots;
+    const rawShots = sessionStorage.getItem(SESSION_KEY);
+    const rawLayout = sessionStorage.getItem(LAYOUT_KEY);
+
+    if (rawShots !== cachedRawShots) {
+      cachedRawShots = rawShots;
+      if (!rawShots) {
+        cachedShots = EMPTY_SHOTS;
+      } else {
+        try {
+          const parsed: unknown = JSON.parse(rawShots);
+          cachedShots =
+            Array.isArray(parsed) && parsed.every((shot) => typeof shot === "string")
+              ? parsed
+              : EMPTY_SHOTS;
+        } catch {
+          cachedShots = EMPTY_SHOTS;
+        }
+      }
     }
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || !parsed.every((shot) => typeof shot === "string")) {
-      cachedRaw = raw;
-      cachedShots = EMPTY_SHOTS;
-      return cachedShots;
+
+    if (rawLayout !== cachedRawLayout) {
+      cachedRawLayout = rawLayout;
+      cachedLayoutId = isLayoutId(rawLayout) ? rawLayout : DEFAULT_LAYOUT_ID;
     }
-    cachedRaw = raw;
-    cachedShots = parsed;
-    return cachedShots;
+
+    if (cachedShots !== cachedSnapshot.shots || cachedLayoutId !== cachedSnapshot.layoutId) {
+      cachedSnapshot = { shots: cachedShots, layoutId: cachedLayoutId };
+    }
+    return cachedSnapshot;
   } catch (error) {
     console.error("Could not load saved shots.", error);
-    return EMPTY_SHOTS;
+    return EMPTY_SESSION;
   }
+}
+
+export function loadSessionShots(): string[] {
+  return loadBoothSession().shots;
+}
+
+function resetSessionCache() {
+  cachedRawShots = undefined;
+  cachedRawLayout = undefined;
+  cachedShots = EMPTY_SHOTS;
+  cachedLayoutId = DEFAULT_LAYOUT_ID;
+  cachedSnapshot = EMPTY_SESSION;
 }
 
 export function clearSessionShots() {
   try {
     sessionStorage.removeItem(SESSION_KEY);
-    cachedRaw = undefined;
-    cachedShots = EMPTY_SHOTS;
+    sessionStorage.removeItem(LAYOUT_KEY);
+    resetSessionCache();
     notifySessionChange();
   } catch (error) {
     console.error("Could not clear saved shots.", error);
@@ -70,30 +111,10 @@ export function clearSessionShots() {
 export function clearBoothSession() {
   try {
     sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(RESTART_KEY);
-    cachedRaw = undefined;
-    cachedShots = EMPTY_SHOTS;
+    sessionStorage.removeItem(LAYOUT_KEY);
+    resetSessionCache();
     notifySessionChange();
   } catch (error) {
     console.error("Could not clear the booth session.", error);
-  }
-}
-
-export function requestBoothRestart() {
-  try {
-    sessionStorage.setItem(RESTART_KEY, "1");
-  } catch (error) {
-    console.error("Could not request a booth restart.", error);
-  }
-}
-
-export function consumeBoothRestart(): boolean {
-  try {
-    const shouldRestart = sessionStorage.getItem(RESTART_KEY) === "1";
-    sessionStorage.removeItem(RESTART_KEY);
-    return shouldRestart;
-  } catch (error) {
-    console.error("Could not read the booth restart request.", error);
-    return false;
   }
 }

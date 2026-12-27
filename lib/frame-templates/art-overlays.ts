@@ -1,4 +1,5 @@
 import type { CanvasSize } from "@/lib/frame-templates/patterns";
+import type { FrameArtLayout } from "@/lib/frame-templates/frame-layout";
 import {
   drawHeart,
   drawHeartStroke,
@@ -22,6 +23,7 @@ type OverlayContext = {
   unit: number;
   slots: RectSlot[];
   colors: { border: string; ink: string; accent: string; paper?: string };
+  layout?: FrameArtLayout;
 };
 
 function withSlotTransform(
@@ -239,7 +241,27 @@ function drawFawnOverlay({ context, unit, slots }: OverlayContext) {
   });
 }
 
-function drawPinkEnvelopeOverlay({ context, size, unit, colors }: OverlayContext) {
+function drawPinkEnvelopeOverlay({ context, size, unit, colors, layout }: OverlayContext) {
+  if (layout && !layout.isStrip) {
+    const footer = layout.footer;
+    drawHeart(
+      context,
+      footer.x + 18 * unit,
+      footer.y + footer.height * 0.52,
+      14 * unit,
+      "rgba(217, 58, 43, 0.42)",
+      -18,
+    );
+    drawHeart(
+      context,
+      footer.x + footer.width - 18 * unit,
+      footer.y + footer.height * 0.52,
+      16 * unit,
+      "rgba(217, 58, 43, 0.38)",
+      14,
+    );
+    return;
+  }
   drawHeart(context, size.width * 0.12, size.height * 0.17, 16 * unit, "rgba(217, 58, 43, 0.45)", -18);
   drawHeart(context, size.width * 0.88, size.height * 0.86, 20 * unit, "rgba(217, 58, 43, 0.4)", 14);
   context.save();

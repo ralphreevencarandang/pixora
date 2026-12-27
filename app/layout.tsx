@@ -81,9 +81,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${playfair.variable} ${unifraktur.variable} ${oswald.variable} ${dmSerif.variable} ${caveat.variable} ${reenie.variable} h-full antialiased`}
+      className={`${inter.variable} ${interTight.variable} ${geistMono.variable} ${playfair.variable} ${unifraktur.variable} ${oswald.variable} ${dmSerif.variable} ${caveat.variable} ${reenie.variable} min-h-dvh antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="flex min-h-dvh flex-col">
         <SiteHeader
           profileMenu={
             <Suspense fallback={null}>

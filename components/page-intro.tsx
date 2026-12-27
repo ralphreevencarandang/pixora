@@ -11,7 +11,7 @@ export function PageIntro({ kicker, title, description }: PageIntroProps) {
         <span aria-hidden="true" className="inline-block size-2 bg-accent" />
         {kicker}
       </p>
-      <h1 className="max-w-3xl text-4xl font-black leading-none tracking-tight sm:text-5xl">
+      <h1 className="max-w-3xl break-words text-[clamp(2rem,7vw,3rem)] font-black leading-[0.95] tracking-tight">
         {title}
       </h1>
       {description && <p className="max-w-xl text-base leading-relaxed text-muted">{description}</p>}

@@ -1,6 +1,6 @@
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import { renderStrip } from "@/lib/stitch-strip";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -13,9 +13,9 @@ export type StripImageOptions = {
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
+  layoutId?: LayoutId;
 };
 
 function padNumber(value: number) {
@@ -54,9 +54,9 @@ export async function renderStripBlob(options: StripImageOptions) {
     backgroundColor: options.backgroundColor,
     borderColor: options.borderColor,
     filterId: options.filterId,
-    canvasFormat: options.canvasFormat,
     borderText: options.borderText,
     showBorderDate: options.showBorderDate,
+    layoutId: options.layoutId,
     selectedStickerId: null,
     selectedTextId: null,
   });

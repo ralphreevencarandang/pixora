@@ -13,10 +13,12 @@ import {
   type FrameId,
   type FrameOption,
 } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import { THEME_LABELS, type Theme } from "@/lib/themes";
 
 type FramePickerProps = {
   selectedFrameId: FrameId;
+  layoutId: LayoutId;
   onSelect: (frameId: FrameId) => void;
 };
 
@@ -169,7 +171,7 @@ function CollectionIcon({ collection }: { collection: FrameCollection }) {
   );
 }
 
-export function FramePicker({ selectedFrameId, onSelect }: FramePickerProps) {
+export function FramePicker({ selectedFrameId, layoutId, onSelect }: FramePickerProps) {
   const [frames, setFrames] = useState<FrameOption[]>(() => [...getAllFrames()]);
   const [activeCollection, setActiveCollection] = useState<FrameCollection>(
     () => getFrame(selectedFrameId).collection,
@@ -237,12 +239,13 @@ export function FramePicker({ selectedFrameId, onSelect }: FramePickerProps) {
                     : "border-muted bg-paper hover:border-ink hover:bg-paper-warm"
                 }`}
               >
-                <span className="flex h-36 items-center justify-center">
+                <span className="flex h-36 w-full items-center justify-center">
                   <FramePreview
                     frameId={frame.id}
+                    layoutId={layoutId}
                     className={
-                      frame.template
-                        ? "h-36 w-auto rounded-[2px] shadow-[2px_2px_0_var(--line)]"
+                      frame.template || layoutId !== "strip-4"
+                        ? "h-auto max-h-36 w-auto max-w-full rounded-[2px] shadow-[2px_2px_0_var(--line)]"
                         : "size-32"
                     }
                   />

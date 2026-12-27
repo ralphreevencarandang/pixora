@@ -1,14 +1,15 @@
 import type { FrameBorder, FrameBorderPattern } from "@/lib/frame-templates/types";
+import { DEFAULT_LAYOUT_ID, getLayout, type LayoutId } from "@/lib/layouts";
 
 export const CANVAS_FORMATS = {
   strip: { width: 600, height: 1664 },
-  story: { width: 720, height: 1280 },
 } as const;
 
 export type CanvasSize = { width: number; height: number };
 
-export function getCanvasSize(format: "strip" | "story"): CanvasSize {
-  return CANVAS_FORMATS[format];
+export function getCanvasSize(layoutId: LayoutId = DEFAULT_LAYOUT_ID): CanvasSize {
+  const layout = getLayout(layoutId);
+  return { width: layout.width, height: layout.height };
 }
 
 export function traceRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number) {

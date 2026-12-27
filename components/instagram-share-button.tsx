@@ -4,13 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { InstagramShareModal } from "@/components/instagram-share-modal";
 import { SecondaryButton } from "@/components/secondary-button";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
 import {
   canUseNativeFileShare,
   isShareAbortError,
   shareFileNatively,
 } from "@/lib/instagram-share";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -18,12 +18,12 @@ import type { PlacedTextOverlay } from "@/lib/text-overlays";
 type InstagramShareButtonProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -31,12 +31,12 @@ type InstagramShareButtonProps = {
 type StripSnapshot = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays: PlacedTextOverlay[];
   backgroundColor: string | null;
   borderColor: string | null;
   filterId: FilterId;
-  canvasFormat: CanvasFormat;
   borderText: string | null;
   showBorderDate: boolean;
 };
@@ -59,12 +59,12 @@ function isSameStrip(snapshot: StripSnapshot, current: StripSnapshot) {
   return (
     snapshot.shots === current.shots &&
     snapshot.frameId === current.frameId &&
+    snapshot.layoutId === current.layoutId &&
     snapshot.stickers === current.stickers &&
     snapshot.textOverlays === current.textOverlays &&
     snapshot.backgroundColor === current.backgroundColor &&
     snapshot.borderColor === current.borderColor &&
     snapshot.filterId === current.filterId &&
-    snapshot.canvasFormat === current.canvasFormat &&
     snapshot.borderText === current.borderText &&
     snapshot.showBorderDate === current.showBorderDate
   );
@@ -74,12 +74,12 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
   const blob = await renderStripBlob({
     shots: snapshot.shots,
     frameId: snapshot.frameId,
+    layoutId: snapshot.layoutId,
     stickers: snapshot.stickers,
     textOverlays: snapshot.textOverlays,
     backgroundColor: snapshot.backgroundColor,
     borderColor: snapshot.borderColor,
     filterId: snapshot.filterId,
-    canvasFormat: snapshot.canvasFormat,
     borderText: snapshot.borderText,
     showBorderDate: snapshot.showBorderDate,
   });
@@ -91,12 +91,12 @@ async function buildSharePayload(snapshot: StripSnapshot): Promise<SharePayload>
 export function InstagramShareButton({
   shots,
   frameId,
+  layoutId,
   stickers,
   textOverlays = [],
   backgroundColor = null,
   borderColor = null,
   filterId = "original",
-  canvasFormat = "strip",
   borderText = null,
   showBorderDate = true,
 }: InstagramShareButtonProps) {
@@ -115,12 +115,12 @@ export function InstagramShareButton({
   const currentSnapshot: StripSnapshot = {
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
   };
@@ -130,12 +130,12 @@ export function InstagramShareButton({
     const snapshot: StripSnapshot = {
       shots,
       frameId,
+      layoutId,
       stickers,
       textOverlays,
       backgroundColor,
       borderColor,
       filterId,
-      canvasFormat,
       borderText,
       showBorderDate,
     };
@@ -158,12 +158,12 @@ export function InstagramShareButton({
     canShareNatively,
     shots,
     frameId,
+    layoutId,
     stickers,
     textOverlays,
     backgroundColor,
     borderColor,
     filterId,
-    canvasFormat,
     borderText,
     showBorderDate,
   ]);

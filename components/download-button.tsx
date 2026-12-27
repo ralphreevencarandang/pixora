@@ -4,20 +4,20 @@ import { useState } from "react";
 import { PrimaryButton } from "@/components/primary-button";
 import { downloadStrip } from "@/lib/download-strip";
 import type { FilterId } from "@/lib/filters";
-import type { CanvasFormat } from "@/lib/frame-templates/types";
 import type { FrameId } from "@/lib/frames";
+import type { LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
 type DownloadButtonProps = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -25,12 +25,12 @@ type DownloadButtonProps = {
 type StripSnapshot = {
   shots: string[];
   frameId: FrameId;
+  layoutId?: LayoutId;
   stickers: PlacedSticker[];
   textOverlays?: PlacedTextOverlay[];
   backgroundColor?: string | null;
   borderColor?: string | null;
   filterId?: FilterId;
-  canvasFormat?: CanvasFormat;
   borderText?: string | null;
   showBorderDate?: boolean;
 };
@@ -41,12 +41,12 @@ function isSameStrip(snapshot: StripSnapshot, props: StripSnapshot) {
   return (
     snapshot.shots === props.shots &&
     snapshot.frameId === props.frameId &&
+    snapshot.layoutId === props.layoutId &&
     snapshot.stickers === props.stickers &&
     snapshot.textOverlays === props.textOverlays &&
     snapshot.backgroundColor === props.backgroundColor &&
     snapshot.borderColor === props.borderColor &&
     snapshot.filterId === props.filterId &&
-    snapshot.canvasFormat === props.canvasFormat &&
     snapshot.borderText === props.borderText &&
     snapshot.showBorderDate === props.showBorderDate
   );

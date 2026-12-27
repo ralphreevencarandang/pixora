@@ -86,7 +86,7 @@ export function StickerPicker({
   const helperText = isFull
     ? "Your strip is full. Undo or remove a sticker to add another."
     : selectedStickerName
-      ? `${selectedStickerName} selected — drag it on the strip or resize and rotate it below. ${stickersCount} of ${MAX_STICKERS} placed.`
+      ? `${selectedStickerName} selected — drag it, use the corner handles or pinch to resize, or use the top handle to rotate. ${stickersCount} of ${MAX_STICKERS} placed.`
       : `Pick a sticker to add it, then drag it on the strip. ${stickersCount} of ${MAX_STICKERS} placed.`;
 
   return (

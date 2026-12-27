@@ -25,7 +25,7 @@ export function AccountPanel({ profile }: AccountPanelProps) {
             Personal Information
           </h2>
         </div>
-        <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
           <div className="flex flex-col gap-1 border-b border-line pb-3">
             <dt className="font-mono text-[11px] uppercase tracking-widest text-muted">
               First Name

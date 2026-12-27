@@ -6,6 +6,10 @@ import {
   drawSnowflake,
   drawSprig,
 } from "@/lib/frame-templates/art-shared";
+import {
+  getGingerbreadBandRect,
+  type FrameArtLayout,
+} from "@/lib/frame-templates/frame-layout";
 
 type ArtContext = {
   context: CanvasRenderingContext2D;
@@ -14,6 +18,7 @@ type ArtContext = {
   background: string;
   secondary: string;
   colors: { border: string; ink: string; accent: string; paper?: string };
+  layout: FrameArtLayout;
 };
 
 function drawCabin(
@@ -58,7 +63,7 @@ function drawCabin(
   context.restore();
 }
 
-function drawSnowyVillage({ context, size, unit }: ArtContext) {
+function drawSnowyVillage({ context, size, unit, layout }: ArtContext) {
   context.fillStyle = "#EEF2F0";
   context.fillRect(0, 0, size.width, size.height);
 
@@ -68,6 +73,83 @@ function drawSnowyVillage({ context, size, unit }: ArtContext) {
   gradient.addColorStop(1, "rgba(225, 231, 225, 0.85)");
   context.fillStyle = gradient;
   context.fillRect(0, 0, size.width, size.height);
+
+  if (!layout.isStrip) {
+    const header = layout.header;
+    const footer = layout.footer;
+    context.save();
+    context.fillStyle = "#FBF9F4";
+    context.beginPath();
+    context.moveTo(0, footer.y + footer.height * 0.35);
+    context.quadraticCurveTo(size.width * 0.22, footer.y + footer.height * 0.12, size.width * 0.46, footer.y + footer.height * 0.32);
+    context.quadraticCurveTo(size.width * 0.74, footer.y + footer.height * 0.48, size.width, footer.y + footer.height * 0.28);
+    context.lineTo(size.width, size.height);
+    context.lineTo(0, size.height);
+    context.closePath();
+    context.fill();
+    context.restore();
+
+    context.save();
+    const random = createSeededRandom(71);
+    for (let index = 0; index < 26; index++) {
+      drawSnowflake(
+        context,
+        random() * size.width,
+        size.height * (0.02 + random() * 0.97),
+        (4 + random() * 6) * unit,
+        "rgba(255, 255, 255, 0.85)",
+        1.4 * unit,
+      );
+    }
+    context.restore();
+
+    context.save();
+    context.globalAlpha = 0.92;
+    const topMargin = 0.032 * layout.width + 8 * unit;
+    const treeBase = header.height - 4 * unit;
+    const treeHeight = Math.max(24 * unit, treeBase - topMargin);
+    drawPineTree(
+      context,
+      header.x + header.width * 0.05,
+      treeBase,
+      treeHeight,
+      "#3F6654",
+      "#FBF9F4",
+    );
+    drawPineTree(
+      context,
+      header.x + header.width * 0.95,
+      treeBase,
+      treeHeight * 1.04,
+      "#2F5746",
+      "#FBF9F4",
+    );
+    const bottomMargin = 0.032 * layout.width + 4 * unit;
+    const cabinBottom = size.height - bottomMargin;
+    const leftCabinHeight = footer.height * 0.4;
+    const leftCabinWidth = leftCabinHeight * 1.45;
+    drawCabin(
+      context,
+      footer.x + footer.width * 0.015,
+      cabinBottom - leftCabinHeight,
+      leftCabinWidth,
+      leftCabinHeight,
+      "#B45A4A",
+    );
+    const rightCabinHeight = footer.height * 0.34;
+    const rightCabinWidth = rightCabinHeight * 1.4;
+    drawCabin(
+      context,
+      footer.x + footer.width * 0.9,
+      cabinBottom - rightCabinHeight,
+      rightCabinWidth,
+      rightCabinHeight,
+      "#4F6E63",
+    );
+    context.restore();
+    drawPaperGrain(context, size.width, size.height, "#3A4A44", 0.1, unit);
+    return;
+  }
 
   context.save();
   context.fillStyle = "#FBF9F4";
@@ -140,8 +222,8 @@ function drawSnowyVillage({ context, size, unit }: ArtContext) {
   drawPaperGrain(context, size.width, size.height, "#3A4A44", 0.1, unit);
 }
 
-function drawGingerbreadGingham({ context, size, unit }: ArtContext) {
-  const split = size.width * 0.58;
+function drawGingerbreadGingham({ context, size, unit, layout }: ArtContext) {
+  const split = layout.isStrip ? size.width * 0.58 : layout.centerX;
   context.fillStyle = "#7B1E26";
   context.fillRect(0, 0, size.width, size.height);
   context.fillStyle = "#F3E6D3";
@@ -180,6 +262,30 @@ function drawGingerbreadGingham({ context, size, unit }: ArtContext) {
   context.closePath();
   context.fill();
   context.restore();
+
+  if (!layout.isStrip) {
+    const band = getGingerbreadBandRect(layout);
+    context.save();
+    context.fillStyle = "rgba(48, 8, 12, 0.46)";
+    context.fillRect(0, 0, size.width, layout.header.height);
+    context.fillRect(0, layout.footer.y, size.width, Math.max(0, band.y - layout.footer.y));
+    context.restore();
+
+    context.save();
+    context.fillStyle = "#6B161E";
+    context.fillRect(band.x, band.y, band.width, band.height);
+    context.fillStyle = "#F3E6D3";
+    context.fillRect(band.x, band.y, band.width, 4 * unit);
+    context.fillRect(band.x, band.y + 7 * unit, band.width, 1.6 * unit);
+    const flakeSize = Math.min(16 * unit, band.height * 0.32);
+    const flakeY = band.y + band.height * 0.56;
+    for (let x = 26 * unit; x < size.width; x += 54 * unit) {
+      drawSnowflake(context, x, flakeY, flakeSize, "#F3E6D3", Math.max(1.2, flakeSize * 0.14));
+    }
+    context.restore();
+    drawPaperGrain(context, size.width, size.height, "#2B0B0E", 0.14, unit);
+    return;
+  }
 
   const bandTop = size.height * 0.905;
   context.save();
@@ -271,7 +377,7 @@ function drawFawn(
   context.restore();
 }
 
-function drawFawnToile({ context, size, unit }: ArtContext) {
+function drawFawnToile({ context, size, unit, layout }: ArtContext) {
   context.fillStyle = "#E9E1D2";
   context.fillRect(0, 0, size.width, size.height);
 
@@ -285,6 +391,67 @@ function drawFawnToile({ context, size, unit }: ArtContext) {
     drawSprig(context, x, y, (26 + random() * 22) * unit, "#8E7A5F", angle);
   }
   context.restore();
+
+  if (!layout.isStrip) {
+    const header = layout.header;
+    const footer = layout.footer;
+    context.save();
+    context.globalAlpha = 0.75;
+    drawSprig(
+      context,
+      header.x - 4 * unit,
+      header.y + header.height * 0.18,
+      54 * unit,
+      "#6F7F6D",
+      0.4,
+    );
+    drawSprig(
+      context,
+      header.x + header.width + 4 * unit,
+      header.y + header.height * 0.22,
+      56 * unit,
+      "#6F7F6D",
+      Math.PI - 0.35,
+    );
+    context.restore();
+
+    const bottomMargin = 0.032 * layout.width + 4 * unit;
+    const footerBottom = size.height - bottomMargin;
+    context.save();
+    context.globalAlpha = 0.18;
+    for (let index = 0; index < 6; index++) {
+      drawSprig(
+        context,
+        footer.x + footer.width * (0.02 + index * 0.12),
+        footerBottom - 2 * unit,
+        (28 + (index % 3) * 8) * unit,
+        "#7E917F",
+        -0.2 + (index % 3) * 0.2,
+      );
+    }
+    context.restore();
+
+    const fawnScale = 0.55 * unit;
+    const fawnX = footer.x + footer.width * 0.85;
+    const fawnY = footerBottom - 52 * fawnScale;
+    drawFawn(context, fawnX, fawnY, fawnScale, "#B08A63");
+    context.save();
+    context.fillStyle = "rgba(250, 246, 238, 0.75)";
+    context.beginPath();
+    context.ellipse(
+      fawnX,
+      footerBottom - 2 * unit,
+      32 * unit,
+      6 * unit,
+      0,
+      0,
+      Math.PI * 2,
+    );
+    context.fill();
+    context.restore();
+    drawPaperGrain(context, size.width, size.height, "#4A3B2A", 0.13, unit);
+    return;
+  }
 
   context.save();
   context.globalAlpha = 0.75;
