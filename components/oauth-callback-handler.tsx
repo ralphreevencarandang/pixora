@@ -5,13 +5,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import { Spinner } from "@/components/spinner";
+import { trackEvent } from "@/lib/analytics";
 import { authClient } from "@/lib/auth/client";
+import type { OAuthProvider } from "@/lib/auth/oauth";
 
 type OAuthCallbackHandlerProps = {
   nextPath: string;
+  provider?: OAuthProvider;
 };
 
-export function OAuthCallbackHandler({ nextPath }: OAuthCallbackHandlerProps) {
+export function OAuthCallbackHandler({ nextPath, provider }: OAuthCallbackHandlerProps) {
   const router = useRouter();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -27,6 +30,7 @@ export function OAuthCallbackHandler({ nextPath }: OAuthCallbackHandlerProps) {
           setErrorMessage("We couldn't finish signing in. Please try again or use email.");
           return;
         }
+        trackEvent("login", { method: provider ?? "oauth" });
         router.replace(nextPath);
         router.refresh();
       })
@@ -39,7 +43,7 @@ export function OAuthCallbackHandler({ nextPath }: OAuthCallbackHandlerProps) {
     return () => {
       isActive = false;
     };
-  }, [nextPath, router]);
+  }, [nextPath, provider, router]);
 
   if (errorMessage) {
     return (

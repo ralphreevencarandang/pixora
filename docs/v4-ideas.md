@@ -101,6 +101,17 @@ Safety Net Required Before Coding: The **`v4` Git branch** was created from `mai
 - **How I know it worked:**
   - On a `375px` phone screen, I can change frame color, switch filter, add a sticker, type custom text (without iOS zooming the screen), drag/resize it, and tap **Save / Download** while seeing my strip update immediately the entire time.
 
+### Feature 4.7: PostHog Analytics
+- **Status:** BUILT & VERIFIED LOCALLY 2026-12-28 — awaiting live PostHog confirmation after the next production deploy (see `docs/progress-tracker.md` and `docs/architecture.md`).
+- **Goal:** See how friends use Pixora (page views, layouts, captures, edits, downloads, shares, saves, emails, login/sign-up method) using PostHog Cloud US — free tier, anonymous only, live-production-only.
+- **Rules:**
+  - Env vars: `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` (`phc_…` public project token) and `NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com` — Vercel Production only + `.env.example` placeholders.
+  - Local dev/previews send nothing. No autocapture, no session replay, no person profiles, no `identify`.
+  - Never send photos, names, emails, passwords, captions, recipients, or reset/OAuth tokens. Strip query strings from page URLs before sending.
+  - Server events (`photo_saved_to_gallery`, `email_sent`) are personless and sent with `after()`.
+- **How I know it worked:**
+  - On the live site, PostHog Live Events shows anonymous page views and booth/edit/download/share/save/email/login events; `/reset-password?token=…`, `/verify-code?email=…`, and `/login?email=…` only report their path; typing a caption never sends the caption; `npm run dev` sends zero events.
+
 ---
 
 ## 5. Confirmed Decisions (recorded 2026-12-27)

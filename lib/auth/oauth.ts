@@ -24,9 +24,14 @@ export function getOAuthProviderLabel(provider: OAuthProvider | undefined) {
   return provider ? PROVIDER_LABELS[provider] : "that provider";
 }
 
-export function buildOAuthCallbackUrl(origin: string, nextPath: string) {
+export function buildOAuthCallbackUrl(
+  origin: string,
+  nextPath: string,
+  provider: OAuthProvider,
+) {
   const url = new URL("/login", origin);
   url.searchParams.set("oauth", "1");
+  url.searchParams.set("provider", provider);
   url.searchParams.set("next", nextPath);
   return url.toString();
 }

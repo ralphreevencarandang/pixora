@@ -4,16 +4,19 @@ import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { PrimaryButton } from "@/components/primary-button";
 import { SecondaryButton } from "@/components/secondary-button";
+import { trackEvent } from "@/lib/analytics";
 import { downloadBlobAsFile } from "@/lib/download-strip";
 import {
   INSTAGRAM_CAPTION,
   INSTAGRAM_SHARE_STEPS,
   copyTextToClipboard,
 } from "@/lib/instagram-share";
+import type { LayoutId } from "@/lib/layouts";
 
 type InstagramShareModalProps = {
   blob: Blob;
   filename: string;
+  layoutId: LayoutId;
   notice?: string | null;
   onClose: () => void;
 };
@@ -29,6 +32,7 @@ const FOCUSABLE_SELECTOR =
 export function InstagramShareModal({
   blob,
   filename,
+  layoutId,
   notice = null,
   onClose,
 }: InstagramShareModalProps) {
@@ -105,6 +109,7 @@ export function InstagramShareModal({
     try {
       downloadBlobAsFile(blob, filename);
       setDownloadFeedback({ kind: "status", message: "Saved to your device." });
+      trackEvent("strip_downloaded", { layout_id: layoutId, source: "share_helper" });
     } catch (error) {
       console.error("Could not download the strip from the share helper.", error);
       setDownloadFeedback({

@@ -6,6 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { AuthField } from "@/components/auth-field";
 import { PrimaryButton } from "@/components/primary-button";
 import { SECONDARY_BUTTON_CLASSES, SecondaryButton } from "@/components/secondary-button";
+import { trackEvent } from "@/lib/analytics";
 import {
   OTP_HELPER_TEXT,
   OTP_LENGTH,
@@ -90,6 +91,7 @@ export function VerifyCodeForm({ email, nextPath }: VerifyCodeFormProps) {
         return;
       }
 
+      trackEvent("sign_up", { method: "email" });
       const params = new URLSearchParams({ verified: "1", email, next: nextPath });
       router.replace(`/login?${params.toString()}`);
       router.refresh();

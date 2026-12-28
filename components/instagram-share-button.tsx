@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { InstagramShareModal } from "@/components/instagram-share-modal";
 import { SecondaryButton } from "@/components/secondary-button";
+import { trackEvent } from "@/lib/analytics";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import {
@@ -10,7 +11,7 @@ import {
   isShareAbortError,
   shareFileNatively,
 } from "@/lib/instagram-share";
-import type { LayoutId } from "@/lib/layouts";
+import { DEFAULT_LAYOUT_ID, type LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import { buildStripFilename, renderStripBlob } from "@/lib/strip-image";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
@@ -50,6 +51,7 @@ type SharePayload = {
 type ModalData = {
   blob: Blob;
   filename: string;
+  layoutId: LayoutId;
   notice?: string;
 };
 
@@ -177,6 +179,7 @@ export function InstagramShareButton({
       setModalData({
         blob: payload.blob,
         filename: payload.filename,
+        layoutId: layoutId ?? DEFAULT_LAYOUT_ID,
         notice:
           "Your phone could not open the share sheet. You can download the strip and post it from Instagram instead.",
       });
@@ -186,6 +189,11 @@ export function InstagramShareButton({
   async function handleShare() {
     if (preparingRef.current) return;
     setErrorMessage(null);
+    trackEvent("share_clicked", {
+      channel: "instagram",
+      delivery: canShareNatively ? "native" : "helper",
+      layout_id: layoutId ?? DEFAULT_LAYOUT_ID,
+    });
     const snapshot = currentSnapshot;
 
     if (canShareNatively) {
@@ -215,7 +223,11 @@ export function InstagramShareButton({
       await openNativeShare(payload);
       return;
     }
-    setModalData({ blob: payload.blob, filename: payload.filename });
+    setModalData({
+      blob: payload.blob,
+      filename: payload.filename,
+      layoutId: layoutId ?? DEFAULT_LAYOUT_ID,
+    });
   }
 
   const handleCloseModal = useCallback(() => {
@@ -246,6 +258,7 @@ export function InstagramShareButton({
         <InstagramShareModal
           blob={modalData.blob}
           filename={modalData.filename}
+          layoutId={modalData.layoutId}
           notice={modalData.notice}
           onClose={handleCloseModal}
         />
