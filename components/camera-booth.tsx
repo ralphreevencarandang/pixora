@@ -12,6 +12,7 @@ import { PrimaryButton } from "@/components/primary-button";
 import { SecondaryButton } from "@/components/secondary-button";
 import { SpaceCue } from "@/components/space-cue";
 import { Spinner } from "@/components/spinner";
+import { trackEvent } from "@/lib/analytics";
 import { playCountdownTick, playShutterSound, unlockBoothAudio } from "@/lib/booth-sound";
 import {
   captureVideoFrame,
@@ -56,6 +57,13 @@ function getCapturedCue(shotCount: number) {
   return "All four shots taken";
 }
 
+type CaptureMethod = "countdown" | "manual";
+
+function getCaptureMethod(methods: Set<CaptureMethod>): CaptureMethod | "mixed" {
+  if (methods.size > 1) return "mixed";
+  return methods.has("manual") ? "manual" : "countdown";
+}
+
 function getSpaceCue(
   status: BoothStatus,
   isPreviewReady: boolean,
@@ -92,6 +100,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
   const streamRef = useRef<MediaStream | null>(null);
   const trackEndedCleanupRef = useRef<(() => void) | null>(null);
   const shotsRef = useRef<string[]>([]);
+  const captureMethodsRef = useRef<Set<CaptureMethod>>(new Set());
   const isManualBusyRef = useRef(false);
   const runIdRef = useRef(0);
   const isUnmountedRef = useRef(false);
@@ -126,6 +135,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
     runIdRef.current = runId;
     releaseStream();
     shotsRef.current = [];
+    captureMethodsRef.current = new Set();
     isManualBusyRef.current = false;
     setShots([]);
     setIsManualShotBusy(false);
@@ -182,6 +192,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
       releaseStream();
       isManualBusyRef.current = false;
       shotsRef.current = [];
+      captureMethodsRef.current = new Set();
       setStatus("idle");
       setShots([]);
       setIsManualShotBusy(false);
@@ -284,6 +295,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
         setCountdownValue(null);
         setIsFlashing(true);
         captured.push(captureVideoFrame(video, isMirrored, layout.previewAspect));
+        captureMethodsRef.current.add("countdown");
         playShutterSound();
         shotsRef.current = [...captured];
         setShots([...captured]);
@@ -301,6 +313,11 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
       saveSessionShots(captured, layout.id);
       setShots(captured);
       setStatus("captured");
+      trackEvent("strip_captured", {
+        layout_id: layout.id,
+        shot_count: totalShots,
+        capture_method: getCaptureMethod(captureMethodsRef.current),
+      });
     } catch (error) {
       console.error("Could not capture the photos.", error);
       if (runIdRef.current !== runId) return;
@@ -338,6 +355,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
       if (isUnmountedRef.current || runIdRef.current !== runId) return;
 
       playShutterSound();
+      captureMethodsRef.current.add("manual");
       const captured = [...shotsRef.current, shot];
       shotsRef.current = captured;
       setShots(captured);
@@ -350,6 +368,11 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
         releaseStream();
         saveSessionShots(captured, layout.id);
         setStatus("captured");
+        trackEvent("strip_captured", {
+          layout_id: layout.id,
+          shot_count: totalShots,
+          capture_method: getCaptureMethod(captureMethodsRef.current),
+        });
       }
     } catch (error) {
       console.error("Could not take the photo.", error);
@@ -406,6 +429,7 @@ export function CameraBooth({ layout, onChangeLayout }: CameraBoothProps) {
     releaseStream();
     isManualBusyRef.current = false;
     shotsRef.current = [];
+    captureMethodsRef.current = new Set();
     setShots([]);
     setIsManualShotBusy(false);
     setCountdownValue(null);

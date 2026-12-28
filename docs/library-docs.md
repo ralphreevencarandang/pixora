@@ -36,6 +36,11 @@ This is the exact list. Ask before adding anything else. "Ask" means write it in
 ## Added for V4 mobile editor UX (task 4.6)
 - No new package — the mobile tab dock, share sheet, layout panel, compact button variants, and snap-scroll rows use existing React, Tailwind, CSS, and the existing `renderStripBlob`/Nodemailer integrations.
 
+## Added for V4 analytics (task 4.7)
+- `posthog-js` — browser analytics SDK (initialized once in root `instrumentation-client.ts` via `lib/analytics.ts`; autopageviews on App Router navigation + explicit anonymous events only).
+- `posthog-node` — server-side analytics SDK for personless `photo_saved_to_gallery` and `email_sent` events (`lib/analytics-server.ts`, sent after the response with `after()`).
+- Both use the free PostHog Cloud US tier with the public project token/host in env vars; no session replay, surveys, autocapture, or person profiles.
+
 Note: Prisma / self-hosted `better-auth` were the fallback plan; the Neon skills recommend Managed Better Auth via `@neon/auth` and `node-postgres` for this stack, so they are not used.
 
 That is it. Everything else the booth needs is built into the browser:

@@ -70,7 +70,7 @@ export function SocialLoginButtons({
       const origin = window.location.origin;
       const result = await authClient.signIn.social({
         provider,
-        callbackURL: buildOAuthCallbackUrl(origin, redirectTo),
+        callbackURL: buildOAuthCallbackUrl(origin, redirectTo, provider),
         errorCallbackURL: buildOAuthErrorUrl(origin, redirectTo, provider),
       });
 

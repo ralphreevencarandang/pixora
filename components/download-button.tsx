@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { PrimaryButton } from "@/components/primary-button";
+import { trackEvent } from "@/lib/analytics";
 import { downloadStrip } from "@/lib/download-strip";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
-import type { LayoutId } from "@/lib/layouts";
+import { DEFAULT_LAYOUT_ID, type LayoutId } from "@/lib/layouts";
 import type { PlacedSticker } from "@/lib/stickers";
 import type { PlacedTextOverlay } from "@/lib/text-overlays";
 
@@ -70,6 +71,10 @@ export function DownloadButton(props: DownloadButtonProps) {
     try {
       await downloadStrip(stripProps);
       setResult({ snapshot: stripProps, status: "saved" });
+      trackEvent("strip_downloaded", {
+        layout_id: stripProps.layoutId ?? DEFAULT_LAYOUT_ID,
+        source: "editor",
+      });
     } catch (error) {
       console.error("Could not download the photo strip.", error);
       setResult({ snapshot: stripProps, status: "failed" });

@@ -36,6 +36,7 @@ import { StickerPicker } from "@/components/sticker-picker";
 import { StripPrintSlot } from "@/components/strip-print-slot";
 import { StripAccountActions } from "@/components/strip-account-actions";
 import { TextPicker } from "@/components/text-picker";
+import { trackEvent } from "@/lib/analytics";
 import type { FilterId } from "@/lib/filters";
 import { FRAME_BORDER_TEXT_MAX_LENGTH } from "@/lib/frame-templates/types";
 import { getFrame, type FrameId } from "@/lib/frames";
@@ -87,6 +88,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
     loadBoothSession,
     () => null,
   );
+  const sessionLayoutId = session?.layoutId ?? null;
   const [frameId, setFrameId] = useState<FrameId>(DEFAULT_FRAME_ID);
   const [backgroundColor, setBackgroundColor] = useState<string | null>(null);
   const [borderColor, setBorderColor] = useState<string | null>(null);
@@ -224,6 +226,9 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
 
   function handleSelectFrame(nextFrameId: FrameId) {
     setErrorMessage(null);
+    if (nextFrameId !== frameId && sessionLayoutId) {
+      trackEvent("frame_selected", { frame_id: nextFrameId, layout_id: sessionLayoutId });
+    }
     setFrameId(nextFrameId);
   }
 
@@ -255,11 +260,17 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
 
   function handleSelectFilter(nextFilterId: FilterId) {
     setErrorMessage(null);
+    if (nextFilterId !== filterId && sessionLayoutId) {
+      trackEvent("filter_selected", { filter_id: nextFilterId, layout_id: sessionLayoutId });
+    }
     setFilterId(nextFilterId);
   }
 
   function handleAddSticker(stickerId: StickerId) {
     if (stickers.length >= MAX_STICKERS) return;
+    if (sessionLayoutId) {
+      trackEvent("sticker_added", { sticker_id: stickerId, layout_id: sessionLayoutId });
+    }
     const placement = getStickerPlacement(stickers.length);
     const instanceId = nextStickerInstanceRef.current;
     nextStickerInstanceRef.current += 1;
@@ -335,6 +346,9 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   function handleAddText(rawText: string) {
     const text = rawText.trim().slice(0, MAX_TEXT_LENGTH);
     if (!text || textOverlays.length >= MAX_TEXT_OVERLAYS) return;
+    if (sessionLayoutId) {
+      trackEvent("text_added", { layout_id: sessionLayoutId });
+    }
     const placement = getTextPlacement(textOverlays.length);
     const instanceId = nextTextInstanceRef.current;
     nextTextInstanceRef.current += 1;
@@ -426,6 +440,17 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
   function handleChangeTab(tab: EditorTab) {
     setActiveTab(tab);
     if (isMobile) window.scrollTo(0, 0);
+  }
+
+  function handleOpenShareSheet() {
+    if (sessionLayoutId) {
+      trackEvent("share_clicked", {
+        channel: "share_menu",
+        delivery: "sheet",
+        layout_id: sessionLayoutId,
+      });
+    }
+    setIsShareSheetOpen(true);
   }
 
   if (session === null) {
@@ -797,7 +822,7 @@ export function StripEditor({ isSignedIn, intro }: StripEditorProps) {
               <SecondaryButton
                 compact
                 className="w-full min-w-0"
-                onClick={() => setIsShareSheetOpen(true)}
+                onClick={handleOpenShareSheet}
               >
                 Share
               </SecondaryButton>

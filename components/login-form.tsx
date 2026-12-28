@@ -8,6 +8,7 @@ import { AuthModeTabs } from "@/components/auth-mode-tabs";
 import { PrimaryButton } from "@/components/primary-button";
 import { SECONDARY_BUTTON_CLASSES } from "@/components/secondary-button";
 import { SocialLoginButtons } from "@/components/social-login-buttons";
+import { trackEvent } from "@/lib/analytics";
 import { authClient } from "@/lib/auth/client";
 import {
   PASSWORD_HELPER_TEXT,
@@ -160,6 +161,7 @@ export function LoginForm({
         return;
       }
 
+      trackEvent("login", { method: "email" });
       router.replace(redirectTo);
       router.refresh();
     } catch (error) {

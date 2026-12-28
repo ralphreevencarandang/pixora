@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { SecondaryButton } from "@/components/secondary-button";
+import { getAnalyticsHeaders } from "@/lib/analytics";
 import type { FilterId } from "@/lib/filters";
 import type { FrameId } from "@/lib/frames";
 import type { LayoutId } from "@/lib/layouts";
@@ -122,7 +123,11 @@ export function SaveToGalleryButton({
         new File([blob], buildStripFilename(new Date()), { type: "image/png" }),
       );
 
-      const response = await fetch("/api/photos", { method: "POST", body: formData });
+      const response = await fetch("/api/photos", {
+        method: "POST",
+        body: formData,
+        headers: getAnalyticsHeaders(),
+      });
       if (response.status === 401) {
         router.push("/login?next=/edit");
         return;

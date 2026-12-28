@@ -35,7 +35,7 @@ async function LoginContent({
     : null;
 
   if (isOAuthReturn) {
-    return <OAuthCallbackHandler nextPath={redirectTo} />;
+    return <OAuthCallbackHandler nextPath={redirectTo} provider={oauthProvider} />;
   }
 
   const isVerified = readParam(params.verified) === "1";

@@ -1,3 +1,4 @@
+import { scheduleServerAnalytics } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth/server";
 import { readSmtpConfig, sendSmtpMail } from "@/lib/mailer";
 
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
       ],
     });
 
+    scheduleServerAnalytics(request, "email_sent");
     return Response.json({ ok: true });
   } catch (error) {
     console.error("Could not email the photo strip.", error);

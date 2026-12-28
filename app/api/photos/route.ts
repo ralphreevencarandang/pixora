@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { scheduleServerAnalytics } from "@/lib/analytics-server";
 import { auth } from "@/lib/auth/server";
 import { pool, type PhotoRow } from "@/lib/db";
 import { deleteFromStorage, getStorageSignedUrl, uploadToStorage } from "@/lib/storage";
@@ -59,10 +60,9 @@ export async function POST(request: Request) {
     [session.user.id, contentHash],
   );
   if (existing.rows[0]) {
-    return Response.json(
-      { photo: await serializePhoto(existing.rows[0]), alreadySaved: true },
-      { status: 200 },
-    );
+    const photo = await serializePhoto(existing.rows[0]);
+    scheduleServerAnalytics(request, "photo_saved_to_gallery", { already_saved: true });
+    return Response.json({ photo, alreadySaved: true }, { status: 200 });
   }
 
   const extension = file.name.split(".").pop()?.replace(/[^a-zA-Z0-9]/g, "") || "jpg";
@@ -80,7 +80,9 @@ export async function POST(request: Request) {
     );
     const row = result.rows[0];
     if (row) {
-      return Response.json({ photo: await serializePhoto(row), alreadySaved: false }, { status: 201 });
+      const photo = await serializePhoto(row);
+      scheduleServerAnalytics(request, "photo_saved_to_gallery", { already_saved: false });
+      return Response.json({ photo, alreadySaved: false }, { status: 201 });
     }
 
     await deleteFromStorage(storageKey).catch((error) => {
@@ -93,10 +95,9 @@ export async function POST(request: Request) {
     if (!duplicate.rows[0]) {
       throw new Error("A duplicate save conflicted but no matching photo was found.");
     }
-    return Response.json(
-      { photo: await serializePhoto(duplicate.rows[0]), alreadySaved: true },
-      { status: 200 },
-    );
+    const duplicatePhoto = await serializePhoto(duplicate.rows[0]);
+    scheduleServerAnalytics(request, "photo_saved_to_gallery", { already_saved: true });
+    return Response.json({ photo: duplicatePhoto, alreadySaved: true }, { status: 200 });
   } catch (error) {
     await deleteFromStorage(storageKey).catch(() => undefined);
     throw error;

@@ -5,6 +5,7 @@ import { CameraBooth } from "@/components/camera-booth";
 import { ConfirmModal } from "@/components/confirm-modal";
 import { LayoutPicker } from "@/components/layout-picker";
 import { SoundToggle } from "@/components/sound-toggle";
+import { trackEvent } from "@/lib/analytics";
 import { DEFAULT_LAYOUT_ID, getLayout, type LayoutId } from "@/lib/layouts";
 import {
   clearSessionShots,
@@ -44,11 +45,17 @@ export function BoothFlow({ intro }: BoothFlowProps) {
     session && session.shots.length > 0 ? getLayout(session.layoutId) : null;
   const hasDifferentSavedLayout = Boolean(savedLayout && savedLayout.id !== selectedLayoutId);
 
+  function trackLayoutSelected(layoutId: LayoutId) {
+    const layout = getLayout(layoutId);
+    trackEvent("layout_selected", { layout_id: layout.id, shot_count: layout.shotCount });
+  }
+
   function handleContinue() {
     if (hasDifferentSavedLayout && savedLayout) {
       setPendingLayoutId(selectedLayoutId);
       return;
     }
+    trackLayoutSelected(selectedLayoutId);
     setStep("camera");
   }
 
@@ -58,7 +65,9 @@ export function BoothFlow({ intro }: BoothFlowProps) {
 
   function handleConfirmLayoutChange() {
     clearSessionShots();
+    const nextLayoutId = pendingLayoutId ?? selectedLayoutId;
     if (pendingLayoutId) setSelectedLayoutId(pendingLayoutId);
+    trackLayoutSelected(nextLayoutId);
     setPendingLayoutId(null);
     setStep("camera");
   }
